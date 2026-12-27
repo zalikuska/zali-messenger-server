@@ -89,6 +89,8 @@ ZaliMixin(ZaliInterface, class {
         } catch (e) {
             // ignore storage failures
         }
+        // Заглушённое не входит в общий счётчик: мут (и его приход с другого устройства) меняет сумму.
+        this.syncTaskbarBadge?.();
     }
 
     // Закреплённые диалоги: { имя: время закрепления }. Читаются лениво и
@@ -377,7 +379,7 @@ ZaliMixin(ZaliInterface, class {
         if (!text) return [];
         const parsed = JSON.parse(text);
         if (!Array.isArray(parsed)) {
-            throw new Error('ICE servers должен быть JSON-массивом');
+            throw new Error(zt('ICE servers должен быть JSON-массивом'));
         }
         return this.normalizeIceServers(parsed);
     }
@@ -584,7 +586,7 @@ ZaliMixin(ZaliInterface, class {
         };
         const apiHost = this.networkHostOf(next.apiBaseUrl || this.getApiBaseUrl());
         if (next.wsBaseUrl && this.networkHostOf(next.wsBaseUrl) !== apiHost) {
-            throw new Error('Адрес WebSocket должен быть на том же хосте, что и API');
+            throw new Error(zt('Адрес WebSocket должен быть на том же хосте, что и API'));
         }
         if (this.networkHostChangeNeedsLogout(apiHost)) {
             return this.confirmNetworkHostChange(apiHost, () => this.applyNetworkConfigNow(next));
@@ -601,9 +603,9 @@ ZaliMixin(ZaliInterface, class {
 
     async confirmNetworkHostChange(nextHost, apply) {
         const ok = await this.confirmAction({
-            title: 'Сменить сервер?',
-            message: `Новый адрес: ${nextHost || '—'}. Вы выйдете из аккаунта: токен этого сервера другому не передаётся. Меняйте адрес, только если сами знаете, зачем.`,
-            confirmLabel: 'Сменить и выйти',
+            title: zt('Сменить сервер?'),
+            message: zt`Новый адрес: ${nextHost || '—'}. Вы выйдете из аккаунта: токен этого сервера другому не передаётся. Меняйте адрес, только если сами знаете, зачем.`,
+            confirmLabel: zt('Сменить и выйти'),
         });
         if (!ok) {
             this.applyNetworkConfigToInputs();
@@ -669,7 +671,7 @@ ZaliMixin(ZaliInterface, class {
             authApiInput.value = config.apiBaseUrl;
         }
         if (authNote) {
-            authNote.textContent = `Текущий API: ${config.apiBaseUrl || 'не задан'}`;
+            authNote.textContent = zt`Текущий API: ${config.apiBaseUrl || zt('не задан')}`;
         }
     }
 
@@ -684,7 +686,7 @@ ZaliMixin(ZaliInterface, class {
             authApiInput.value = config.apiBaseUrl;
         }
         if (authNote) {
-            authNote.textContent = `Текущий API: ${config.apiBaseUrl || 'не задан'}`;
+            authNote.textContent = zt`Текущий API: ${config.apiBaseUrl || zt('не задан')}`;
         }
     }
 
@@ -695,11 +697,11 @@ ZaliMixin(ZaliInterface, class {
         const turnRelayOnlyInput = document.getElementById('inputTurnRelayOnly');
         const urls = String(turnUrlInput?.value || '').trim();
         if (!urls) {
-            throw new Error('Укажите TURN URL');
+            throw new Error(zt('Укажите TURN URL'));
         }
         const urlList = urls.split(',').map(item => item.trim()).filter(Boolean);
         if (!urlList.length) {
-            throw new Error('TURN URL не должен быть пустым');
+            throw new Error(zt('TURN URL не должен быть пустым'));
         }
         const entry = {
             urls: urlList.length === 1 ? urlList[0] : urlList,
@@ -745,7 +747,7 @@ ZaliMixin(ZaliInterface, class {
         } catch (error) {
             this.addLogEntry({
                 type: 'WARN',
-                msg: `Не удалось синхронизировать сеть с native app: ${error?.message || error}`,
+                msg: zt`Не удалось синхронизировать сеть с native app: ${error?.message || error}`,
                 ts: new Date().toLocaleTimeString(),
             });
         }

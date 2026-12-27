@@ -80,81 +80,81 @@ ZaliMixin(ZaliInterface, class {
         const model = { term: this.supportCardValue(v), blocked: [], allowed: [], filled: 0 };
 
         if (v.tier === 'serious') {
-            model.title = 'Аккаунт приостановлен';
+            model.title = zt('Аккаунт приостановлен');
             // Защитная приостановка антифрода (server/src/antifraud.rs) — не нарушение правил:
             // повод — поведение аккаунта и устройства, и сказать это надо прямо.
             if (v.referralFarm) {
-                model.title = 'Аккаунт заблокирован';
-                model.lede = 'Этот аккаунт заведён для накрутки реферальной программы: он зарегистрирован с того же устройства или из той же сети, что и пригласивший. Аккаунт заблокирован без срока, награда за него не начислена.';
+                model.title = zt('Аккаунт заблокирован');
+                model.lede = zt('Этот аккаунт заведён для накрутки реферальной программы: он зарегистрирован с того же устройства или из той же сети, что и пригласивший. Аккаунт заблокирован без срока, награда за него не начислена.');
             } else model.lede = v.antifraud
-                ? 'Мы приостановили аккаунт: в его работе замечены признаки массовой рассылки незнакомым людям или входа с устройства и адреса уже заблокированного аккаунта. Пока мера действует, аккаунт работает только на чтение.'
-                : 'Мы приостановили ваш аккаунт из-за серьёзного нарушения правил. Пока мера действует, аккаунт работает только на чтение.';
+                ? zt('Мы приостановили аккаунт: в его работе замечены признаки массовой рассылки незнакомым людям или входа с устройства и адреса уже заблокированного аккаунта. Пока мера действует, аккаунт работает только на чтение.')
+                : zt('Мы приостановили ваш аккаунт из-за серьёзного нарушения правил. Пока мера действует, аккаунт работает только на чтение.');
             model.filled = 4;
             model.blocked = [
-                'Писать сообщения и ставить реакции',
-                'Звонить и заходить в голосовые каналы',
-                'Загружать файлы и менять профиль',
-                'Переводить ZaliCoin, создавать серверы и приглашения',
+                zt('Писать сообщения и ставить реакции'),
+                zt('Звонить и заходить в голосовые каналы'),
+                zt('Загружать файлы и менять профиль'),
+                zt('Переводить ZaliCoin, создавать серверы и приглашения'),
             ];
             model.allowed = [
-                'Читать свои переписки',
-                'Удалять свои сообщения и выходить с серверов',
-                'Управлять безопасностью: ключи, устройства, пароль',
+                zt('Читать свои переписки'),
+                zt('Удалять свои сообщения и выходить с серверов'),
+                zt('Управлять безопасностью: ключи, устройства, пароль'),
             ];
         } else if (v.tier === 'violation') {
-            model.title = 'Вы получили нарушение';
-            model.lede = 'Нарушение действует и засчитывается в шкалу состояния аккаунта. Три действующих нарушения — временные ограничения.';
+            model.title = zt('Вы получили нарушение');
+            model.lede = zt('Нарушение действует и засчитывается в шкалу состояния аккаунта. Три действующих нарушения — временные ограничения.');
             // Основной аккаунт накрутки рефералки: подставные заблокированы, ему — обычное нарушение.
             if (v.referralFarm) {
-                model.lede = 'Приглашённые вами аккаунты оказались вашими собственными: они зарегистрированы с вашего устройства или из вашей сети. Мы заблокировали их без срока и не начислили награду. Накрутка реферальной программы запрещена: нарушение засчитывается в шкалу состояния аккаунта, а при повторе приостановлен может быть и этот аккаунт.';
+                model.lede = zt('Приглашённые вами аккаунты оказались вашими собственными: они зарегистрированы с вашего устройства или из вашей сети. Мы заблокировали их без срока и не начислили награду. Накрутка реферальной программы запрещена: нарушение засчитывается в шкалу состояния аккаунта, а при повторе приостановлен может быть и этот аккаунт.');
             }
             if (level === 'suspended') {
                 // Приостановка — другая, более тяжёлая мера: она описана на своём экране.
                 model.filled = 4;
-                model.allowed = [`Аккаунт приостановлен ${until ? `до ${until}` : 'бессрочно'} другой мерой — она важнее этой`];
+                model.allowed = [zt`Аккаунт приостановлен ${until ? zt`до ${until}` : zt('бессрочно')} другой мерой — она важнее этой`];
             } else if (level === 'restricted') {
                 model.filled = 3;
                 model.blocked = Array.isArray(s?.blocked)
                     ? s.blocked.map(t => String(t).replace(/^./, c => c.toUpperCase()))
                     : [];
-                model.allowed = ['Читать переписки и звонить'];
-                if (until) model.lede = `Нарушений набралось на ограничения: до ${until} аккаунт ограничен.`;
+                model.allowed = [zt('Читать переписки и звонить')];
+                if (until) model.lede = zt`Нарушений набралось на ограничения: до ${until} аккаунт ограничен.`;
             } else {
                 const left = Math.max(0, maxCounted - counted);
                 model.filled = counted;
                 model.allowed = [
-                    'Всё работает, как раньше',
-                    `Ещё ${left} ${this.ruPlural(left, 'нарушение', 'нарушения', 'нарушений')} — и отправка сообщений будет ограничена`,
+                    zt('Всё работает, как раньше'),
+                    zt`Ещё ${left} ${this.ruPlural(left, 'нарушение', 'нарушения', 'нарушений')} — и отправка сообщений будет ограничена`,
                 ];
             }
         } else {
-            model.title = 'Вы получили предупреждение';
-            model.lede = 'Это предупреждение: на аккаунт оно не влияет. При повторе мера будет строже.';
-            model.allowed = ['Всё работает, как раньше', 'Предупреждение не идёт в шкалу и сгорает через месяц'];
+            model.title = zt('Вы получили предупреждение');
+            model.lede = zt('Это предупреждение: на аккаунт оно не влияет. При повторе мера будет строже.');
+            model.allowed = [zt('Всё работает, как раньше'), zt('Предупреждение не идёт в шкалу и сгорает через месяц')];
         }
 
         if (v.appealStatus === 'pending') {
-            model.appeal = { title: 'Возражение отправлено', text: 'Администрация его рассмотрит. Статус виден в «Подробностях».' };
+            model.appeal = { title: zt('Возражение отправлено'), text: zt('Администрация его рассмотрит. Статус виден в «Подробностях».') };
         } else if (v.reviewPending) {
-            model.appeal = { title: 'Решение проверит администрация', text: 'До проверки мера уже действует. Если вы не согласны, напишите возражение в «Подробностях».' };
+            model.appeal = { title: zt('Решение проверит администрация'), text: zt('До проверки мера уже действует. Если вы не согласны, напишите возражение в «Подробностях».') };
         } else {
             model.appeal = v.referralFarm
-                ? { title: 'Это ошибка?', text: 'Например, вы с приглашённым или пригласившим живёте вместе и пользуетесь одним устройством или сетью. Откройте «Подробности» и напишите возражение — его прочитает администрация.' }
+                ? { title: zt('Это ошибка?'), text: zt('Например, вы с приглашённым или пригласившим живёте вместе и пользуетесь одним устройством или сетью. Откройте «Подробности» и напишите возражение — его прочитает администрация.') }
                 : v.antifraud
-                ? { title: 'Это ошибка?', text: 'Например, устройство или сеть общие с другим человеком. Откройте «Подробности» и напишите возражение — его прочитает администрация.' }
-                : { title: 'Не согласны с решением?', text: 'Откройте «Подробности» и напишите возражение — его прочитает администрация.' };
+                ? { title: zt('Это ошибка?'), text: zt('Например, устройство или сеть общие с другим человеком. Откройте «Подробности» и напишите возражение — его прочитает администрация.') }
+                : { title: zt('Не согласны с решением?'), text: zt('Откройте «Подробности» и напишите возражение — его прочитает администрация.') };
         }
         return model;
     }
 
     /** Шкала состояния — те же ячейки, что на странице «Поддержка». */
     modNoticeMeterHTML(filled) {
-        const labels = [['1 нарушение', '1'], ['2 нарушения', '2'], ['Ограничения', 'Ограничения'], ['Приостановка', 'Приостановка']];
+        const labels = [[zt('1 нарушение'), '1'], [zt('2 нарушения'), '2'], [zt('Ограничения'), zt('Ограничения')], [zt('Приостановка'), zt('Приостановка')]];
         const cells = labels.map(([full, short], i) => `
             <span class="sup-meter-cell${i < filled ? ' is-on' : ''}${i === 3 ? ' is-last' : ''}">
                 <i></i><span><span class="sup-meter-full">${this.esc(full)}</span><span class="sup-meter-short">${this.esc(short)}</span></span>
             </span>`).join('');
-        return `<div class="sup-meter mn-meter" role="meter" aria-label="Нарушения на шкале" aria-valuemin="0" aria-valuemax="4" aria-valuenow="${this.esc(String(filled))}">${cells}</div>`;
+        return `<div class="sup-meter mn-meter" role="meter" aria-label="${zt`Нарушения на шкале`}" aria-valuemin="0" aria-valuemax="4" aria-valuenow="${this.esc(String(filled))}">${cells}</div>`;
     }
 
     modNoticeListHTML(title, items, kind) {
@@ -172,7 +172,7 @@ ZaliMixin(ZaliInterface, class {
         const reason = v.rule ? `${v.rule} · ${v.title}` : v.title;
         const place = String(v.placeLabel || '').trim();
         const issued = this.supportFormatDate(v.createdAt, { year: true, time: true });
-        const counter = total > 1 ? `<span class="sm-count hub-count mn-counter">${index + 1} из ${total}</span>` : '';
+        const counter = total > 1 ? `<span class="sm-count hub-count mn-counter">${zt`${index + 1} из ${total}`}</span>` : '';
         return `
             <div class="mn-scroll">
                 <div class="mn-wrap">
@@ -186,24 +186,24 @@ ZaliMixin(ZaliInterface, class {
                     </header>
                     <div class="mn-grid">
                         <div class="mn-col">
-                            <section class="mn-term" aria-label="Срок меры">
-                                <span class="mn-term-label">Действует</span>
+                            <section class="mn-term" aria-label="${zt`Срок меры`}">
+                                <span class="mn-term-label">${zt`Действует`}</span>
                                 <strong class="mn-term-value">${this.esc(m.term.value)}</strong>
                                 <span class="mn-term-meta">${this.esc(m.term.meta)}</span>
                                 ${v.tier === 'warning'
-                                    ? '<span class="mn-term-note">На шкалу нарушений не идёт и на аккаунт не влияет</span>'
+                                    ? `<span class="mn-term-note">${zt`На шкалу нарушений не идёт и на аккаунт не влияет`}</span>`
                                     : this.modNoticeMeterHTML(m.filled)}
                             </section>
                             <dl class="mn-facts">
-                                <div><dt>Причина</dt><dd>${this.esc(reason)}</dd></div>
-                                ${place ? `<div><dt>Где</dt><dd>${this.esc(place)}</dd></div>` : ''}
-                                <div><dt>Мера</dt><dd>${this.esc(v.tierTitle || '')}</dd></div>
-                                <div><dt>Выдана</dt><dd>${this.esc(issued)}</dd></div>
+                                <div><dt>${zt`Причина`}</dt><dd>${this.esc(reason)}</dd></div>
+                                ${place ? `<div><dt>${zt`Где`}</dt><dd>${this.esc(place)}</dd></div>` : ''}
+                                <div><dt>${zt`Мера`}</dt><dd>${this.esc(v.tierTitle || '')}</dd></div>
+                                <div><dt>${zt`Выдана`}</dt><dd>${this.esc(issued)}</dd></div>
                             </dl>
                         </div>
                         <div class="mn-col">
-                            ${this.modNoticeListHTML('Сейчас нельзя', m.blocked, 'blocked')}
-                            ${this.modNoticeListHTML(m.blocked.length ? 'Остаётся доступным' : 'Что это значит', m.allowed, 'allowed')}
+                            ${this.modNoticeListHTML(zt('Сейчас нельзя'), m.blocked, 'blocked')}
+                            ${this.modNoticeListHTML(m.blocked.length ? zt('Остаётся доступным') : zt('Что это значит'), m.allowed, 'allowed')}
                             <section class="mn-appeal">
                                 ${this.supportTile('pen', 'row')}
                                 <div>
@@ -217,10 +217,10 @@ ZaliMixin(ZaliInterface, class {
             </div>
             <footer class="mn-bar">
                 <div class="mn-bar-inner">
-                    <p class="mn-bar-note">Состояние аккаунта всегда видно в Хабе → Поддержка.</p>
+                    <p class="mn-bar-note">${zt`Состояние аккаунта всегда видно в Хабе → Поддержка.`}</p>
                     <div class="mn-actions">
-                        <button class="btn-flat" type="button" data-notice-details>Подробности</button>
-                        <button class="auth-btn primary" type="button" data-notice-ok>Понятно</button>
+                        <button class="btn-flat" type="button" data-notice-details>${zt`Подробности`}</button>
+                        <button class="auth-btn primary" type="button" data-notice-ok>${zt`Понятно`}</button>
                     </div>
                 </div>
             </footer>`;

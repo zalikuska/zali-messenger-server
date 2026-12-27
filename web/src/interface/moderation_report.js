@@ -174,7 +174,7 @@ ZaliMixin(ZaliInterface, class {
         st.bar = document.createElement('div');
         st.bar.className = 'report-bar';
         st.bar.setAttribute('role', 'region');
-        st.bar.setAttribute('aria-label', `Жалоба на ${st.accused}`);
+        st.bar.setAttribute('aria-label', zt`Жалоба на ${st.accused}`);
         area.appendChild(st.bar);
         this.renderReportBar();
 
@@ -497,7 +497,7 @@ ZaliMixin(ZaliInterface, class {
     }
 
     reportMessageText(msg) {
-        if (msg?.kind === 'call') return String(msg.text || 'Звонок');
+        if (msg?.kind === 'call') return String(msg.text || zt('Звонок'));
         return String(msg?.text || '');
     }
 
@@ -585,13 +585,13 @@ ZaliMixin(ZaliInterface, class {
             this.reportSetOrange(st, ranges);
         } else {
             if (this.reportOrangeTotal(st) >= ZaliInterface.REPORT_MAX_ZONE) {
-                st.error = `Контекст — не больше ${ZaliInterface.REPORT_MAX_ZONE} сообщений`;
+                st.error = zt`Контекст — не больше ${ZaliInterface.REPORT_MAX_ZONE} сообщений`;
                 this.syncReportBar();
                 return;
             }
             const touches = ranges.some(r => i === r[0] - 1 || i === r[1] + 1);
             if (!touches && ranges.length >= ZaliInterface.REPORT_MAX_CONTEXT_ZONES) {
-                st.error = `Контекст — не больше ${ZaliInterface.REPORT_MAX_CONTEXT_ZONES} отрезков: расширьте один из них`;
+                st.error = zt`Контекст — не больше ${ZaliInterface.REPORT_MAX_CONTEXT_ZONES} отрезков: расширьте один из них`;
                 this.syncReportBar();
                 return;
             }
@@ -664,12 +664,12 @@ ZaliMixin(ZaliInterface, class {
         if (!els || els.kind !== kind) {
             els?.zone.remove();
             els?.band.remove();
-            const label = kind === 'red' ? 'нарушения' : 'контекста';
+            const label = kind === 'red' ? zt('нарушения') : zt('контекста');
             const zone = document.createElement('div');
             zone.className = 'rp-zone';
             zone.dataset.zone = kind;
             zone.innerHTML = '<span class="rp-rail" aria-hidden="true"></span>'
-                + ['top', 'bottom'].map(edge => `<button class="rp-grip" type="button" role="slider" data-key="${this.esc(key)}" data-edge="${this.esc(edge)}" aria-label="${this.esc(`${edge === 'top' ? 'Начало' : 'Конец'} ${label}`)}"><i aria-hidden="true"></i></button>`).join('');
+                + ['top', 'bottom'].map(edge => `<button class="rp-grip" type="button" role="slider" data-key="${this.esc(key)}" data-edge="${this.esc(edge)}" aria-label="${this.esc(`${edge === 'top' ? zt('Начало') : zt('Конец')} ${label}`)}"><i aria-hidden="true"></i></button>`).join('');
             const band = document.createElement('div');
             band.className = 'rp-band';
             band.dataset.zone = kind;
@@ -795,7 +795,7 @@ ZaliMixin(ZaliInterface, class {
                 el.dataset.joint = id;
                 el.dataset.a = up.kind;
                 el.dataset.b = down.kind;
-                el.setAttribute('aria-label', 'Граница между зонами');
+                el.setAttribute('aria-label', zt('Граница между зонами'));
                 el.innerHTML = '<i aria-hidden="true"></i>';
                 st.over.appendChild(el);
                 st.jointEls.set(id, el);
@@ -845,7 +845,7 @@ ZaliMixin(ZaliInterface, class {
             return;
         }
         const n = zone.range[1] - zone.range[0] + 1;
-        tag.textContent = `${zone.kind === 'red' ? 'Нарушение' : 'Контекст'} · ${n} ${this.ruPlural(n, 'сообщение', 'сообщения', 'сообщений')}`;
+        tag.textContent = `${zone.kind === 'red' ? zt('Нарушение') : zt('Контекст')} · ${n} ${this.ruPlural(n, 'сообщение', 'сообщения', 'сообщений')}`;
         tag.dataset.zone = zone.kind;
         const or = st.over.getBoundingClientRect();
         const gr = grip.getBoundingClientRect();
@@ -859,12 +859,12 @@ ZaliMixin(ZaliInterface, class {
         const touch = this.isMobileLayout?.() || window.matchMedia?.('(hover: none)').matches;
         if (st.active === 'orange') {
             return touch
-                ? 'Касайтесь сообщений, важных для понимания. Повторное касание убирает.'
-                : 'Нажимайте на сообщения, важные для понимания, — до и после нарушения. Повторное нажатие убирает отрезок.';
+                ? zt('Касайтесь сообщений, важных для понимания. Повторное касание убирает.')
+                : zt('Нажимайте на сообщения, важные для понимания, — до и после нарушения. Повторное нажатие убирает отрезок.');
         }
         return touch
-            ? 'Тяните ручки на рельсе слева или коснитесь сообщения.'
-            : 'Тяните ручки на рельсе слева или нажмите на сообщение — зона дотянется до него.';
+            ? zt('Тяните ручки на рельсе слева или коснитесь сообщения.')
+            : zt('Тяните ручки на рельсе слева или нажмите на сообщение — зона дотянется до него.');
     }
 
     renderReportBar() {
@@ -876,13 +876,13 @@ ZaliMixin(ZaliInterface, class {
             st.bar.innerHTML = `
                 <span class="rb-done-sign" aria-hidden="true">${this.zaliSign('shield-check')}</span>
                 <span class="rb-done-text" title="${this.esc(st.done.merged
-                    ? 'На эти сообщения уже жаловались — ваша жалоба добавлена к той же проверке.'
-                    : 'Нейросеть проверит отмеченное за несколько минут.')}">
-                    <strong>Жалоба отправлена</strong>
-                    <span>Результат появится в «Поддержке»</span>
+                    ? zt('На эти сообщения уже жаловались — ваша жалоба добавлена к той же проверке.')
+                    : zt('Нейросеть проверит отмеченное за несколько минут.'))}">
+                    <strong>${zt`Жалоба отправлена`}</strong>
+                    <span>${zt`Результат появится в «Поддержке»`}</span>
                 </span>
-                <button class="btn-flat rb-done-open" type="button" data-report-open-support>Открыть</button>
-                <button class="auth-btn primary" type="button" data-report-done>Готово</button>`;
+                <button class="btn-flat rb-done-open" type="button" data-report-open-support>${zt`Открыть`}</button>
+                <button class="auth-btn primary" type="button" data-report-done>${zt`Готово`}</button>`;
             st.bar.onclick = (e) => {
                 if (e.target.closest('[data-report-open-support]')) {
                     this.closeReportMode();
@@ -899,18 +899,18 @@ ZaliMixin(ZaliInterface, class {
         // подписях (title), ошибка — плашкой над облаком: высота не растёт.
         st.bar.classList.remove('is-done');
         st.bar.innerHTML = `
-            <button class="rb-close" type="button" data-report-cancel aria-label="Отменить жалобу" title="Отменить жалобу (Esc)">${this.uiIcon('close')}</button>
-            <div class="rb-seg" role="radiogroup" aria-label="Что отмечаете в ленте">
+            <button class="rb-close" type="button" data-report-cancel aria-label="${zt`Отменить жалобу`}" title="${zt`Отменить жалобу (Esc)`}">${this.uiIcon('close')}</button>
+            <div class="rb-seg" role="radiogroup" aria-label="${zt`Что отмечаете в ленте`}">
                 <button class="rb-seg-btn" type="button" role="radio" data-zone="red" data-report-zone="red">
-                    <i aria-hidden="true"></i><span>Нарушение</span><b data-rb-count="red"></b>
+                    <i aria-hidden="true"></i><span>${zt`Нарушение`}</span><b data-rb-count="red"></b>
                 </button>
                 <button class="rb-seg-btn" type="button" role="radio" data-zone="orange" data-report-zone="orange">
-                    <i aria-hidden="true"></i><span><em>Важный </em>контекст</span><b data-rb-count="orange"></b>
+                    <i aria-hidden="true"></i><span><em>${zt`Важный`} </em>${zt`контекст`}</span><b data-rb-count="orange"></b>
                 </button>
             </div>
             <input class="rb-input" type="text" maxlength="500" data-report-comment autocomplete="off"
-                   placeholder="Комментарий" aria-label="Комментарий для модерации, по желанию">
-            <button class="auth-btn primary rb-submit" type="button" data-report-send>Отправить</button>
+                   placeholder="${zt`Комментарий`}" aria-label="${zt`Комментарий для модерации, по желанию`}">
+            <button class="auth-btn primary rb-submit" type="button" data-report-send>${zt`Отправить`}</button>
             <p class="rb-error" data-rb-error role="alert" hidden></p>`;
         st.bar.onclick = (e) => this.handleReportBarClick(e);
         st.bar.onkeydown = (e) => {
@@ -953,7 +953,7 @@ ZaliMixin(ZaliInterface, class {
             btn.classList.toggle('is-active', on);
         });
         const total = this.reportPayloadIndices(st).length;
-        const sendTitle = `На проверку уйдёт ${total} ${this.ruPlural(total, 'сообщение', 'сообщения', 'сообщений')} — зоны и по ${ZaliInterface.REPORT_CONTEXT_EACH_SIDE} вокруг каждой`;
+        const sendTitle = zt`На проверку уйдёт ${total} ${this.ruPlural(total, 'сообщение', 'сообщения', 'сообщений')} — зоны и по ${ZaliInterface.REPORT_CONTEXT_EACH_SIDE} вокруг каждой`;
         const sendBtn = st.bar.querySelector('[data-report-send]');
         if (sendBtn && sendBtn.title !== sendTitle) sendBtn.title = sendTitle;
         const error = st.bar.querySelector('[data-rb-error]');
@@ -964,7 +964,7 @@ ZaliMixin(ZaliInterface, class {
         const send = st.bar.querySelector('[data-report-send]');
         if (send) {
             send.disabled = !!st.sending;
-            set('[data-report-send]', st.sending ? 'Отправляем…' : 'Отправить');
+            set('[data-report-send]', st.sending ? zt('Отправляем…') : zt('Отправить'));
         }
         st.over.querySelectorAll('.rp-grip').forEach((grip) => {
             const zone = this.reportZones(st).find(z => z.key === grip.dataset.key);
@@ -973,7 +973,7 @@ ZaliMixin(ZaliInterface, class {
             grip.setAttribute('aria-valuemin', '1');
             grip.setAttribute('aria-valuemax', String(st.list.length));
             grip.setAttribute('aria-valuenow', String(i + 1));
-            grip.setAttribute('aria-valuetext', `сообщение ${i + 1} из ${st.list.length}`);
+            grip.setAttribute('aria-valuetext', zt`сообщение ${i + 1} из ${st.list.length}`);
         });
     }
 
@@ -1165,12 +1165,12 @@ ZaliMixin(ZaliInterface, class {
         if (this._report !== st) return;
         st.sending = false;
         if (!res || !res.ok) {
-            st.error = data?.message || (res ? `Не удалось отправить жалобу (${res.status})` : 'Нет связи с сервером — попробуйте ещё раз');
+            st.error = data?.message || (res ? zt`Не удалось отправить жалобу (${res.status})` : zt('Нет связи с сервером — попробуйте ещё раз'));
             this.syncReportBar();
             return;
         }
         st.done = { merged: !!data.merged };
-        this.addLogEntry?.({ type: 'INFO', msg: `Жалоба на ${st.accused} отправлена`, ts: new Date().toLocaleTimeString() });
+        this.addLogEntry?.({ type: 'INFO', msg: zt`Жалоба на ${st.accused} отправлена`, ts: new Date().toLocaleTimeString() });
         // Слои зон больше не нужны: лента снова обычная, панель говорит, что дальше.
         st.view.classList.add('is-report-done');
         this.renderReportBar();

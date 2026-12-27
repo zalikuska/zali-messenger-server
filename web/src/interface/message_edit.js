@@ -63,10 +63,10 @@ ZaliMixin(ZaliInterface, class {
     /** One-line preview of a quoted message, for both the bubble and the composer bar. */
     replyQuotePreview(quote) {
         const text = String(quote?.text || '').replace(/\s+/g, ' ').trim();
-        if (text) return text;
+        if (text) return ZaliI18n.wire(text);
         const count = Number(quote?.attachmentCount || 0) || 0;
-        if (count > 0) return count === 1 ? 'Вложение' : `Вложения (${count})`;
-        return 'Сообщение';
+        if (count > 0) return count === 1 ? zt('Вложение') : zt`Вложения (${count})`;
+        return zt('Сообщение');
     }
 
     renderReplyQuote(msg) {
@@ -123,7 +123,7 @@ ZaliMixin(ZaliInterface, class {
             return true;
         }
         if (!this.mountMessageForJump(id, box)) {
-            this.addLogEntry({ type: 'INFO', msg: 'Исходное сообщение не загружено в этом чате', ts: new Date().toLocaleTimeString() });
+            this.addLogEntry({ type: 'INFO', msg: zt('Исходное сообщение не загружено в этом чате'), ts: new Date().toLocaleTimeString() });
             return false;
         }
         // Сотни строк не пролистать: новое место мягко въезжает сверху, свечение — следом.
@@ -348,7 +348,7 @@ ZaliMixin(ZaliInterface, class {
             wrap.innerHTML = '';
             return;
         }
-        const title = edit ? 'Редактирование' : `Ответ ${this.esc(this.messageSenderLabel(reply.sender))}`;
+        const title = edit ? zt('Редактирование') : zt`Ответ ${this.esc(this.messageSenderLabel(reply.sender))}`;
         const preview = edit
             ? this.replyQuotePreview({ text: edit.originalText })
             : this.replyQuotePreview(reply);
@@ -357,7 +357,7 @@ ZaliMixin(ZaliInterface, class {
                 <span class="composer-context-title">${title}</span>
                 <span class="composer-context-text">${this.esc(preview)}</span>
             </div>
-            <button class="composer-context-close" type="button" data-composer-context-cancel aria-label="Отменить">${this.uiIcon('close')}</button>`;
+            <button class="composer-context-close" type="button" data-composer-context-cancel aria-label="${zt`Отменить`}">${this.uiIcon('close')}</button>`;
     }
 
     /**
@@ -403,18 +403,18 @@ ZaliMixin(ZaliInterface, class {
         }
         const attachments = this.normalizeAttachments(found.msg.attachments);
         if (!text && attachments.length === 0) {
-            this.addLogEntry({ type: 'WARN', msg: 'Пустое сообщение нельзя сохранить — удалите его', ts: new Date().toLocaleTimeString() });
+            this.addLogEntry({ type: 'WARN', msg: zt('Пустое сообщение нельзя сохранить — удалите его'), ts: new Date().toLocaleTimeString() });
             return false;
         }
         // Правка заменяет архив ЦЕЛИКОМ. Вложение без байтов (крупное на телефоне) оболочка
         // при переупаковке молча выбросила бы — файл пропал бы из сообщения навсегда.
         if (attachments.some(att => !att.dataUrl && Number(att.size) > 0)) {
             this.showToast?.({
-                title: 'Сообщение нельзя изменить здесь',
-                text: 'В нём есть файл, которого нет на этом устройстве. Измените сообщение на компьютере.',
+                title: zt('Сообщение нельзя изменить здесь'),
+                text: zt('В нём есть файл, которого нет на этом устройстве. Измените сообщение на компьютере.'),
                 tone: 'warn',
             });
-            this.addLogEntry({ type: 'WARN', msg: 'Правка отменена: вложение сообщения не загружено на устройство', ts: new Date().toLocaleTimeString() });
+            this.addLogEntry({ type: 'WARN', msg: zt('Правка отменена: вложение сообщения не загружено на устройство'), ts: new Date().toLocaleTimeString() });
             return false;
         }
         if (text === String(found.msg.text || '')) {
@@ -435,9 +435,9 @@ ZaliMixin(ZaliInterface, class {
         if (!cryptoKey) {
             const reason = isDmEdit ? this.dmKeyBlockFor(editPeer) : '';
             if (isDmEdit) {
-                this.showToast?.({ title: 'Сообщение не изменено', text: this.dmKeyBlockText(reason, editPeer), tone: 'warning' });
+                this.showToast?.({ title: zt('Сообщение не изменено'), text: this.dmKeyBlockText(reason, editPeer), tone: 'warning' });
             }
-            this.addLogEntry({ type: 'ERROR', msg: 'Для редактирования нужен E2E-ключ', ts: new Date().toLocaleTimeString() });
+            this.addLogEntry({ type: 'ERROR', msg: zt('Для редактирования нужен E2E-ключ'), ts: new Date().toLocaleTimeString() });
             return false;
         }
 
@@ -487,13 +487,13 @@ ZaliMixin(ZaliInterface, class {
                     reply: replyPayload,
                     attachments: this.withVideoPosterEntries(attachments),
                 });
-                if (!ok) throw new Error('Не удалось отправить изменения');
+                if (!ok) throw new Error(zt('Не удалось отправить изменения'));
             }
-            this.addLogEntry({ type: 'SUCCESS', msg: 'Сообщение изменено', ts: new Date().toLocaleTimeString() });
+            this.addLogEntry({ type: 'SUCCESS', msg: zt('Сообщение изменено'), ts: new Date().toLocaleTimeString() });
             return true;
         } catch (e) {
             this.applyLocalMessageEdit(draft.id, previousText);
-            this.addLogEntry({ type: 'ERROR', msg: `Не удалось изменить сообщение: ${e?.message || e}`, ts: new Date().toLocaleTimeString() });
+            this.addLogEntry({ type: 'ERROR', msg: zt`Не удалось изменить сообщение: ${e?.message || e}`, ts: new Date().toLocaleTimeString() });
             return false;
         }
     }
@@ -570,9 +570,9 @@ ZaliMixin(ZaliInterface, class {
         const found = this.findMessageById(id);
         if (!found || !this.canDeleteMessage(found.msg)) return;
         const confirmed = await this.confirmAction({
-            title: 'Удалить сообщение?',
-            message: 'Сообщение будет удалено.',
-            confirmLabel: 'Удалить сообщение',
+            title: zt('Удалить сообщение?'),
+            message: zt('Сообщение будет удалено.'),
+            confirmLabel: zt('Удалить сообщение'),
         });
         if (!confirmed) return;
 
@@ -589,11 +589,11 @@ ZaliMixin(ZaliInterface, class {
         try {
             const res = await this.apiFetch(this.apiRoutes.messages.remove(found.msg.id), { method: 'DELETE' });
             if (!res.ok && res.status !== 204) {
-                throw new Error(await res.text() || 'Не удалось удалить сообщение');
+                throw new Error(await res.text() || zt('Не удалось удалить сообщение'));
             }
             this.removeMessageFromState(id);
         } catch (e) {
-            this.addLogEntry({ type: 'ERROR', msg: `Не удалось удалить сообщение: ${e.message || e}`, ts: new Date().toLocaleTimeString() });
+            this.addLogEntry({ type: 'ERROR', msg: zt`Не удалось удалить сообщение: ${e.message || e}`, ts: new Date().toLocaleTimeString() });
         }
     }
 });

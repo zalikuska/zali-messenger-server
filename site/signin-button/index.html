@@ -43,11 +43,13 @@
     .panel--code { background: #ffffff; }
     .panel--code p { margin: 0 0 12px; color: #5d6058; font-size: 14px; }
     code.inline { padding: 1px 6px; border-radius: 6px; background: #eef0e8; font-size: 13px; }
+    .lang-btn { float: right; min-width: 44px; height: 36px; padding: 0 12px; border: 0; border-radius: 10px; background: rgba(127, 127, 127, .16); color: inherit; font: 600 13.5px/1 inherit; cursor: pointer; }
     @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
 <main>
+    <button class="lang-btn" id="langBtn" type="button">EN</button>
     <h1>Кнопка «Войти через Zali»</h1>
     <p class="lead">Для сайтов и приложений, которые подключили вход через Zali (OAuth 2.0 / OpenID Connect).</p>
 
@@ -107,5 +109,6 @@
 &lt;!-- варианты: zali-signin--lime, zali-signin--light · размеры: --s, --l · только знак: --icon · во всю ширину: --block --&gt;</pre>
     </section>
 </main>
+<script src="../i18n.js"></script>
 </body>
 </html>

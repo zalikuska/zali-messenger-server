@@ -40,7 +40,7 @@
     //
     // Упаковка идёт в собственный воркер, а не в пул распаковки: воркер исполняет
     // задачи по очереди, и отправка вставала бы за всей догружаемой историей.
-    const WORKER_SOURCE = `
+    const WORKER_SOURCE = `// i18n-wire
         let ready = null;
         function load(url) {
             if (!ready) {

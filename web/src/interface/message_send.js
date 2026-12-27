@@ -40,8 +40,8 @@ ZaliMixin(ZaliInterface, class {
         const unsendable = attachments.filter(att => !att.dataUrl && !att.stageId && Number(att.size) > 0);
         if (unsendable.length) {
             this.showToast?.({
-                title: 'Вложение не загружено',
-                text: `${unsendable[0].name || 'Файл'}: на этом устройстве его содержимого нет, отправить его нельзя.`,
+                title: zt('Вложение не загружено'),
+                text: zt`${unsendable[0].name || zt('Файл')}: на этом устройстве его содержимого нет, отправить его нельзя.`,
                 tone: 'error',
             });
             return;
@@ -114,8 +114,8 @@ ZaliMixin(ZaliInterface, class {
             }
             const text = this.dmKeyBlockText(reason, peer);
             this.trace(`sendInputMessage blocked clientId=${clientId} peer=${peer} reason=${reason || 'unknown'}`);
-            this.addLogEntry({ type: 'WARN', msg: `Не отправлено: ${text}`, ts: new Date().toLocaleTimeString() });
-            this.showToast?.({ title: 'Сообщение не отправлено', text, tone: 'warning' });
+            this.addLogEntry({ type: 'WARN', msg: zt`Не отправлено: ${text}`, ts: new Date().toLocaleTimeString() });
+            this.showToast?.({ title: zt('Сообщение не отправлено'), text, tone: 'warning' });
             return;
         }
         const keyVersion = isDmSend ? ZaliInterface.DM_DERIVED_KEY_VERSION : 2;
@@ -140,7 +140,7 @@ ZaliMixin(ZaliInterface, class {
 
         if (!this.S.session?.token) {
             this.trace(`sendInputMessage missingToken clientId=${clientId}`);
-            this.addLogEntry({ type: 'ERROR', msg: 'Для отправки сообщения нужно войти в аккаунт', ts: new Date().toLocaleTimeString() });
+            this.addLogEntry({ type: 'ERROR', msg: zt('Для отправки сообщения нужно войти в аккаунт'), ts: new Date().toLocaleTimeString() });
             return;
         }
 
@@ -163,7 +163,7 @@ ZaliMixin(ZaliInterface, class {
         const effectiveCryptoKey = cryptoKey;
         if (!effectiveCryptoKey) {
             this.trace(`sendInputMessage missingKey clientId=${clientId}`);
-            this.addLogEntry({ type: 'ERROR', msg: 'Для отправки сообщения нужен E2E-ключ', ts: new Date().toLocaleTimeString() });
+            this.addLogEntry({ type: 'ERROR', msg: zt('Для отправки сообщения нужен E2E-ключ'), ts: new Date().toLocaleTimeString() });
             return;
         }
 
@@ -211,7 +211,7 @@ ZaliMixin(ZaliInterface, class {
             if (sent === 'rejected') return;
             if (sent) {
                 this.trace(`sendInputMessage browserSendMessage ok clientId=${clientId}`);
-                this.addLogEntry({ type: 'SUCCESS', msg: 'Отправлено из браузера (WASM)', ts: new Date().toLocaleTimeString() });
+                this.addLogEntry({ type: 'SUCCESS', msg: zt('Отправлено из браузера (WASM)'), ts: new Date().toLocaleTimeString() });
             } else {
                 // Queue it for retry instead of stranding it. This branch used to just
                 // log and return, so a browser send that failed (offline, server hiccup)
@@ -229,7 +229,7 @@ ZaliMixin(ZaliInterface, class {
                     inFlight: false,
                 });
                 this.scheduleFlushPendingOutbox(2000);
-                this.addLogEntry({ type: 'WARN', msg: 'Не удалось отправить сообщение из браузера, оставлено в очереди повтора', ts: new Date().toLocaleTimeString() });
+                this.addLogEntry({ type: 'WARN', msg: zt('Не удалось отправить сообщение из браузера, оставлено в очереди повтора'), ts: new Date().toLocaleTimeString() });
             }
             return;
         }
@@ -292,7 +292,7 @@ ZaliMixin(ZaliInterface, class {
                 inFlight: false,
                 nextRetryAt: Date.now() + 1000,
             });
-            this.addLogEntry({ type: 'WARN', msg: 'Native bridge не принял сообщение, оставлено в очереди повтора', ts: new Date().toLocaleTimeString() });
+            this.addLogEntry({ type: 'WARN', msg: zt('Native bridge не принял сообщение, оставлено в очереди повтора'), ts: new Date().toLocaleTimeString() });
             this.scheduleFlushPendingOutbox(1000);
         }
     }
@@ -390,8 +390,8 @@ ZaliMixin(ZaliInterface, class {
         if (res.status === 413 && !this._uploadTooLargeWarned.has(clientId || '')) {
             this._uploadTooLargeWarned.add(clientId || '');
             this.showToast?.({
-                title: 'Вложения слишком большие',
-                text: 'Сервер не принимает вложения такого размера. Уменьшите файлы или отправьте их отдельными сообщениями.',
+                title: zt('Вложения слишком большие'),
+                text: zt('Сервер не принимает вложения такого размера. Уменьшите файлы или отправьте их отдельными сообщениями.'),
                 tone: 'error',
             });
         }
@@ -442,7 +442,7 @@ ZaliMixin(ZaliInterface, class {
         const id = String(messageId || '').trim();
         if (!id || !key) return false;
         if (!(await this.wasmAvailable())) {
-            this.addLogEntry({ type: 'ERROR', msg: 'Редактирование недоступно: WASM-модуль не загружен', ts: new Date().toLocaleTimeString() });
+            this.addLogEntry({ type: 'ERROR', msg: zt('Редактирование недоступно: WASM-модуль не загружен'), ts: new Date().toLocaleTimeString() });
             return false;
         }
 
@@ -462,7 +462,7 @@ ZaliMixin(ZaliInterface, class {
                 // Losing an attachment to a decode error would silently strip it
                 // from the message, since the edit replaces the archive wholesale.
                 this.trace(`browserEditMessage attachment decode failed name=${att?.name} error=${e?.message || e}`);
-                throw new Error(`Не удалось перечитать вложение «${att?.name || ''}»`);
+                throw new Error(zt`Не удалось перечитать вложение «${att?.name || ''}»`);
             }
         }
 
@@ -696,7 +696,7 @@ ZaliMixin(ZaliInterface, class {
             // Record it so a key arriving later still triggers the reload that fetches
             // this message, and show the same placeholder the native shells show.
             this.markBrowserDecryptGap({ peer: serverId ? null : peer, serverId, channelId });
-            this.showBrowserUndecryptablePlaceholder(payload, { peer, serverId, channelId }, '🔑 Получение ключа…');
+            this.showBrowserUndecryptablePlaceholder(payload, { peer, serverId, channelId }, '🔑 Получение ключа…'); // i18n-wire
             return;
         }
 
@@ -711,7 +711,7 @@ ZaliMixin(ZaliInterface, class {
         if (this.browserUnpackKnownToFail(id, candidates)) {
             this.trace(`handleIncomingBrowserMessage skipped id=${id} reason=known_undecryptable_with_current_keys`);
             this.markBrowserDecryptGap({ peer: serverId ? null : peer, serverId, channelId });
-            this.showBrowserUndecryptablePlaceholder(payload, { peer, serverId, channelId }, '🔒 Сообщение зашифровано другим ключом');
+            this.showBrowserUndecryptablePlaceholder(payload, { peer, serverId, channelId }, '🔒 Сообщение зашифровано другим ключом'); // i18n-wire
             return;
         }
 
@@ -927,7 +927,7 @@ ZaliMixin(ZaliInterface, class {
         }
         this.countStat?.(candidates.length ? 'keys.msg_open_fail' : 'keys.msg_open_fail_no_key');
         this.rememberBrowserUnpackFailure(messageId, candidates);
-        throw lastError || new Error('Нет ключа для расшифровки сообщения');
+        throw lastError || new Error(zt('Нет ключа для расшифровки сообщения'));
     }
 
     // Архивы в ответе истории — один раз на разговор за сессию (см.
@@ -1157,10 +1157,10 @@ ZaliMixin(ZaliInterface, class {
         if (inp) {
             inp.disabled = noTarget || readOnly;
             inp.placeholder = readOnly
-                ? 'Писать в канале могут только админы'
+                ? zt('Писать в канале могут только админы')
                 : (noTarget
-                    ? (servers ? 'Выберите канал, чтобы написать' : 'Выберите собеседника, чтобы написать')
-                    : (servers && this.composerSpacePlaceholder?.()) || 'Сообщение...');
+                    ? (servers ? zt('Выберите канал, чтобы написать') : zt('Выберите собеседника, чтобы написать'))
+                    : (servers && this.composerSpacePlaceholder?.()) || zt('Сообщение...'));
         }
         for (const id of ['attachBtn', 'coinTransferBtn']) {
             const control = document.getElementById(id);
@@ -1267,7 +1267,7 @@ ZaliMixin(ZaliInterface, class {
                     this.renderContacts();
                 }
                 if (statusChanged) {
-                    this.addLogEntry({ type: 'SUCCESS', msg: `Сообщение подтверждено сервером: ${sender}`, ts: new Date().toLocaleTimeString() });
+                    this.addLogEntry({ type: 'SUCCESS', msg: zt`Сообщение подтверждено сервером: ${sender}`, ts: new Date().toLocaleTimeString() });
                 }
                 return;
             }
@@ -1361,7 +1361,7 @@ ZaliMixin(ZaliInterface, class {
                 channelId,
                 reason: 'receiveMessageServer',
             });
-            this.addLogEntry({ type: 'SUCCESS', msg: `Получено в канале ${serverId}/${channelId}: ${sender}`, ts: new Date().toLocaleTimeString() });
+            this.addLogEntry({ type: 'SUCCESS', msg: zt`Получено в канале ${serverId}/${channelId}: ${sender}`, ts: new Date().toLocaleTimeString() });
             return;
         }
 
@@ -1445,6 +1445,6 @@ ZaliMixin(ZaliInterface, class {
         // Unread/notification bookkeeping (own-echo filtering included) already
         // happened above via notifyBackgroundMessage.
         this.renderContacts();
-        this.addLogEntry({ type: 'SUCCESS', msg: `Получено: ${sender} → ${receiver}`, ts: new Date().toLocaleTimeString() });
+        this.addLogEntry({ type: 'SUCCESS', msg: zt`Получено: ${sender} → ${receiver}`, ts: new Date().toLocaleTimeString() });
     }
 });

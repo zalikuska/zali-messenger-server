@@ -707,7 +707,7 @@ ZaliMixin(ZaliInterface, class {
         if (meAva) this.setHTMLIfChanged(meAva, this.renderAvatarHTML(username, 'avatar-img', username));
         if (avatarPreview) {
             this.setHTMLIfChanged(avatarPreview, this.renderAvatarHTML(username, 'avatar-img', username));
-            avatarPreview.title = `Ваш аватар: ${username}`;
+            avatarPreview.title = zt`Ваш аватар: ${username}`;
         }
         this.ensureAvatarLoaded(username);
         // Подпись под своим именем — только когда она что-то сообщает (гайдлайны §2
@@ -720,7 +720,7 @@ ZaliMixin(ZaliInterface, class {
         if (meSub) {
             this.setHTMLIfChanged(meSub, this.S.session?.token
                 ? ''
-                : '<span class="online-dot guest"></span> Гостевой режим');
+                : `<span class="online-dot guest"></span> ${zt`Гостевой режим`}`);
         }
         this.updateContactControls();
         this.renderContactSuggestions();
@@ -732,7 +732,7 @@ ZaliMixin(ZaliInterface, class {
         return new Promise((resolve, reject) => {
             const reader = new FileReader();
             reader.onload = () => resolve(String(reader.result || ''));
-            reader.onerror = () => reject(new Error('Не удалось прочитать файл'));
+            reader.onerror = () => reject(new Error(zt('Не удалось прочитать файл')));
             reader.readAsDataURL(file);
         });
     }
@@ -1005,11 +1005,11 @@ ZaliMixin(ZaliInterface, class {
         if (!inputFile) return;
         const target = String(this.myName()).trim();
         if (!inputFile.type || !inputFile.type.startsWith('image/')) {
-            throw new Error('Нужен файл изображения');
+            throw new Error(zt('Нужен файл изображения'));
         }
         const MAX_AVATAR_BYTES = 2 * 1024 * 1024;
         if (inputFile.size > MAX_AVATAR_BYTES) {
-            throw new Error('Аватар слишком большой. Выберите изображение до 2 МБ');
+            throw new Error(zt('Аватар слишком большой. Выберите изображение до 2 МБ'));
         }
         const file = await this.downscaleAvatarFile(inputFile);
         if (this.hasNativeAvatarBridge()) {
@@ -1032,7 +1032,7 @@ ZaliMixin(ZaliInterface, class {
             body: formData,
         });
         if (!res.ok) {
-            throw new Error(await res.text() || 'Не удалось сохранить аватар на сервере');
+            throw new Error(await res.text() || zt('Не удалось сохранить аватар на сервере'));
         }
         const objectUrl = URL.createObjectURL(file);
         this.saveStoredAvatar(target, objectUrl);
@@ -1051,7 +1051,7 @@ ZaliMixin(ZaliInterface, class {
         }
         const res = await this.apiFetch(this.apiRoutes.avatar.base, { method: 'DELETE' });
         if (!res.ok && res.status !== 204) {
-            throw new Error(await res.text() || 'Не удалось удалить аватар на сервере');
+            throw new Error(await res.text() || zt('Не удалось удалить аватар на сервере'));
         }
         this.saveStoredAvatar(target, null);
         this.updateAvatarViews();

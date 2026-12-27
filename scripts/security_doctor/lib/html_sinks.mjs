@@ -13,6 +13,13 @@ import { readFileSync, existsSync } from 'node:fs';
 const ATTR = /(?:\s([a-zA-Z-]+)\s*=\s*")([^"]*\$\{[^"]*)"/g;
 const INTERP = /\$\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}/g;
 
+// Обёртка перевода сама ничего не добавляет к значению: внутри `zt\`… ${x}\``
+// проверять надо `x`, поэтому обёртка снимается до поиска подстановок. Тексты
+// словаря доверенные; кавычки и скобки в них запрещает i18n_doctor.
+const unwrapTranslations = (line) => line
+    .replace(/\$\{zt`((?:[^`$]|\$(?!\{)|\$\{(?:[^{}]|\{[^{}]*\})*\})*)`\}/g, '$1')
+    .replace(/\$\{zt\('(?:[^'\\]|\\.)*'\)\}/g, '');
+
 /** Expressions that cannot carry markup no matter what the data is. */
 const INHERENTLY_SAFE = [
     // Goes through an escaper or a validator by name.
@@ -24,6 +31,8 @@ const INHERENTLY_SAFE = [
     // A ternary that can only ever produce one of two string literals written
     // right here, e.g. `x ? 'active' : ''`.
     /^[^'"`]*\?\s*'[^'"`<>]*'\s*:\s*'[^'"`<>]*'$/,
+    // То же, когда обе строки переведены.
+    /^[^'"`]*\?\s*zt\('[^'"`<>]*'\)\s*:\s*zt\('[^'"`<>]*'\)$/,
 ];
 
 export function scanAttributeSinks(files) {
@@ -33,7 +42,7 @@ export function scanAttributeSinks(files) {
         const lines = readFileSync(path, 'utf8').split('\n');
         lines.forEach((line, index) => {
             if (line.trim().startsWith('//')) return;
-            for (const match of line.matchAll(ATTR)) {
+            for (const match of unwrapTranslations(line).matchAll(ATTR)) {
                 const [, attribute, value] = match;
                 for (const interp of value.matchAll(INTERP)) {
                     const expression = interp[1].trim();

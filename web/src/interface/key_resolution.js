@@ -98,16 +98,16 @@ ZaliMixin(ZaliInterface, class {
         const valueEl = document.getElementById('currentCryptoKeyValue');
         const metaEl = document.getElementById('currentCryptoKeyMeta');
         const currentKey = String(key || this.loadStoredCryptoKey() || '').trim();
-        if (valueEl) valueEl.textContent = currentKey ? `задан (${currentKey.length} символов)` : 'не задан';
+        if (valueEl) valueEl.textContent = currentKey ? zt`задан (${currentKey.length} символов)` : zt('не задан');
         if (metaEl) {
             if (serverId && channelId) {
                 // Без идентификаторов: пользователю они ничего не говорят, а канал он
                 // и так видит в шапке чата по имени.
-                metaEl.textContent = 'Контекст: канал сервера';
+                metaEl.textContent = zt('Контекст: канал сервера');
             } else if (peer) {
-                metaEl.textContent = `Контекст: диалог с ${peer}`;
+                metaEl.textContent = zt`Контекст: диалог с ${peer}`;
             } else {
-                metaEl.textContent = 'Контекст: общий ключ';
+                metaEl.textContent = zt('Контекст: общий ключ');
             }
         }
     }
@@ -305,7 +305,7 @@ ZaliMixin(ZaliInterface, class {
             return await this.ensureDevicePqKeys(identity);
         }
         if (!window.crypto?.subtle) {
-            throw new Error('WebCrypto недоступен для E2E ключей устройства');
+            throw new Error(zt('WebCrypto недоступен для E2E ключей устройства'));
         }
         const keyPair = await crypto.subtle.generateKey(
             { name: 'ECDH', namedCurve: 'P-256' },
@@ -406,9 +406,9 @@ ZaliMixin(ZaliInterface, class {
         this._serverClockInFlight = (async () => {
             const sentAt = mono();
             const res = await this.apiFetch(this.apiRoutes.time, { timeoutMs: 10000 });
-            if (!res.ok) throw new Error(`время сервера: HTTP ${res.status}`);
+            if (!res.ok) throw new Error(zt`время сервера: HTTP ${res.status}`);
             const now = Number((await res.json())?.now);
-            if (!Number.isFinite(now) || now <= 0) throw new Error('время сервера: нет поля now');
+            if (!Number.isFinite(now) || now <= 0) throw new Error(zt('время сервера: нет поля now'));
             // Ответ сформирован где-то посреди запроса — середина точнее любого края.
             const at = (sentAt + mono()) / 2;
             this._serverClock = { server: now, mono: at };
@@ -434,13 +434,13 @@ ZaliMixin(ZaliInterface, class {
         const label = String(device?.label || '').trim();
         this.showToast?.(own
             ? {
-                title: 'Устройство нужно обновить',
-                text: `${label ? `«${label}»` : 'Одно из ваших устройств'} на старой версии ZaliMessenger и не получит ключи новых переписок, пока его не обновят.`,
+                title: zt('Устройство нужно обновить'),
+                text: zt`${label ? `«${label}»` : zt('Одно из ваших устройств')} на старой версии ZaliMessenger и не получит ключи новых переписок, пока его не обновят.`,
                 tone: 'warning',
             }
             : {
-                title: `${who} нужно обновить приложение`,
-                text: `У ${who} старая версия ZaliMessenger — новые сообщения будут недоступны, пока приложение не обновят.`,
+                title: zt`${who} нужно обновить приложение`,
+                text: zt`У ${who} старая версия ZaliMessenger — новые сообщения будут недоступны, пока приложение не обновят.`,
                 tone: 'warning',
             });
     }
@@ -453,12 +453,12 @@ ZaliMixin(ZaliInterface, class {
         const owner = String(peer || '').trim();
         const pq = await this.verifiedDevicePqKeys(owner, recipientDevice);
         if (pq === 'invalid') {
-            throw new Error(`Ключи устройства ${recipientDevice?.deviceId || '?'} (${owner}) не подписаны его же ключом`);
+            throw new Error(zt`Ключи устройства ${recipientDevice?.deviceId || '?'} (${owner}) не подписаны его же ключом`);
         }
         const pin = this.checkAndPinDevice(owner, recipientDevice?.deviceId, pq ? pq.signingKey : '');
         if (!pin.ok) {
             this.warnDevicePinMismatch(owner, recipientDevice?.deviceId, pin.reason);
-            throw new Error(`Устройство ${recipientDevice?.deviceId || '?'} (${owner}) отвергнуто: ${pin.reason}`);
+            throw new Error(zt`Устройство ${recipientDevice?.deviceId || '?'} (${owner}) отвергнуто: ${pin.reason}`);
         }
         if (pq && identity?.keyPackage?.sig?.publicKey && identity?.signingPrivateJwk) {
             this.countStat?.('keys.env_seal_v3');
@@ -471,7 +471,7 @@ ZaliMixin(ZaliInterface, class {
         if (!(await this.legacyEnvelopesAllowed())) {
             this.countStat?.('keys.env_seal_refused_v2');
             this.noteRecipientNeedsUpdate(owner, recipientDevice);
-            const err = new Error(`Устройство ${recipientDevice?.deviceId || '?'} (${owner}) без пост-квантовых ключей — нужна новая версия приложения`);
+            const err = new Error(zt`Устройство ${recipientDevice?.deviceId || '?'} (${owner}) без пост-квантовых ключей — нужна новая версия приложения`);
             err.code = 'needs_update';
             throw err;
         }
@@ -487,7 +487,7 @@ ZaliMixin(ZaliInterface, class {
             }
         }
         const recipientJwk = this.devicePublicJwk(recipientDevice);
-        if (!recipientJwk) throw new Error('Устройство получателя без E2E public key');
+        if (!recipientJwk) throw new Error(zt('Устройство получателя без E2E public key'));
         this.countStat?.('keys.env_seal_v2');
         const recipientPublicKey = await this.importEcdhPublicKey(recipientJwk);
         const ephemeral = await crypto.subtle.generateKey(
@@ -547,7 +547,7 @@ ZaliMixin(ZaliInterface, class {
     async openConversationKeyEnvelopeAnyVersion(encryptedKey, { attestedSender = '', pins = null } = {}) {
         const envelope = JSON.parse(String(encryptedKey || ''));
         if (envelope?.kind !== 'zali-conversation-key-envelope' || ![2, 3, 4].includes(envelope?.version)) {
-            throw new Error('Неподдерживаемый key envelope');
+            throw new Error(zt('Неподдерживаемый key envelope'));
         }
         // v4 адресован аккаунту, а не устройству (account_keys.js).
         if (envelope.version === 4) {
@@ -555,7 +555,7 @@ ZaliMixin(ZaliInterface, class {
         }
         const identity = await this.ensureDeviceCryptoIdentity();
         if (String(envelope.recipientDeviceId || '') !== String(identity.deviceId || '')) {
-            throw new Error('Envelope предназначен другому устройству');
+            throw new Error(zt('Envelope предназначен другому устройству'));
         }
         if (envelope.version === 3) {
             return await this.openConversationKeyEnvelopeV3(envelope, identity, attestedSender);
@@ -566,7 +566,7 @@ ZaliMixin(ZaliInterface, class {
         // Невскрытый ключ вернётся иначе: сбой расшифровки
         // просит переотправку (key_republish_request), и обновлённый отправитель шлёт v3.
         if (!(await this.legacyEnvelopesAllowed())) {
-            const err = new Error('Конверт v2 больше не принимается — отправителю нужна новая версия приложения');
+            const err = new Error(zt('Конверт v2 больше не принимается — отправителю нужна новая версия приложения'));
             err.code = 'needs_update';
             throw err;
         }
@@ -667,11 +667,11 @@ ZaliMixin(ZaliInterface, class {
         if (this._devicePinWarned.has(mark)) return;
         this._devicePinWarned.add(mark);
         const what = reason === 'downgrade'
-            ? 'прислало конверт без подписи, хотя раньше подписывало'
-            : 'сменило ключ подписи';
+            ? zt('прислало конверт без подписи, хотя раньше подписывало')
+            : zt('сменило ключ подписи');
         this.addLogEntry({
             type: 'WARN',
-            msg: `Ключи: устройство ${String(deviceId || '').slice(0, 16)} пользователя ${owner} ${what} — его ключи не принимаются`,
+            msg: zt`Ключи: устройство ${String(deviceId || '').slice(0, 16)} пользователя ${owner} ${what} — его ключи не принимаются`,
             ts: new Date().toLocaleTimeString(),
         });
         this.trace(`devicePin mismatch owner=${owner} device=${deviceId} reason=${reason}`);
@@ -826,7 +826,7 @@ ZaliMixin(ZaliInterface, class {
         ikm.set(kemShared, 0);
         ikm.set(ecdhShared, 32);
         const labelBytes = new TextEncoder().encode(label);
-        if (labelBytes.length !== 20) throw new Error('label конверта — 20 байт');
+        if (labelBytes.length !== 20) throw new Error(zt('label конверта — 20 байт'));
         const transcript = new Uint8Array(20 + ephRaw.length + kemCiphertext.length + 32);
         transcript.set(labelBytes, 0);
         transcript.set(ephRaw, 20);
@@ -892,26 +892,26 @@ ZaliMixin(ZaliInterface, class {
 
     async openConversationKeyEnvelopeV3(envelope, identity, attestedSender = '') {
         if (envelope.alg !== 'ECDH-P-256+ML-KEM-768+HKDF-SHA256+A256GCM' || envelope.sigAlg !== 'ECDSA-P-256-SHA256') {
-            throw new Error('Неподдерживаемый алгоритм key envelope v3');
+            throw new Error(zt('Неподдерживаемый алгоритм key envelope v3'));
         }
         const claimed = String(envelope.sender || '').trim();
         const attested = String(attestedSender || '').trim();
         if (attested && claimed.toLowerCase() !== attested.toLowerCase()) {
-            throw new Error('Отправитель в конверте не совпадает с отправителем по серверу');
+            throw new Error(zt('Отправитель в конверте не совпадает с отправителем по серверу'));
         }
         const owner = attested || claimed;
         const signingKey = String(envelope.senderSigningKey || '');
         if (!(await this.verifyDeviceSignature(signingKey, String(envelope.signature || ''), this.envelopeV3SignedBytes(envelope)))) {
-            throw new Error('Подпись key envelope не сходится');
+            throw new Error(zt('Подпись key envelope не сходится'));
         }
         const pin = this.checkAndPinDevice(owner, envelope.senderDeviceId, signingKey);
         if (!pin.ok) {
             this.warnDevicePinMismatch(owner, envelope.senderDeviceId, pin.reason);
-            throw new Error(`Конверт от устройства с другим ключом подписи (${pin.reason})`);
+            throw new Error(zt`Конверт от устройства с другим ключом подписи (${pin.reason})`);
         }
         const secretKey = this.devicePqSecretKey(identity);
         const ownEk = identity?.keyPackage?.pq?.publicKey;
-        if (!secretKey || !ownEk) throw new Error('У этого устройства нет ключа ML-KEM');
+        if (!secretKey || !ownEk) throw new Error(zt('У этого устройства нет ключа ML-KEM'));
         const kemCiphertext = this.bytesFromBase64(envelope.kem);
         const ephRaw = this.bytesFromBase64(envelope.eph);
         const kemShared = ZaliMlKem768.decapsulate(secretKey, kemCiphertext);
@@ -935,7 +935,7 @@ ZaliMixin(ZaliInterface, class {
         const payload = JSON.parse(new TextDecoder().decode(new Uint8Array(plain)));
         if (String(payload.scope || '') !== String(envelope.scope || '')
             || String(payload.recipientDeviceId || '') !== String(identity.deviceId || '')) {
-            throw new Error('Содержимое key envelope не совпадает с заголовком');
+            throw new Error(zt('Содержимое key envelope не совпадает с заголовком'));
         }
         return {
             scope: String(payload.scope || '').trim(),
@@ -949,8 +949,8 @@ ZaliMixin(ZaliInterface, class {
 
     async deriveVaultAesKey(code, saltBytes) {
         const passphrase = String(code || '').trim();
-        if (!passphrase) throw new Error('Введите одноразовый код vault');
-        if (!window.crypto?.subtle) throw new Error('WebCrypto недоступен');
+        if (!passphrase) throw new Error(zt('Введите одноразовый код vault'));
+        if (!window.crypto?.subtle) throw new Error(zt('WebCrypto недоступен'));
         const material = await crypto.subtle.importKey(
             'raw',
             new TextEncoder().encode(passphrase),
@@ -1040,14 +1040,14 @@ ZaliMixin(ZaliInterface, class {
 
     applyVaultPlainPayload(payload) {
         if (!payload || typeof payload !== 'object' || payload.kind !== 'zali-account-vault-bootstrap') {
-            throw new Error('Это не Zali vault package');
+            throw new Error(zt('Это не Zali vault package'));
         }
         if (Number(payload.version || 0) !== 2 || Number(payload.keyEpoch || 0) !== 2) {
-            throw new Error('Vault package создан старой схемой ключей');
+            throw new Error(zt('Vault package создан старой схемой ключей'));
         }
         const accountId = String(payload.accountId || '').trim();
         if (accountId && accountId !== this.myName()) {
-            throw new Error(`Vault предназначен для аккаунта ${accountId}`);
+            throw new Error(zt`Vault предназначен для аккаунта ${accountId}`);
         }
         const nextKeys = this.loadStoredConversationKeys();
         const incomingKeys = payload.conversationKeys && typeof payload.conversationKeys === 'object'
@@ -1252,7 +1252,7 @@ ZaliMixin(ZaliInterface, class {
                 // не на one-time-code экспорт. Публиковать поверх нельзя: локальные
                 // ключи здесь могут быть свежесгенерированными временными.
                 this.trace(`syncCloudVaultPackage publish skipped reason=${reason} undecryptable_server_events=true`);
-                this.addLogEntry({ type: 'WARN', msg: 'Cloud vault: события на сервере не расшифровались текущей passphrase, публикация ключей пропущена', ts: new Date().toLocaleTimeString() });
+                this.addLogEntry({ type: 'WARN', msg: zt('Cloud vault: события на сервере не расшифровались текущей passphrase, публикация ключей пропущена'), ts: new Date().toLocaleTimeString() });
                 return false;
             }
 
@@ -1272,7 +1272,7 @@ ZaliMixin(ZaliInterface, class {
                 }),
             });
             if (!vaultRes.ok) {
-                throw new Error(await vaultRes.text().catch(() => 'Не удалось сохранить cloud vault event'));
+                throw new Error(await vaultRes.text().catch(() => zt('Не удалось сохранить cloud vault event')));
             }
             await this.saveCloudVaultSnapshot(payload, this.S.session?.token);
             this.trace(`syncCloudVaultPackage published reason=${reason} imported=${imported}`);

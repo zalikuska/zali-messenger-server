@@ -1,0 +1,5 @@
+"NSCameraUsageDescription" = "Zali Messenger uses the camera for video calls and sending media.";
+"NSMicrophoneUsageDescription" = "Zali Messenger uses the microphone for voice and video calls.";
+"NSPhotoLibraryUsageDescription" = "Photo access is needed to send images and set your avatar.";
+"NSLocationWhenInUseUsageDescription" = "Your location is used to show you on the Map tab and to share it, encrypted, with the circles you choose.";
+"NSLocalNetworkUsageDescription" = "Network access is needed to connect to the Zali Messenger server.";

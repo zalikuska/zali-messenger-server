@@ -23,10 +23,10 @@ enum ZaliTab: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .chats:    return "Чаты"
-        case .servers:  return "Сервера"
-        case .hub:      return "Хаб"
-        case .settings: return "Настройки"
+        case .chats:    return L("Чаты", "Chats")
+        case .servers:  return L("Сервера", "Servers")
+        case .hub:      return L("Хаб", "Hub")
+        case .settings: return L("Настройки", "Settings")
         }
     }
 

@@ -55,16 +55,16 @@ ZaliMixin(ZaliInterface, class {
     lastSeenLabel(lastSeen) {
         if (!lastSeen) return '';
         const minutes = Math.max(0, Math.floor((Date.now() / 1000 - lastSeen) / 60));
-        if (minutes < 60) return 'был(а) меньше часа назад';
+        if (minutes < 60) return zt('был(а) меньше часа назад');
         const hours = Math.floor(minutes / 60);
-        if (hours < 24) return `был(а) ${hours} ч назад`;
-        return `был(а) ${Math.floor(hours / 24)} дн. назад`;
+        if (hours < 24) return zt`был(а) ${hours} ч назад`;
+        return zt`был(а) ${Math.floor(hours / 24)} дн. назад`;
     }
 
     presenceLabel(presence) {
         if (!presence) return '';
-        if (presence.state === 'idle') return `неактивен ${this.formatMeIdle(presence.idleMinutes)}`;
-        return presence.phone ? 'в сети с телефона' : 'в сети';
+        if (presence.state === 'idle') return zt`неактивен ${this.formatMeIdle(presence.idleMinutes)}`;
+        return presence.phone ? zt('в сети с телефона') : zt('в сети');
     }
 
     /** Классы точки: состояние и, для телефона, его форма. */

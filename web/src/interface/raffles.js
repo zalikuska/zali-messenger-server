@@ -36,8 +36,8 @@ ZaliMixin(ZaliInterface, class {
     // ---- Текст карточки ----
 
     raffleCardText(raffle) {
-        const title = String(raffle.title || 'Розыгрыш').replace(/\s+/g, ' ').trim();
-        return `🎲 ${this.myName()} запустил(а) розыгрыш: ${title}\n[zc-raffle:${raffle.id}]`;
+        const title = String(raffle.title || zt('Розыгрыш')).replace(/\s+/g, ' ').trim();
+        return zt`🎲 ${this.myName()} запустил(а) розыгрыш: ${title}\n[zc-raffle:${raffle.id}]`;
     }
 
     parseRaffleCard(text) {
@@ -154,7 +154,7 @@ ZaliMixin(ZaliInterface, class {
         const d = Math.floor(s / 86400);
         const h = Math.floor((s % 86400) / 3600);
         const m = Math.floor((s % 3600) / 60);
-        if (d >= 1) return `${d} д ${h} ч`;
+        if (d >= 1) return zt`${d} д ${h} ч`;
         const pad = (n) => String(n).padStart(2, '0');
         return h >= 1 ? `${h}:${pad(m)}:${pad(s % 60)}` : `${m}:${pad(s % 60)}`;
     }
@@ -220,29 +220,29 @@ ZaliMixin(ZaliInterface, class {
         const tiers = live ? (live.prizes || []) : [];
         const placesTotal = tiers.length ? Math.max(...tiers.map(p => p.to)) : 0;
         const won = !!(live && status === 'drawn' && you.joined && you.prize);
-        const title = live?.title || desc.title || 'Розыгрыш';
+        const title = live?.title || desc.title || zt('Розыгрыш');
 
         const button = (label, tone, { join = '', cancel = '', disabled = false, icon = '' } = {}) =>
             `<button type="button" class="rf-btn ${this.esc(tone)}"${join ? ` data-raffle-join="${this.esc(join)}"` : ''}${cancel ? ` data-raffle-cancel="${this.esc(cancel)}"` : ''}${disabled ? ' disabled' : ''}>${icon}<span>${this.esc(label)}</span></button>`;
 
         let action = '';
-        if (pending === 'join') action = button('Записываем…', 'is-quiet', { disabled: true });
-        else if (pending === 'cancel') action = button('Отмена…', 'is-quiet', { disabled: true });
-        else if (!live) action = missing ? '' : button('Участвую', 'is-quiet', { disabled: true });
+        if (pending === 'join') action = button(zt('Записываем…'), 'is-quiet', { disabled: true });
+        else if (pending === 'cancel') action = button(zt('Отмена…'), 'is-quiet', { disabled: true });
+        else if (!live) action = missing ? '' : button(zt('Участвую'), 'is-quiet', { disabled: true });
         else if (status === 'active') {
             if (isCreator) {
                 const confirming = store.confirmId === desc.id;
-                action = button(confirming ? 'Точно отменить?' : 'Отменить розыгрыш', confirming ? 'is-danger' : 'is-quiet', { cancel: desc.id });
+                action = button(confirming ? zt('Точно отменить?') : zt('Отменить розыгрыш'), confirming ? 'is-danger' : 'is-quiet', { cancel: desc.id });
             } else if (you.joined) {
-                action = button('Вы участвуете', 'is-done', { disabled: true, icon: this.coinCheckIcon() });
+                action = button(zt('Вы участвуете'), 'is-done', { disabled: true, icon: this.coinCheckIcon() });
             } else {
-                action = button('Участвую', 'is-primary', { join: desc.id });
+                action = button(zt('Участвую'), 'is-primary', { join: desc.id });
             }
         }
 
         // Шапка: яркая, пока розыгрыш идёт или человек выиграл; после итога без
         // приза и при отмене — приглушённая.
-        let kicker = 'Розыгрыш';
+        let kicker = zt('Розыгрыш');
         if (placesTotal) kicker += ` · ${placesTotal} ${this.coinPlural(placesTotal, ['место', 'места', 'мест'])}`;
         let heroClass = '';
         let heroFoot = '';
@@ -251,15 +251,15 @@ ZaliMixin(ZaliInterface, class {
             heroFoot = `<div class="rf-clock"><span class="rf-clock-ico">${this.raffleClockIcon()}</span><span class="rf-left" data-raffle-end="${this.esc(live.endsAt)}" data-raffle-id="${this.esc(desc.id)}">${this.esc(this.raffleRemainingLabel(live.endsAt))}</span><span class="rf-people">${this.esc(peopleLabel)}</span></div>
                 <div class="rf-bar" aria-hidden="true"><i data-raffle-bar="${this.esc(desc.id)}" data-raffle-from="${this.esc(live.createdAt)}" data-raffle-to="${this.esc(live.endsAt)}" style="width:${Number(pct.toFixed(1))}%"></i></div>`;
         } else if (won) {
-            kicker = 'Вы выиграли!';
+            kicker = zt('Вы выиграли!');
             heroClass = ' is-won';
-            heroFoot = `<div class="rf-clock"><strong class="rf-place">${this.esc(you.place)} место</strong><span class="rf-people">${this.esc(you.prize)}</span></div>`;
+            heroFoot = `<div class="rf-clock"><strong class="rf-place">${zt`${this.esc(you.place)} место`}</strong><span class="rf-people">${this.esc(you.prize)}</span></div>`;
         } else if (live && status === 'drawn') {
             heroClass = ' is-muted';
-            heroFoot = `<div class="rf-clock"><span class="rf-left">Итоги подведены</span><span class="rf-people">${this.esc(you.joined && you.place ? `ваше место — ${you.place}` : peopleLabel)}</span></div>`;
+            heroFoot = `<div class="rf-clock"><span class="rf-left">${zt`Итоги подведены`}</span><span class="rf-people">${this.esc(you.joined && you.place ? zt`ваше место — ${you.place}` : peopleLabel)}</span></div>`;
         } else if (live && status === 'cancelled') {
             heroClass = ' is-muted';
-            heroFoot = '<div class="rf-clock"><span class="rf-left">Отменён</span></div>';
+            heroFoot = `<div class="rf-clock"><span class="rf-left">${zt`Отменён`}</span></div>`;
         } else {
             heroClass = ' is-muted';
         }
@@ -275,22 +275,22 @@ ZaliMixin(ZaliInterface, class {
 
         let result = '';
         if (won && you.secret) {
-            result += `<div class="rf-secret"><span>Ваш приз</span><code class="rf-code">${this.esc(you.secret)}</code></div>`;
+            result += `<div class="rf-secret"><span>${zt`Ваш приз`}</span><code class="rf-code">${this.esc(you.secret)}</code></div>`;
         }
         if (live && status === 'drawn') {
             const winners = Array.isArray(live.winners) ? live.winners : [];
             if (winners.length) {
                 const shown = winners.slice(0, 3);
-                result += `<div class="rf-winners">${shown.map(w => `<div class="rf-winner"><span class="rf-winner-place">${this.esc(w.place)}</span><span class="rf-winner-name">${this.esc(this.messageSenderLabel(w.username))}</span><span class="rf-winner-prize">${this.esc(w.prize)}</span></div>`).join('')}${winners.length > shown.length ? `<div class="rf-more">и ещё ${this.esc(winners.length - shown.length)}</div>` : ''}</div>`;
+                result += `<div class="rf-winners">${shown.map(w => `<div class="rf-winner"><span class="rf-winner-place">${this.esc(w.place)}</span><span class="rf-winner-name">${this.esc(this.messageSenderLabel(w.username))}</span><span class="rf-winner-prize">${this.esc(w.prize)}</span></div>`).join('')}${winners.length > shown.length ? `<div class="rf-more">${zt`и ещё ${this.esc(winners.length - shown.length)}`}</div>` : ''}</div>`;
             }
             if (isCreator && Number(live.refunded) > 0) {
-                result += `<div class="rf-note">Вернулось ${this.esc(this.formatCoinAmount(live.refunded))} ZC</div>`;
+                result += `<div class="rf-note">${zt`Вернулось ${this.esc(this.formatCoinAmount(live.refunded))} ZC`}</div>`;
             }
         }
 
         let footnote = '';
         if (note) footnote = `<div class="rf-note is-error">${this.esc(note)}</div>`;
-        else if (missing) footnote = '<div class="rf-note">Розыгрыш не найден или вам недоступен</div>';
+        else if (missing) footnote = `<div class="rf-note">${zt`Розыгрыш не найден или вам недоступен`}</div>`;
 
         const stateClass = live ? `is-${status}` : (missing ? 'is-missing' : 'is-loading');
         const inner = `<div class="rf-hero${this.esc(heroClass)}">
@@ -368,10 +368,10 @@ ZaliMixin(ZaliInterface, class {
             const res = await this.coinPostWithRetry(this.apiRoutes.raffles.join(id), {});
             const data = await res.json().catch(() => null);
             if (data?.raffle) this.applyRaffleState(data.raffle, { patch: false });
-            if (!res.ok) this.setRaffleNote(id, String(data?.message || 'Не удалось записаться'));
+            if (!res.ok) this.setRaffleNote(id, String(data?.message || zt('Не удалось записаться')));
         } catch (e) {
             this.trace(`joinRaffle transport_error=${e}`);
-            this.setRaffleNote(id, 'Нет связи с сервером — проверьте подключение и попробуйте ещё раз');
+            this.setRaffleNote(id, zt('Нет связи с сервером — проверьте подключение и попробуйте ещё раз'));
         } finally {
             store.pending.delete(id);
             this.patchRaffleCards(id);
@@ -414,11 +414,11 @@ ZaliMixin(ZaliInterface, class {
                 this.ensureRaffleState(id, { force: true });
                 this.scheduleZaliCoinRefresh?.();
             } else {
-                this.setRaffleNote(id, String(data?.message || `Не удалось отменить (${res.status})`));
+                this.setRaffleNote(id, String(data?.message || zt`Не удалось отменить (${res.status})`));
             }
         } catch (e) {
             this.trace(`cancelRaffle transport_error=${e}`);
-            this.setRaffleNote(id, 'Нет связи с сервером — розыгрыш не отменён, проверьте подключение и попробуйте ещё раз');
+            this.setRaffleNote(id, zt('Нет связи с сервером — розыгрыш не отменён, проверьте подключение и попробуйте ещё раз'));
         } finally {
             store.pending.delete(id);
             this.patchRaffleCards(id);
@@ -437,7 +437,7 @@ ZaliMixin(ZaliInterface, class {
         const channel = this.currentChannel();
         const modal = document.getElementById('raffleModal');
         if (!modal || !server || !channel || this.isVoiceChannel(channel)) {
-            this.addLogEntry?.({ type: 'WARN', msg: 'Розыгрыш запускается в текстовом канале сервера', ts: new Date().toLocaleTimeString() });
+            this.addLogEntry?.({ type: 'WARN', msg: zt('Розыгрыш запускается в текстовом канале сервера'), ts: new Date().toLocaleTimeString() });
             return;
         }
         const ctx = { serverId: server.id, channelId: channel.id };
@@ -447,7 +447,7 @@ ZaliMixin(ZaliInterface, class {
             kind,
             count: String(count),
             amount: kind === 'coins' ? '100' : '',
-            label: 'Промокод',
+            label: zt('Промокод'),
             secret: '',
         });
         const model = { title: '', secs: 3600, rows: [newCat('coins', 1)] };
@@ -479,35 +479,35 @@ ZaliMixin(ZaliInterface, class {
         };
 
         const hintFor = (r) => {
-            if (!r.countOk) return { text: 'Укажите, сколько победителей получат этот приз', error: true };
-            if (r.to > 1000) return { text: 'Всего мест — не больше 1000', error: true };
+            if (!r.countOk) return { text: zt('Укажите, сколько победителей получат этот приз'), error: true };
+            if (r.to > 1000) return { text: zt('Всего мест — не больше 1000'), error: true };
             const placesText = `${r.countN} ${this.coinPlural(r.countN, ['победитель', 'победителя', 'победителей'])}`;
             if (r.kind === 'coins') {
-                if (!Number.isFinite(r.amountN) || r.amountN < 1) return { text: 'Укажите, сколько ZaliCoin получит каждый', error: true };
-                return { text: `${placesText} · по ${this.formatCoinAmount(r.amountN)} ZC = ${this.formatCoinAmount(r.amountN * r.countN)} ZC`, error: false };
+                if (!Number.isFinite(r.amountN) || r.amountN < 1) return { text: zt('Укажите, сколько ZaliCoin получит каждый'), error: true };
+                return { text: zt`${placesText} · по ${this.formatCoinAmount(r.amountN)} ZC = ${this.formatCoinAmount(r.amountN * r.countN)} ZC`, error: false };
             }
-            if (!String(r.label).trim()) return { text: 'Дайте призу название', error: true };
-            return { text: `${placesText} · код ${String(r.secret).trim() ? 'скрыт до итогов' : 'не указан'}`, error: false };
+            if (!String(r.label).trim()) return { text: zt('Дайте призу название'), error: true };
+            return { text: zt`${placesText} · код ${String(r.secret).trim() ? zt('скрыт до итогов') : zt('не указан')}`, error: false };
         };
 
         const rowHtml = (r, i, many) => {
             const hint = hintFor(r);
             const isCoins = r.kind === 'coins';
-            const toggleTitle = isCoins ? 'ZaliCoin — нажмите, чтобы выдавать промокод' : 'Промокод — нажмите, чтобы выдавать ZaliCoin';
+            const toggleTitle = isCoins ? zt('ZaliCoin — нажмите, чтобы выдавать промокод') : zt('Промокод — нажмите, чтобы выдавать ZaliCoin');
             return `<div class="rf-cat" data-rf-row="${Number(i)}" data-rf-id="${this.esc(r.id)}">
-                <span class="rf-grip" aria-hidden="true" title="Перетащите, чтобы поменять места">${grip}</span>
+                <span class="rf-grip" aria-hidden="true" title="${zt`Перетащите, чтобы поменять места`}">${grip}</span>
                 <div class="rf-cat-main">
                     <div class="rf-cat-top">
-                        <span class="rf-cat-places" data-rf-places="${Number(i)}" title="Места">${this.esc(r.countOk ? placesLabel(r.from, r.to) : '—')}</span>
-                        <input type="text" class="settings-input rf-count" data-rf-field="count" inputmode="numeric" autocomplete="off" placeholder="Кол-во" value="${this.esc(r.count)}" aria-label="Сколько победителей" title="Сколько победителей">
+                        <span class="rf-cat-places" data-rf-places="${Number(i)}" title="${zt`Места`}">${this.esc(r.countOk ? placesLabel(r.from, r.to) : '—')}</span>
+                        <input type="text" class="settings-input rf-count" data-rf-field="count" inputmode="numeric" autocomplete="off" placeholder="${zt`Кол-во`}" value="${this.esc(r.count)}" aria-label="${zt`Сколько победителей`}" title="${zt`Сколько победителей`}">
                         <button type="button" class="rf-kind-toggle${isCoins ? '' : ' is-item'}" data-rf-kind-toggle title="${this.esc(toggleTitle)}" aria-label="${this.esc(toggleTitle)}">${isCoins ? this.raffleCoinIcon() : this.raffleGiftIcon()}</button>
-                        <span class="rf-kind-name">${isCoins ? 'ZaliCoin' : 'Промокод'}</span>
-                        ${many ? `<button type="button" class="rf-del" data-rf-del aria-label="Убрать категорию" title="Убрать категорию">${this.uiIcon ? this.uiIcon('trash', 'rf-del-icon') : '×'}</button>` : ''}
+                        <span class="rf-kind-name">${isCoins ? 'ZaliCoin' : zt('Промокод')}</span>
+                        ${many ? `<button type="button" class="rf-del" data-rf-del aria-label="${zt`Убрать категорию`}" title="${zt`Убрать категорию`}">${this.uiIcon ? this.uiIcon('trash', 'rf-del-icon') : '×'}</button>` : ''}
                     </div>
                     ${isCoins
-                        ? `<input type="text" class="settings-input" data-rf-field="amount" inputmode="numeric" autocomplete="off" placeholder="Сколько ZaliCoin получит каждый" value="${this.esc(r.amount)}" aria-label="Сколько ZaliCoin каждому">`
-                        : `<input type="text" class="settings-input" data-rf-field="label" maxlength="60" autocomplete="off" placeholder="Название приза" value="${this.esc(r.label)}" aria-label="Название приза">
-                           <input type="text" class="settings-input" data-rf-field="secret" maxlength="300" autocomplete="off" placeholder="Сам промокод — увидит только победитель" value="${this.esc(r.secret)}" aria-label="Промокод">`}
+                        ? `<input type="text" class="settings-input" data-rf-field="amount" inputmode="numeric" autocomplete="off" placeholder="${zt`Сколько ZaliCoin получит каждый`}" value="${this.esc(r.amount)}" aria-label="${zt`Сколько ZaliCoin каждому`}">`
+                        : `<input type="text" class="settings-input" data-rf-field="label" maxlength="60" autocomplete="off" placeholder="${zt`Название приза`}" value="${this.esc(r.label)}" aria-label="${zt`Название приза`}">
+                           <input type="text" class="settings-input" data-rf-field="secret" maxlength="300" autocomplete="off" placeholder="${zt`Сам промокод — увидит только победитель`}" value="${this.esc(r.secret)}" aria-label="${zt`Промокод`}">`}
                     <div class="rf-hint${hint.error ? ' is-error' : ''}"><span data-rf-hint="${Number(i)}">${this.esc(hint.text)}</span></div>
                 </div>
             </div>`;
@@ -518,7 +518,7 @@ ZaliMixin(ZaliInterface, class {
             let escrow = 0;
             let places = 0;
             let error = '';
-            if (!String(model.title).trim()) error = 'Введите название';
+            if (!String(model.title).trim()) error = zt('Введите название');
             rows.forEach((r) => {
                 const h = hintFor(r);
                 if (h.error && !error) error = h.text;
@@ -560,15 +560,15 @@ ZaliMixin(ZaliInterface, class {
             const balance = known ? Math.max(0, Math.trunc(Number(rawBalance))) : 0;
             const short = known && a.escrow > balance;
             if (short) {
-                setSummary(`Не хватает ${this.formatCoinAmount(a.escrow - balance)} ZC — на балансе ${this.formatCoinAmount(balance)}`, 'is-error');
+                setSummary(zt`Не хватает ${this.formatCoinAmount(a.escrow - balance)} ZC — на балансе ${this.formatCoinAmount(balance)}`, 'is-error');
             } else if (a.escrow > 0) {
-                setSummary(`${this.formatCoinAmount(a.escrow)} ZC`, 'is-coins', `заморозится на призы · всего мест: ${a.places}`);
+                setSummary(`${this.formatCoinAmount(a.escrow)} ZC`, 'is-coins', zt`заморозится на призы · всего мест: ${a.places}`);
             } else {
-                setSummary(`Всего мест: ${a.places}`, '', 'призы без монет ничего не замораживают');
+                setSummary(zt`Всего мест: ${a.places}`, '', zt('призы без монет ничего не замораживают'));
             }
             const submit = $('raffleSubmitBtn');
             submit.disabled = busy || !!a.error || short;
-            submit.textContent = busy ? 'Запуск…' : 'Запустить';
+            submit.textContent = busy ? zt('Запуск…') : zt('Запустить');
             return a;
         };
 
@@ -703,14 +703,14 @@ ZaliMixin(ZaliInterface, class {
             } catch (e) {
                 busy = false;
                 refresh();
-                setSummary('Не удалось связаться с сервером — попробуйте ещё раз', 'is-error');
+                setSummary(zt('Не удалось связаться с сервером — попробуйте ещё раз'), 'is-error');
                 return;
             }
             const data = await res.json().catch(() => null);
             if (!res.ok || !data?.raffle?.id) {
                 busy = false;
                 refresh();
-                setSummary(String(data?.message || 'Не удалось создать розыгрыш'), 'is-error');
+                setSummary(String(data?.message || zt('Не удалось создать розыгрыш')), 'is-error');
                 return;
             }
             this.applyRaffleState(data.raffle, { patch: false });
@@ -723,12 +723,12 @@ ZaliMixin(ZaliInterface, class {
                 && this.S.activeServer === ctx.serverId
                 && this.S.activeChannel === ctx.channelId;
             if (!stillHere) {
-                this.addLogEntry?.({ type: 'WARN', msg: 'Розыгрыш создан, но канал сменился — карточка не отправлена. Призы вернутся после итога или при отмене', ts: new Date().toLocaleTimeString() });
+                this.addLogEntry?.({ type: 'WARN', msg: zt('Розыгрыш создан, но канал сменился — карточка не отправлена. Призы вернутся после итога или при отмене'), ts: new Date().toLocaleTimeString() });
                 return;
             }
             await this.postCoinCardMessage(
                 this.raffleCardText(data.raffle),
-                'Розыгрыш создан, но карточка не отправлена в чат',
+                zt('Розыгрыш создан, но карточка не отправлена в чат'),
             );
         };
 

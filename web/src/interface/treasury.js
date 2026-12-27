@@ -33,7 +33,7 @@ ZaliMixin(ZaliInterface, class {
         const server = (this.S.servers || []).find(item => item.id === sid);
         this._treasury = {
             serverId: sid,
-            name: server?.name || 'Сервер',
+            name: server?.name || zt('Сервер'),
             data: null,
             managed: [],
             tab: 'deposit',
@@ -84,7 +84,7 @@ ZaliMixin(ZaliInterface, class {
             // Опоздавший ответ не должен перетирать более свежий — и чужую, уже закрытую модалку.
             if (this._treasury !== t || seq !== t.loadSeq) return;
             if (!res.ok) {
-                this.setTreasuryStatus(await this.treasuryErrorMessage(res, 'Не удалось загрузить казну'));
+                this.setTreasuryStatus(await this.treasuryErrorMessage(res, zt('Не удалось загрузить казну')));
                 return;
             }
             const data = await res.json();
@@ -95,7 +95,7 @@ ZaliMixin(ZaliInterface, class {
         } catch (e) {
             if (this._treasury !== t) return;
             this.trace(`loadTreasury error=${e}`);
-            this.setTreasuryStatus('Не удалось связаться с сервером');
+            this.setTreasuryStatus(zt('Не удалось связаться с сервером'));
         }
     }
 
@@ -119,7 +119,7 @@ ZaliMixin(ZaliInterface, class {
     formatTreasuryTime(iso) {
         const date = this.treasuryDate(iso);
         if (!date) return '';
-        return date.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+        return date.toLocaleTimeString(ZaliI18n.locale, { hour: '2-digit', minute: '2-digit' });
     }
 
     /**
@@ -138,10 +138,10 @@ ZaliMixin(ZaliInterface, class {
         const day = new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
         const now = new Date();
         const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-        if (day === today) return 'Сегодня';
-        if (day === today - 86400000) return 'Вчера';
+        if (day === today) return zt('Сегодня');
+        if (day === today - 86400000) return zt('Вчера');
         const sameYear = date.getFullYear() === now.getFullYear();
-        return date.toLocaleDateString('ru-RU', sameYear ? { day: 'numeric', month: 'long' } : { day: 'numeric', month: 'long', year: 'numeric' });
+        return date.toLocaleDateString(ZaliI18n.locale, sameYear ? { day: 'numeric', month: 'long' } : { day: 'numeric', month: 'long', year: 'numeric' });
     }
 
     // Селекты пересобираются только при изменении набора: иначе живое обновление
@@ -182,9 +182,9 @@ ZaliMixin(ZaliInterface, class {
         if (meta) {
             const supply = Number(this.S.zaliCoinTotalSupply) || ZaliInterface.ZALICOIN_DEFAULT_SUPPLY;
             const share = data && supply > 0 ? (Number(data.balance) || 0) / supply * 100 : 0;
-            meta.textContent = !data ? 'Загрузка…'
-                : share === 0 ? 'Казна пуста — её пополняют участники сервера'
-                    : `${share < 0.01 ? '<0,01' : share.toLocaleString('ru-RU', { maximumFractionDigits: 2 })} % всей эмиссии ZaliCoin`;
+            meta.textContent = !data ? zt('Загрузка…')
+                : share === 0 ? zt('Казна пуста — её пополняют участники сервера')
+                    : zt`${share < 0.01 ? '<0,01' : share.toLocaleString(ZaliI18n.locale, { maximumFractionDigits: 2 })} % всей эмиссии ZaliCoin`;
         }
 
         const payoutTab = document.getElementById('treasuryPayoutTab');
@@ -198,7 +198,7 @@ ZaliMixin(ZaliInterface, class {
             pane.hidden = pane.getAttribute('data-treasury-pane') !== t.tab;
         });
         const submit = document.getElementById('treasurySubmitBtn');
-        if (submit) submit.textContent = t.tab === 'payout' ? 'Выплатить' : 'Пополнить';
+        if (submit) submit.textContent = t.tab === 'payout' ? zt('Выплатить') : zt('Пополнить');
 
         this.renderTreasuryStats();
         this.renderTreasuryDepositSources();
@@ -219,7 +219,7 @@ ZaliMixin(ZaliInterface, class {
         this.paintServerAvatar(document.getElementById('treasuryServerAvatar'), server);
         // У канала казна — это донаты подписчиков: заголовок называет их так же, как пункт меню.
         const title = document.getElementById('treasuryTitle');
-        const titleText = server.space?.kind === 'channel' ? 'Поддержать канал' : 'Казна';
+        const titleText = server.space?.kind === 'channel' ? zt('Поддержать канал') : zt('Казна');
         if (title && title.textContent !== titleText) title.textContent = titleText;
         const name = document.getElementById('treasuryServerName');
         if (name) {
@@ -288,16 +288,16 @@ ZaliMixin(ZaliInterface, class {
         set('treasuryStatOut', stats ? `${this.formatCoinAmount(stats.totalOut)} ZC` : '—');
         set('treasuryStatOps', stats ? this.formatCoinAmount(stats.operations) : '—');
         const wrap = document.querySelector('#treasuryModal .tr-stats');
-        if (wrap) wrap.title = stats?.partial ? 'По загруженной истории — сервер не прислал итоги за всё время' : '';
+        if (wrap) wrap.title = stats?.partial ? zt('По загруженной истории — сервер не прислал итоги за всё время') : '';
     }
 
     renderTreasuryDepositSources() {
         const t = this._treasury;
         if (!t) return;
-        const own = `<option value="user">Мои ZaliCoin · ${this.formatCoinAmount(this.S.zaliCoinBalance)} ZC</option>`;
+        const own = `<option value="user">${zt`Мои ZaliCoin · ${this.formatCoinAmount(this.S.zaliCoinBalance)} ZC`}</option>`;
         const servers = t.managed
             .filter(item => item.serverId !== t.serverId)
-            .map(item => `<option value="server:${this.esc(item.serverId)}">Казна «${this.esc(item.name)}» · ${this.formatCoinAmount(item.balance)} ZC</option>`)
+            .map(item => `<option value="server:${this.esc(item.serverId)}">${zt`Казна «${this.esc(item.name)}» · ${this.formatCoinAmount(item.balance)} ZC`}</option>`)
             .join('');
         this.setTreasuryOptions(document.getElementById('treasuryDepositSource'), own + servers, 'user');
     }
@@ -317,12 +317,12 @@ ZaliMixin(ZaliInterface, class {
             if (field) field.hidden = t.target !== kind;
         });
         const amountLabel = document.getElementById('treasuryPayoutAmountLabel');
-        if (amountLabel) amountLabel.textContent = t.target === 'role' ? 'Каждому' : 'Сумма';
+        if (amountLabel) amountLabel.textContent = t.target === 'role' ? zt('Каждому') : zt('Сумма');
 
         const otherServers = (this.S.servers || []).filter(server => server && server.id !== t.serverId);
         const serverOptions = otherServers.length
-            ? otherServers.map(server => `<option value="${this.esc(server.id)}">${this.esc(server.name || 'Сервер')}</option>`).join('')
-            : '<option value="" disabled>Других серверов у вас нет</option>';
+            ? otherServers.map(server => `<option value="${this.esc(server.id)}">${this.esc(server.name || zt('Сервер'))}</option>`).join('')
+            : `<option value="" disabled>${zt`Других серверов у вас нет`}</option>`;
         this.setTreasuryOptions(document.getElementById('treasuryServerSelect'), serverOptions, '');
         const roles = Array.isArray(data.roles) ? data.roles : [];
         const roleOptions = roles.map(role => {
@@ -361,7 +361,7 @@ ZaliMixin(ZaliInterface, class {
         const html = ZaliInterface.TREASURY_QUICK_AMOUNTS
             .map(amount => `<button type="button" class="tr-chip" data-treasury-amount="${this.esc(String(amount))}"${!donor && amount > available ? ' disabled' : ''}>${this.formatCoinAmount(amount)}</button>`)
             .join('')
-            + (donor ? '' : `<button type="button" class="tr-chip" data-treasury-amount="all"${available > 0 ? '' : ' disabled'}>Всё · ${this.formatCoinAmount(available)}</button>`);
+            + (donor ? '' : `<button type="button" class="tr-chip" data-treasury-amount="all"${available > 0 ? '' : ' disabled'}>${zt`Всё · ${this.formatCoinAmount(available)}`}</button>`);
         this.setHTMLIfChanged(box, html);
     }
 
@@ -388,7 +388,7 @@ ZaliMixin(ZaliInterface, class {
         const show = (el, visible) => { if (el) el.style.display = visible ? '' : 'none'; };
         show(modal.querySelector('.tr-hero'), !donor);
         show(modal.querySelector('.tr-stats'), !donor);
-        show(modal.querySelector('.tr-seg[aria-label="Что сделать с казной"]'), !donor);
+        show(modal.querySelector(`${zt`.tr-seg[aria-label="Что сделать с казной"]`}`), !donor);
         show(document.getElementById('treasuryDepositSource')?.closest('.tr-field'), !donor);
         show(document.getElementById('treasuryHistoryTitle')?.closest('section'), !donor);
         show(modal.querySelector('.tr-side'), !donor);
@@ -397,7 +397,7 @@ ZaliMixin(ZaliInterface, class {
         if (!donor) return;
         const select = document.getElementById('treasuryDepositSource');
         if (select) {
-            select.innerHTML = '<option value="user">Мои ZaliCoin</option>';
+            select.innerHTML = `<option value="user">${zt`Мои ZaliCoin`}</option>`;
             select.value = 'user';
         }
         ['treasuryBalanceValue', 'treasuryBalanceMeta', 'treasuryStatIn', 'treasuryStatOut', 'treasuryStatOps', 'treasuryHistoryCount']
@@ -405,7 +405,7 @@ ZaliMixin(ZaliInterface, class {
         ['treasuryHistory', 'treasuryContributors', 'treasuryYou']
             .forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = ''; });
         const submit = document.getElementById('treasurySubmitBtn');
-        if (submit) submit.textContent = 'Поддержать';
+        if (submit) submit.textContent = zt('Поддержать');
     }
 
     renderTreasuryHistory() {
@@ -428,8 +428,8 @@ ZaliMixin(ZaliInterface, class {
         const operations = all.filter(op => t.filter === 'all' || (t.filter === 'in') === this.treasuryOpIsIncoming(op));
         if (count) count.textContent = String(operations.length);
         if (!operations.length) {
-            const empty = !all.length ? 'Операций с казной пока не было'
-                : t.filter === 'in' ? 'Поступлений пока не было' : 'Выплат пока не было';
+            const empty = !all.length ? zt('Операций с казной пока не было')
+                : t.filter === 'in' ? zt('Поступлений пока не было') : zt('Выплат пока не было');
             this.setHTMLIfChanged(list, `<p class="tr-empty">${empty}</p>`);
             return;
         }
@@ -445,7 +445,7 @@ ZaliMixin(ZaliInterface, class {
             rows.push(this.renderTreasuryOperation(op));
         });
         // История ограничена на сервере (TREASURY_HISTORY_LIMIT) — об этом стоит сказать.
-        if (all.length >= 50 && t.filter === 'all') rows.push('<p class="tr-empty">Показаны последние 50 операций</p>');
+        if (all.length >= 50 && t.filter === 'all') rows.push(`<p class="tr-empty">${zt`Показаны последние 50 операций`}</p>`);
         this.setHTMLIfChanged(list, rows.join(''));
     }
 
@@ -454,14 +454,14 @@ ZaliMixin(ZaliInterface, class {
         const incoming = this.treasuryOpIsIncoming(op);
         let title;
         if (incoming) {
-            title = op.sourceKind === 'user' ? `${op.sourceName} пополнил(а) казну` : `Из казны «${op.sourceName}»`;
+            title = op.sourceKind === 'user' ? zt`${op.sourceName} пополнил(а) казну` : zt`Из казны «${op.sourceName}»`;
         } else if (op.targetKind === 'user') {
-            title = `Выплата ${op.targetName}`;
+            title = zt`Выплата ${op.targetName}`;
         } else if (op.targetKind === 'server') {
-            title = `В казну «${op.targetName}»`;
+            title = zt`В казну «${op.targetName}»`;
         } else {
             const count = Number(op.recipients) || 0;
-            title = `Роли «${op.targetName}»: ${count} ${this.coinPlural(count, ['участнику', 'участникам', 'участникам'])} по ${this.formatCoinAmount(op.amount)} ZC`;
+            title = zt`Роли «${op.targetName}»: ${count} ${this.coinPlural(count, ['участнику', 'участникам', 'участникам'])} по ${this.formatCoinAmount(op.amount)} ZC`;
         }
         const byActor = incoming && op.sourceKind === 'user' ? '' : op.actor;
         const meta = [byActor, this.formatTreasuryTime(op.createdAt)].filter(Boolean).join(' · ');
@@ -491,7 +491,7 @@ ZaliMixin(ZaliInterface, class {
             return;
         }
         if (!stats.contributors.length) {
-            this.setHTMLIfChanged(box, '<p class="tr-empty">Пока никто не пополнял — станьте первым</p>');
+            this.setHTMLIfChanged(box, `<p class="tr-empty">${zt`Пока никто не пополнял — станьте первым`}</p>`);
             return;
         }
         const me = this.myName();
@@ -502,7 +502,7 @@ ZaliMixin(ZaliInterface, class {
                 <span class="tr-person-rank">${index + 1}</span>
                 <span class="ava tr-person-ava">${this.renderAvatarHTML(name, 'avatar-img', name)}</span>
                 <span class="tr-person-main">
-                    <span class="tr-person-name">${this.esc(this.messageSenderLabel(name))}${name === me ? ' <em>вы</em>' : ''}</span>
+                    <span class="tr-person-name">${this.esc(this.messageSenderLabel(name))}${name === me ? ` <em>${zt`вы`}</em>` : ''}</span>
                     ${count ? `<span class="tr-person-meta">${count} ${this.coinPlural(count, ['пополнение', 'пополнения', 'пополнений'])}</span>` : ''}
                 </span>
                 <span class="tr-person-total">${this.formatCoinAmount(person.total)} <em>ZC</em></span>
@@ -517,12 +517,12 @@ ZaliMixin(ZaliInterface, class {
         if (!box) return;
         const canManage = this.treasuryCanManage();
         const html = `<div class="tr-you-row">
-                <span>Ваш баланс</span>
+                <span>${zt`Ваш баланс`}</span>
                 <strong>${this.formatCoinAmount(this.S.zaliCoinBalance)} ZC</strong>
             </div>
             <div class="tr-you-row">
-                <span>Ваши права</span>
-                <strong>${canManage ? 'Пополнять и выплачивать' : 'Пополнять'}</strong>
+                <span>${zt`Ваши права`}</span>
+                <strong>${canManage ? zt('Пополнять и выплачивать') : zt('Пополнять')}</strong>
             </div>`;
         this.setHTMLIfChanged(box, html);
     }
@@ -542,15 +542,15 @@ ZaliMixin(ZaliInterface, class {
         const people = this.coinPlural(count, ['участник', 'участника', 'участников']);
         summary.classList.remove('is-warn');
         if (count === 0) {
-            summary.textContent = 'У этой роли пока нет участников — выплачивать некому.';
+            summary.textContent = zt('У этой роли пока нет участников — выплачивать некому.');
             summary.classList.add('is-warn');
         } else if (Number.isFinite(amount) && amount > 0) {
             const total = amount * count;
             const short = total > (Number(t.data?.balance) || 0);
-            summary.textContent = `Получат ${count} ${people} — по ${this.formatCoinAmount(amount)} ZC, всего ${this.formatCoinAmount(total)} ZC из казны.${short ? ' Столько в казне нет.' : ''}`;
+            summary.textContent = zt`Получат ${count} ${people} — по ${this.formatCoinAmount(amount)} ZC, всего ${this.formatCoinAmount(total)} ZC из казны.${short ? zt(' Столько в казне нет.') : ''}`;
             summary.classList.toggle('is-warn', short);
         } else {
-            summary.textContent = `Получат ${count} ${people}, каждому — указанная сумма.`;
+            summary.textContent = zt`Получат ${count} ${people}, каждому — указанная сумма.`;
         }
         summary.hidden = false;
     }
@@ -564,7 +564,7 @@ ZaliMixin(ZaliInterface, class {
         const amount = Math.trunc(Number(amountInput?.value));
         const note = String(noteInput?.value || '').trim().slice(0, ZaliInterface.TREASURY_NOTE_MAX_CHARS);
         if (!Number.isFinite(amount) || amount <= 0) {
-            this.setTreasuryStatus('Укажите сумму больше нуля');
+            this.setTreasuryStatus(zt('Укажите сумму больше нуля'));
             amountInput?.focus();
             return;
         }
@@ -582,7 +582,7 @@ ZaliMixin(ZaliInterface, class {
                 ? String(document.getElementById('treasuryUserInput')?.value || '').trim()
                 : String(document.getElementById(t.target === 'server' ? 'treasuryServerSelect' : 'treasuryRoleSelect')?.value || '');
             if (!to) {
-                this.setTreasuryStatus({ user: 'Укажите получателя', server: 'Выберите сервер', role: 'Выберите роль' }[t.target]);
+                this.setTreasuryStatus({ user: zt('Укажите получателя'), server: zt('Выберите сервер'), role: zt('Выберите роль') }[t.target]);
                 return;
             }
             payload = { target: t.target, to, amount, note };
@@ -599,7 +599,7 @@ ZaliMixin(ZaliInterface, class {
         const submit = document.getElementById('treasurySubmitBtn');
         t.inFlight = true;
         if (submit) submit.disabled = true;
-        this.setTreasuryStatus('Отправка…');
+        this.setTreasuryStatus(zt('Отправка…'));
         let res;
         try {
             res = await this.coinPostWithRetry(path, { ...payload, idempotencyKey: t.key });
@@ -608,7 +608,7 @@ ZaliMixin(ZaliInterface, class {
             if (this._treasury !== t) return;
             t.inFlight = false;
             if (submit) submit.disabled = false;
-            this.setTreasuryStatus('Не удалось связаться с сервером, попробуйте ещё раз');
+            this.setTreasuryStatus(zt('Не удалось связаться с сервером, попробуйте ещё раз'));
             return;
         }
         if (this._treasury === t) {
@@ -616,7 +616,7 @@ ZaliMixin(ZaliInterface, class {
             if (submit) submit.disabled = false;
         }
         if (!res.ok) {
-            const message = await this.treasuryErrorMessage(res, isPayout ? 'Не удалось выполнить выплату' : 'Не удалось пополнить казну');
+            const message = await this.treasuryErrorMessage(res, isPayout ? zt('Не удалось выполнить выплату') : zt('Не удалось пополнить казну'));
             if (this._treasury === t) this.setTreasuryStatus(message);
             return;
         }
@@ -627,8 +627,8 @@ ZaliMixin(ZaliInterface, class {
         if (Number.isFinite(Number(data?.balance))) this.S.zaliCoinBalance = Number(data.balance);
         this.scheduleZaliCoinRefresh();
         const logMessage = isPayout
-            ? `Казна «${t.name}»: выплачено ${operation?.total ?? amount} ZaliCoin`
-            : `Казна «${t.name}» пополнена на ${amount} ZaliCoin`;
+            ? zt`Казна «${t.name}»: выплачено ${operation?.total ?? amount} ZaliCoin`
+            : zt`Казна «${t.name}» пополнена на ${amount} ZaliCoin`;
         this.addLogEntry({ type: 'INFO', msg: logMessage, ts: new Date().toLocaleTimeString() });
         if (this._treasury !== t) return;
 
@@ -647,12 +647,12 @@ ZaliMixin(ZaliInterface, class {
         if (noteInput) noteInput.value = '';
         let done;
         if (!isPayout) {
-            done = `Казна пополнена на ${this.formatCoinAmount(amount)} ZC`;
+            done = zt`Казна пополнена на ${this.formatCoinAmount(amount)} ZC`;
         } else if (operation?.targetKind === 'role') {
             const count = Number(operation.recipients) || 0;
-            done = `Выплачено ${count} ${this.coinPlural(count, ['участнику', 'участникам', 'участникам'])} — всего ${this.formatCoinAmount(operation.total)} ZC`;
+            done = zt`Выплачено ${count} ${this.coinPlural(count, ['участнику', 'участникам', 'участникам'])} — всего ${this.formatCoinAmount(operation.total)} ZC`;
         } else {
-            done = `Выплачено ${this.formatCoinAmount(amount)} ZC`;
+            done = zt`Выплачено ${this.formatCoinAmount(amount)} ZC`;
         }
         this.renderTreasuryModal();
         this.setTreasuryStatus(done, 'ok');
@@ -688,7 +688,7 @@ ZaliMixin(ZaliInterface, class {
         this.S.zaliCoinServerPayouts = [payout, ...list];
         this.addLogEntry({
             type: 'INFO',
-            msg: `Сервер «${payout.serverName}» перечислил вам ${payout.amount} ZaliCoin`,
+            msg: zt`Сервер «${payout.serverName}» перечислил вам ${payout.amount} ZaliCoin`,
             ts: new Date().toLocaleTimeString(),
         });
         if (this.isZaliCoinViewActive()) {

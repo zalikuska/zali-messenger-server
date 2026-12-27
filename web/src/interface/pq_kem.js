@@ -427,7 +427,7 @@ const ZaliMlKem768 = (() => {
 
     /** Ключи из 64-байтного сида d‖z (тот же порядок, что «raw-seed» у OpenSSL). */
     function keyGenFromSeed(seed) {
-        if (!(seed instanceof Uint8Array) || seed.length !== 64) throw new Error('ML-KEM: сид должен быть 64 байта');
+        if (!(seed instanceof Uint8Array) || seed.length !== 64) throw new Error(zt('ML-KEM: сид должен быть 64 байта'));
         const d = seed.subarray(0, 32);
         const z = seed.subarray(32, 64);
         const { ek, dk: dkPke } = pkeKeyGen(d);
@@ -443,24 +443,24 @@ const ZaliMlKem768 = (() => {
     }
 
     function keyGenFromSeedAny(seed) {
-        if (!(seed instanceof Uint8Array) || seed.length !== 64) throw new Error('ML-KEM: сид должен быть 64 байта');
+        if (!(seed instanceof Uint8Array) || seed.length !== 64) throw new Error(zt('ML-KEM: сид должен быть 64 байта'));
         return native ? native.keyGen(seed) : keyGenFromSeed(seed);
     }
 
     function encapsulateAny(ek, m = randomBytes(32)) {
         if (!native) return encapsulate(ek, m);
-        if (!(ek instanceof Uint8Array) || ek.length !== EK_BYTES) throw new Error('ML-KEM: некорректный открытый ключ');
+        if (!(ek instanceof Uint8Array) || ek.length !== EK_BYTES) throw new Error(zt('ML-KEM: некорректный открытый ключ'));
         const out = native.encapsulate(ek, m);
-        if (!out) throw new Error('ML-KEM: некорректный открытый ключ');
+        if (!out) throw new Error(zt('ML-KEM: некорректный открытый ключ'));
         return out;
     }
 
     function decapsulateAny(dk, ct) {
         if (!native) return decapsulate(dk, ct);
-        if (!(dk instanceof Uint8Array) || dk.length !== DK_BYTES) throw new Error('ML-KEM: некорректный закрытый ключ');
-        if (!(ct instanceof Uint8Array) || ct.length !== CT_BYTES) throw new Error('ML-KEM: некорректный шифротекст');
+        if (!(dk instanceof Uint8Array) || dk.length !== DK_BYTES) throw new Error(zt('ML-KEM: некорректный закрытый ключ'));
+        if (!(ct instanceof Uint8Array) || ct.length !== CT_BYTES) throw new Error(zt('ML-KEM: некорректный шифротекст'));
         const out = native.decapsulate(dk, ct);
-        if (!out) throw new Error('ML-KEM: закрытый ключ не сходится с открытым');
+        if (!out) throw new Error(zt('ML-KEM: закрытый ключ не сходится с открытым'));
         return out;
     }
 
@@ -470,7 +470,7 @@ const ZaliMlKem768 = (() => {
     }
 
     function encapsulate(ek, m = randomBytes(32)) {
-        if (!ekIsValid(ek)) throw new Error('ML-KEM: некорректный открытый ключ');
+        if (!ekIsValid(ek)) throw new Error(zt('ML-KEM: некорректный открытый ключ'));
         const g = sha3_512(concat(m, sha3_256(ek)));
         const sharedKey = g.slice(0, 32);
         const ciphertext = pkeEncrypt(ek, m, g.subarray(32, 64));
@@ -478,8 +478,8 @@ const ZaliMlKem768 = (() => {
     }
 
     function decapsulate(dk, ct) {
-        if (!(dk instanceof Uint8Array) || dk.length !== DK_BYTES) throw new Error('ML-KEM: некорректный закрытый ключ');
-        if (!(ct instanceof Uint8Array) || ct.length !== CT_BYTES) throw new Error('ML-KEM: некорректный шифротекст');
+        if (!(dk instanceof Uint8Array) || dk.length !== DK_BYTES) throw new Error(zt('ML-KEM: некорректный закрытый ключ'));
+        if (!(ct instanceof Uint8Array) || ct.length !== CT_BYTES) throw new Error(zt('ML-KEM: некорректный шифротекст'));
         const dkPke = dk.subarray(0, 384 * K);
         const ek = dk.subarray(384 * K, 768 * K + 32);
         const h = dk.subarray(768 * K + 32, 768 * K + 64);
@@ -487,7 +487,7 @@ const ZaliMlKem768 = (() => {
         const hCheck = sha3_256(ek);
         let bad = 0;
         for (let i = 0; i < 32; i++) bad |= hCheck[i] ^ h[i];
-        if (bad) throw new Error('ML-KEM: закрытый ключ не сходится с открытым');
+        if (bad) throw new Error(zt('ML-KEM: закрытый ключ не сходится с открытым'));
         const m = pkeDecrypt(dkPke, ct);
         const g = sha3_512(concat(m, h));
         const reject = shake256(concat(z, ct), 32);

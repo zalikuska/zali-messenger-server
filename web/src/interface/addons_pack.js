@@ -88,12 +88,12 @@ ZaliMixin(ZaliInterface, class {
         st.error = '';
         st.result = null;
         if (!F || !Z) {
-            st.error = 'Упаковщик недоступен в этой сборке.';
+            st.error = zt('Упаковщик недоступен в этой сборке.');
             this.renderHubPack();
             return;
         }
         if (Number(file?.size || 0) > Z.LIMITS.totalBytes) {
-            st.error = 'Архив больше 64 МБ — аддон не может быть таким большим.';
+            st.error = zt('Архив больше 64 МБ — аддон не может быть таким большим.');
             this.renderHubPack();
             return;
         }
@@ -118,9 +118,9 @@ ZaliMixin(ZaliInterface, class {
                     skipped += kept.length - inside.length;
                     kept = inside.map(e => ({ name: e.name.slice(root.length), data: e.data }));
                 } else if (nested.length > 1) {
-                    throw new Error('В архиве несколько manifest.json — оставьте один аддон на архив.');
+                    throw new Error(zt('В архиве несколько manifest.json — оставьте один аддон на архив.'));
                 } else {
-                    throw new Error('В архиве нет manifest.json. Он должен лежать в корне (или внутри единственной папки).');
+                    throw new Error(zt('В архиве нет manifest.json. Он должен лежать в корне (или внутри единственной папки).'));
                 }
             }
 
@@ -130,12 +130,12 @@ ZaliMixin(ZaliInterface, class {
                 const problem = F.pathError(entry.name);
                 if (problem) problems.push(`«${entry.name.slice(0, 60)}»: ${problem}`);
                 const lower = entry.name.toLowerCase();
-                if (seen.has(lower)) problems.push(`«${entry.name.slice(0, 60)}» дублирует «${seen.get(lower).slice(0, 60)}» с точностью до регистра`);
+                if (seen.has(lower)) problems.push(zt`«${entry.name.slice(0, 60)}» дублирует «${seen.get(lower).slice(0, 60)}» с точностью до регистра`);
                 else seen.set(lower, entry.name);
             }
             if (problems.length) {
-                const more = problems.length > 3 ? ` (и ещё ${problems.length - 3})` : '';
-                throw new Error(`Не подходят имена файлов: ${problems.slice(0, 3).join('; ')}${more}. Допустимы латиница, цифры, «.», «_» и «-».`);
+                const more = problems.length > 3 ? zt` (и ещё ${problems.length - 3})` : '';
+                throw new Error(zt`Не подходят имена файлов: ${problems.slice(0, 3).join('; ')}${more}. Допустимы латиница, цифры, «.», «_» и «-».`);
             }
 
             const manifestEntry = kept.find(e => e.name === F.MANIFEST_PATH);
@@ -164,7 +164,7 @@ ZaliMixin(ZaliInterface, class {
                 iconDataUrl: this.addonIconDataUrl(info),
             };
         } catch (error) {
-            st.error = `Не удалось собрать: ${error?.message || error}`;
+            st.error = zt`Не удалось собрать: ${error?.message || error}`;
         } finally {
             st.busy = false;
             this.renderHubPack();
@@ -206,43 +206,43 @@ ZaliMixin(ZaliInterface, class {
         let body;
         if (st.busy) {
             body = `<div class="addon-sign-drop" aria-busy="true">
-                <span><span class="addon-frame-spinner" aria-hidden="true"></span> Собираем .zali…</span>
+                <span><span class="addon-frame-spinner" aria-hidden="true"></span> ${zt`Собираем .zali…`}</span>
             </div>`;
         } else if (r) {
             const m = r.manifest;
             const notes = [];
-            if (r.root) notes.push(`корневая папка «${this.esc(r.root)}» убрана`);
-            if (r.skipped) notes.push(`пропущено служебных файлов: ${r.skipped}`);
+            if (r.root) notes.push(zt`корневая папка «${this.esc(r.root)}» убрана`);
+            if (r.skipped) notes.push(zt`пропущено служебных файлов: ${r.skipped}`);
             body = `<div class="addon-sign-card is-done" role="status">
                 <div class="addon-sign-card-head">
                     ${this.addonIconHtml({ manifest: m, iconDataUrl: r.iconDataUrl })}
                     <div class="addon-sign-card-text">
                         <strong>${this.esc(m.name)}</strong>
-                        <span>${this.esc(m.id)} · ${this.esc(m.version)} · ${this.esc(this.addonSizeLabel(r.size))} · файлов ${r.fileCount}</span>
+                        <span>${zt`${this.esc(m.id)} · ${this.esc(m.version)} · ${this.esc(this.addonSizeLabel(r.size))} · файлов ${r.fileCount}`}</span>
                     </div>
                 </div>
-                <p class="addon-sign-hint">Собран <code>${this.esc(r.fileName)}</code> из «${this.esc(r.sourceName)}»${notes.length ? ` — ${notes.join(', ')}` : ''}.</p>
+                <p class="addon-sign-hint">${zt`Собран`} <code>${this.esc(r.fileName)}</code> ${zt`из «${this.esc(r.sourceName)}»`}${notes.length ? ` — ${notes.join(', ')}` : ''}.</p>
                 <div class="addon-sign-actions">
-                    <button class="auth-btn primary" type="button" data-pack-action="install">Установить в хаб</button>
-                    <button class="btn-flat" type="button" data-pack-action="download">Сохранить .zali</button>
-                    <button class="btn-flat" type="button" data-pack-action="sign">Подписать</button>
-                    <button class="btn-flat" type="button" data-pack-action="reset">Другой архив</button>
+                    <button class="auth-btn primary" type="button" data-pack-action="install">${zt`Установить в хаб`}</button>
+                    <button class="btn-flat" type="button" data-pack-action="download">${zt`Сохранить .zali`}</button>
+                    <button class="btn-flat" type="button" data-pack-action="sign">${zt`Подписать`}</button>
+                    <button class="btn-flat" type="button" data-pack-action="reset">${zt`Другой архив`}</button>
                 </div>
             </div>`;
         } else {
             body = `<div class="addon-sign-drop">
-                <span>Перетащите <b>ZIP</b> с исходниками сюда или выберите его</span>
-                <button class="auth-btn primary" type="button" data-pack-action="pick">Выбрать ZIP</button>
+                <span>${zt`Перетащите`} <b>ZIP</b> ${zt`с исходниками сюда или выберите его`}</span>
+                <button class="auth-btn primary" type="button" data-pack-action="pick">${zt`Выбрать ZIP`}</button>
             </div>`;
         }
         box.innerHTML = `
             <section class="hub-components addon-sign-section" aria-labelledby="hubPackTitle">
                 <div class="hub-components-head">
-                    <h3 id="hubPackTitle"><span class="hub-step">1</span>Упаковать</h3>
+                    <h3 id="hubPackTitle"><span class="hub-step">1</span>${zt`Упаковать`}</h3>
                 </div>
-                <p class="addon-sign-intro">ZIP с исходниками превращается в файл .zali. В корне архива (или внутри
-                    единственной папки) должен лежать <code>manifest.json</code>; скрытые и служебные файлы
-                    пропускаются, манифест проверяется теми же правилами, что при установке.</p>
+                <p class="addon-sign-intro">${zt`ZIP с исходниками превращается в файл .zali. В корне архива (или внутри
+                    единственной папки) должен лежать`} <code>manifest.json</code>${zt`; скрытые и служебные файлы
+                    пропускаются, манифест проверяется теми же правилами, что при установке.`}</p>
                 ${st.error ? `<p class="hub-addons-status is-error" role="alert">${this.esc(st.error)}</p>` : ''}
                 ${body}
                 <input type="file" id="addonPackFileInput" accept=".zip,application/zip,application/x-zip-compressed" hidden>

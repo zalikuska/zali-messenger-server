@@ -58,7 +58,7 @@ ZaliMixin(ZaliInterface, class {
                 clearTimeout(timer);
                 fn(value);
             };
-            const timer = setTimeout(() => done(reject, new Error('Хранилище аддонов не открылось')), ZALI_ADDONS_OPEN_TIMEOUT_MS);
+            const timer = setTimeout(() => done(reject, new Error(zt('Хранилище аддонов не открылось'))), ZALI_ADDONS_OPEN_TIMEOUT_MS);
             let request;
             try {
                 request = window.indexedDB.open(ZALI_ADDONS_DB_NAME, ZALI_ADDONS_DB_VERSION);
@@ -73,8 +73,8 @@ ZaliMixin(ZaliInterface, class {
                 if (!db.objectStoreNames.contains('data')) db.createObjectStore('data');
             };
             request.onsuccess = () => done(resolve, request.result);
-            request.onerror = () => done(reject, request.error || new Error('Хранилище аддонов не открылось'));
-            request.onblocked = () => done(reject, new Error('Хранилище аддонов занято другой вкладкой'));
+            request.onerror = () => done(reject, request.error || new Error(zt('Хранилище аддонов не открылось')));
+            request.onblocked = () => done(reject, new Error(zt('Хранилище аддонов занято другой вкладкой')));
         }).catch((error) => {
             // Следующая попытка — заново, а не навсегда закешированный отказ.
             this._addonsDbPromise = null;
@@ -93,15 +93,15 @@ ZaliMixin(ZaliInterface, class {
                 reject(error);
             });
             tx.oncomplete = () => resolve(result);
-            tx.onerror = () => reject(tx.error || new Error('Ошибка хранилища аддонов'));
-            tx.onabort = () => reject(tx.error || new Error('Запись в хранилище аддонов отменена'));
+            tx.onerror = () => reject(tx.error || new Error(zt('Ошибка хранилища аддонов')));
+            tx.onabort = () => reject(tx.error || new Error(zt('Запись в хранилище аддонов отменена')));
         });
     }
 
     addonsIdbRequest(request) {
         return new Promise((resolve, reject) => {
             request.onsuccess = () => resolve(request.result);
-            request.onerror = () => reject(request.error || new Error('Ошибка хранилища аддонов'));
+            request.onerror = () => reject(request.error || new Error(zt('Ошибка хранилища аддонов')));
         });
     }
 
@@ -122,18 +122,18 @@ ZaliMixin(ZaliInterface, class {
         if (kind === 'idb') {
             return await this.addonsIdb(['addons'], 'readonly', (tx) => this.addonsIdbRequest(tx.objectStore('addons').getAll()));
         }
-        throw new Error('Хранилище аддонов недоступно в этой версии приложения');
+        throw new Error(zt('Хранилище аддонов недоступно в этой версии приложения'));
     }
 
     async addonStoreGetArchive(id) {
         const kind = this.addonStoreKind();
         if (kind === 'native') {
             const data = await this.addonNativeRequest('store.get', { addonId: id });
-            if (!data?.dataBase64) throw new Error('Файл аддона не найден');
+            if (!data?.dataBase64) throw new Error(zt('Файл аддона не найден'));
             return this.addonBase64ToBytes(data.dataBase64);
         }
         const buffer = await this.addonsIdb(['archives'], 'readonly', (tx) => this.addonsIdbRequest(tx.objectStore('archives').get(id)));
-        if (!buffer) throw new Error('Файл аддона не найден');
+        if (!buffer) throw new Error(zt('Файл аддона не найден'));
         return new Uint8Array(buffer);
     }
 
@@ -175,7 +175,7 @@ ZaliMixin(ZaliInterface, class {
 
     addonDataPathOrThrow(path) {
         const problem = window.ZaliAddonFormat?.pathError(path);
-        if (problem) throw Object.assign(new Error(`Путь «${String(path).slice(0, 80)}»: ${problem}`), { code: 'bad_path' });
+        if (problem) throw Object.assign(new Error(zt`Путь «${String(path).slice(0, 80)}»: ${problem}`), { code: 'bad_path' });
         return path;
     }
 

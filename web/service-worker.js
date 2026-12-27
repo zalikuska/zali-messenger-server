@@ -79,30 +79,63 @@ self.addEventListener('message', (event) => {
     event.waitUntil(
         caches.open(CONFIG_CACHE).then((cache) => cache.put(
             CONFIG_KEY,
-            new Response(JSON.stringify({ apiBaseUrl: data.apiBaseUrl }), { headers: { 'Content-Type': 'application/json' } })
+            new Response(JSON.stringify({ apiBaseUrl: data.apiBaseUrl, lang: data.lang === 'en' || data.lang === 'ru' ? data.lang : '' }), { headers: { 'Content-Type': 'application/json' } })
         ))
     );
 });
 
-async function storedApiBaseUrl() {
+async function storedConfig() {
     try {
         const cache = await caches.open(CONFIG_CACHE);
         const response = await cache.match(CONFIG_KEY);
-        const config = response ? await response.json() : null;
-        return config && typeof config.apiBaseUrl === 'string' ? config.apiBaseUrl.replace(/\/+$/, '') : '';
+        return (response ? await response.json() : null) || {};
     } catch (e) {
-        return '';
+        return {};
     }
+}
+
+async function storedApiBaseUrl() {
+    const config = await storedConfig();
+    return typeof config.apiBaseUrl === 'string' ? config.apiBaseUrl.replace(/\/+$/, '') : '';
+}
+
+// Тексты пушей сервер пишет по-русски (server/src/push.rs). Язык — выбранный в
+// приложении, а пока страница его не сообщала — язык браузера.
+const PUSH_TEXTS_EN = [
+    [/^Новое сообщение$/, 'New message'],
+    [/^Новый пост$/, 'New post'],
+    [/^(.*): ответ на ваш комментарий$/, '$1: reply to your comment'],
+    [/^(.*): новое сообщение$/, '$1: new message'],
+    [/^(.*) в канале$/, '$1 in a channel'],
+    [/^Входящий звонок$/, 'Incoming call'],
+    [/^Звонок завершён$/, 'Call ended'],
+    [/^Звонок принят на другом устройстве$/, 'The call was answered on another device'],
+    [/^Звонок отклонён$/, 'Call declined'],
+    [/^Пропущенный звонок$/, 'Missed call'],
+];
+
+async function pushTexts() {
+    const config = await storedConfig();
+    const lang = config.lang || (/^(ru|be|kk|ky|tg|uz)(-|$)/i.test(self.navigator?.language || 'ru') ? 'ru' : 'en');
+    return {
+        lang,
+        of(text) {
+            if (lang !== 'en' || typeof text !== 'string') return text;
+            const hit = PUSH_TEXTS_EN.find(([pattern]) => pattern.test(text));
+            return hit ? text.replace(hit[0], hit[1]) : text;
+        },
+    };
 }
 
 // Звонок (server/src/push.rs, send_incoming_call_push / send_call_end_push). Кнопки в
 // уведомлении браузер красит сам — цвет им не задать.
-function showCallNotification(data) {
+async function showCallNotification(data) {
+    const texts = await pushTexts();
     const payload = data.data || {};
     const tag = data.tag || `zali:call:${payload.roomId || ''}`;
     if (payload.kind === 'call') {
-        return self.registration.showNotification(data.title || 'Входящий звонок', {
-            body: data.body || payload.from || '',
+        return self.registration.showNotification(texts.of(data.title || 'Входящий звонок'), {
+            body: texts.of(data.body) || payload.from || '',
             icon: appUrl('icon-192.png'),
             badge: appUrl('icon-192.png'),
             tag,
@@ -110,16 +143,16 @@ function showCallNotification(data) {
             requireInteraction: true,
             vibrate: [400, 200, 400, 200, 400],
             actions: [
-                { action: 'accept', title: 'Принять' },
-                { action: 'decline', title: 'Отклонить' },
+                { action: 'accept', title: texts.lang === 'en' ? 'Accept' : 'Принять' },
+                { action: 'decline', title: texts.lang === 'en' ? 'Decline' : 'Отклонить' },
             ],
             data: payload,
         });
     }
     // Конец звонка заменяет его уведомление тем же tag: подписка userVisibleOnly, совсем
     // ничего не показать нельзя.
-    return self.registration.showNotification(data.title || 'Звонок завершён', {
-        body: data.body || payload.from || '',
+    return self.registration.showNotification(texts.of(data.title || 'Звонок завершён'), {
+        body: texts.of(data.body) || payload.from || '',
         icon: appUrl('icon-192.png'),
         badge: appUrl('icon-192.png'),
         tag,
@@ -156,7 +189,10 @@ self.addEventListener('push', (event) => {
         options.silent = true;
         options.renotify = false;
     }
-    event.waitUntil(showMessageNotification(title, options));
+    event.waitUntil(pushTexts().then((texts) => showMessageNotification(
+        texts.of(title),
+        { ...options, body: texts.of(options.body) },
+    )));
 });
 
 // Клик ведёт в переписку уведомления, а не просто на главную: открытой вкладке уходит

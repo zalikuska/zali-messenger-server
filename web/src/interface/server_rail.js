@@ -19,21 +19,21 @@ ZaliMixin(ZaliInterface, class {
             const active = server.id === this.S.activeServer ? ' active' : '';
             // Same aggregate the old server list showed, minus voice channels: they
             // never accrue unread (see renderServerToolbar history), so counting them
-            // only ever added stale zeros.
+            // only ever added stale zeros. Заглушённые каналы в сумму сервера не входят.
             const unread = (server.channels || []).reduce((sum, ch) => (
                 this.normalizeChannelKind(ch.kind) === 'voice'
                     ? sum
-                    : sum + Number(this.S.channelUnread?.[`${server.id}:${ch.id}`] || 0)
+                    : sum + this.audibleUnread(this.S.channelUnread, `${server.id}:${ch.id}`)
             ), 0);
             const badge = unread > 0 ? `<span class="server-rail-badge">${unread > 99 ? '99+' : unread}</span>` : '';
-            return `<button class="server-rail-item${active}" type="button" data-server-id="${this.esc(server.id)}" data-rail-tip="${this.esc(server.name || 'Сервер')}" aria-label="${this.esc(server.name || 'Сервер')}">${this.renderServerAvatarHTML(server, 'server-rail-avatar')}${this.badgeHTML('server', server.id, { corner: true })}${badge}</button>`;
+            return `<button class="server-rail-item${active}" type="button" data-server-id="${this.esc(server.id)}" data-rail-tip="${this.esc(server.name || zt('Сервер'))}" aria-label="${this.esc(server.name || zt('Сервер'))}">${this.renderServerAvatarHTML(server, 'server-rail-avatar')}${this.badgeHTML('server', server.id, { corner: true })}${badge}</button>`;
         }).join('');
         const action = (cls, glyph, label) => `<button class="server-rail-item server-rail-action ${cls}" type="button" data-rail-tip="${this.esc(label)}" aria-label="${this.esc(label)}"><span class="server-avatar server-rail-avatar">${glyph}</span></button>`;
         return items
             + (servers.length ? '<span class="server-rail-sep" aria-hidden="true"></span>' : '')
-            + action('server-create', '+', 'Создать сервер')
-            + action('server-join', '↗', 'Войти по коду')
-            + action('server-public', '☰', 'Публичные серверы');
+            + action('server-create', '+', zt('Создать сервер'))
+            + action('server-join', '↗', zt('Войти по коду'))
+            + action('server-public', '☰', zt('Публичные серверы'));
     }
 
     // Called from renderServerToolbar (the choke point for server/channel/unread
@@ -123,18 +123,18 @@ ZaliMixin(ZaliInterface, class {
         const publicLink = server.space?.handle ? String(server.joinLink || '') : '';
         if (publicLink && !/\/server\//.test(publicLink)) {
             const copyPublic = await this.confirmAction({
-                title: `Ссылка на «${String(server.name || 'канал')}»`,
+                title: zt`Ссылка на «${String(server.name || zt('канал'))}»`,
                 message: publicLink,
-                confirmLabel: 'Скопировать ссылку',
-                cancelLabel: 'Закрыть',
+                confirmLabel: zt('Скопировать ссылку'),
+                cancelLabel: zt('Закрыть'),
                 danger: false,
             });
             if (!copyPublic) return;
             try {
                 await navigator.clipboard.writeText(publicLink);
-                this.addLogEntry({ type: 'SUCCESS', msg: 'Ссылка скопирована', ts: new Date().toLocaleTimeString() });
+                this.addLogEntry({ type: 'SUCCESS', msg: zt('Ссылка скопирована'), ts: new Date().toLocaleTimeString() });
             } catch (e) {
-                this.addLogEntry({ type: 'WARN', msg: 'Не удалось скопировать ссылку', ts: new Date().toLocaleTimeString() });
+                this.addLogEntry({ type: 'WARN', msg: zt('Не удалось скопировать ссылку'), ts: new Date().toLocaleTimeString() });
             }
             return;
         }
@@ -145,32 +145,32 @@ ZaliMixin(ZaliInterface, class {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ max_uses: 0, expires_hours: 168 }),
             });
-            if (!res.ok) throw new Error(res.status === 403 ? (server.space ? 'У вас нет права приглашать сюда' : 'У вас нет права приглашать на этот сервер') : (await res.text() || 'Не удалось создать приглашение'));
+            if (!res.ok) throw new Error(res.status === 403 ? (server.space ? zt('У вас нет права приглашать сюда') : zt('У вас нет права приглашать на этот сервер')) : (await res.text() || zt('Не удалось создать приглашение')));
             invite = await res.json();
         } catch (err) {
             await this.confirmAction({
-                title: 'Приглашение не создано',
-                message: String(err?.message || 'Не удалось создать приглашение'),
-                confirmLabel: 'Понятно',
-                cancelLabel: 'Закрыть',
+                title: zt('Приглашение не создано'),
+                message: String(err?.message || zt('Не удалось создать приглашение')),
+                confirmLabel: zt('Понятно'),
+                cancelLabel: zt('Закрыть'),
                 danger: false,
             });
             return;
         }
         const url = String(invite?.url || '');
         const copy = await this.confirmAction({
-            title: `Приглашение на «${String(server.name || 'сервер')}»`,
-            message: `${url}\nКод: ${String(invite?.code || '')} · действует 7 дней`,
-            confirmLabel: 'Скопировать ссылку',
-            cancelLabel: 'Закрыть',
+            title: zt`Приглашение на «${String(server.name || zt('сервер'))}»`,
+            message: zt`${url}\nКод: ${String(invite?.code || '')} · действует 7 дней`,
+            confirmLabel: zt('Скопировать ссылку'),
+            cancelLabel: zt('Закрыть'),
             danger: false,
         });
         if (!copy || !url) return;
         try {
             await navigator.clipboard.writeText(url);
-            this.addLogEntry({ type: 'SUCCESS', msg: 'Ссылка-приглашение скопирована', ts: new Date().toLocaleTimeString() });
+            this.addLogEntry({ type: 'SUCCESS', msg: zt('Ссылка-приглашение скопирована'), ts: new Date().toLocaleTimeString() });
         } catch (e) {
-            this.addLogEntry({ type: 'WARN', msg: 'Не удалось скопировать приглашение', ts: new Date().toLocaleTimeString() });
+            this.addLogEntry({ type: 'WARN', msg: zt('Не удалось скопировать приглашение'), ts: new Date().toLocaleTimeString() });
         }
     }
 
@@ -202,9 +202,9 @@ ZaliMixin(ZaliInterface, class {
         // Группа и канал — не сервер: без казны, свои названия пунктов (spaces.js).
         const space = server.space || null;
         const isChannel = space?.kind === 'channel';
-        const settingsLabel = space ? (isChannel ? 'Управление каналом' : 'Управление группой') : 'Настройки сервера';
-        const membersLabel = isChannel ? 'Администраторы' : 'Список участников';
-        const leaveLabel = isChannel ? 'Покинуть канал' : (space ? 'Покинуть группу' : 'Покинуть сервер');
+        const settingsLabel = space ? (isChannel ? zt('Управление каналом') : zt('Управление группой')) : zt('Настройки сервера');
+        const membersLabel = isChannel ? zt('Администраторы') : zt('Список участников');
+        const leaveLabel = isChannel ? zt('Покинуть канал') : (space ? zt('Покинуть группу') : zt('Покинуть сервер'));
 
         const menu = document.createElement('div');
         menu.id = 'serverRailContextMenu';
@@ -215,19 +215,19 @@ ZaliMixin(ZaliInterface, class {
         const spaceMuted = !!space && this.isSpaceMuted(server);
         menu.innerHTML = `
             ${space ? `<button type="button" class="peer-context-menu-item" role="menuitem" data-action="pin">
-                ${this.uiIcon(spacePinned ? 'pin-off' : 'pin')}<span>${spacePinned ? 'Открепить' : 'Закрепить'}</span>
+                ${this.uiIcon(spacePinned ? 'pin-off' : 'pin')}<span>${spacePinned ? zt('Открепить') : zt('Закрепить')}</span>
             </button>
             <button type="button" class="peer-context-menu-item" role="menuitem" data-action="mute">
-                ${this.uiIcon(spaceMuted ? 'bell' : 'bell-off')}<span>${spaceMuted ? 'Включить уведомления' : 'Заглушить уведомления'}</span>
+                ${this.uiIcon(spaceMuted ? 'bell' : 'bell-off')}<span>${spaceMuted ? zt('Включить уведомления') : zt('Заглушить уведомления')}</span>
             </button>` : ''}
             ${space ? (isChannel && !isOwner ? `<button type="button" class="peer-context-menu-item" role="menuitem" data-action="donate">
-                ${this.uiIcon('coin')}<span>Поддержать канал</span>
+                ${this.uiIcon('coin')}<span>${zt`Поддержать канал`}</span>
             </button>` : '') : `<button type="button" class="peer-context-menu-item" role="menuitem" data-action="treasury">
-                ${this.uiIcon('coin')}<span>Казна</span>
+                ${this.uiIcon('coin')}<span>${zt`Казна`}</span>
             </button>`}
             ${server.canInvite || canManage ? `
             <button type="button" class="peer-context-menu-item" role="menuitem" data-action="invite">
-                ${this.uiIcon('user-plus')}<span>Пригласить</span>
+                ${this.uiIcon('user-plus')}<span>${zt`Пригласить`}</span>
             </button>` : ''}
             ${canManage ? `
             <button type="button" class="peer-context-menu-item" role="menuitem" data-action="settings">
@@ -289,16 +289,16 @@ ZaliMixin(ZaliInterface, class {
         menu.querySelector('[data-action="leave"]')?.addEventListener('click', async () => {
             this.closeServerRailContextMenu();
             const confirmed = await this.confirmAction({
-                title: space ? (isChannel ? 'Покинуть канал?' : 'Покинуть группу?') : 'Покинуть сервер?',
-                message: `Вы выйдете из ${space ? (isChannel ? 'канала' : 'группы') : 'сервера'} «${server.name}». Чтобы вернуться, понадобится ${space && server.joinLink ? 'ссылка или ' : ''}новое приглашение.`,
+                title: space ? (isChannel ? zt('Покинуть канал?') : zt('Покинуть группу?')) : zt('Покинуть сервер?'),
+                message: zt`Вы выйдете из ${space ? (isChannel ? zt('канала') : zt('группы')) : zt('сервера')} «${server.name}». Чтобы вернуться, понадобится ${space && server.joinLink ? zt('ссылка или ') : ''}новое приглашение.`,
                 confirmLabel: leaveLabel,
             });
             if (!confirmed) return;
             try {
                 await this.leaveServerMembership(server);
             } catch (err) {
-                this.showToast?.({ title: leaveLabel, text: err?.message || 'Не удалось выйти', tone: 'error' });
-                this.addLogEntry({ type: 'WARN', msg: err?.message || 'Не удалось покинуть сервер', ts: new Date().toLocaleTimeString() });
+                this.showToast?.({ title: leaveLabel, text: err?.message || zt('Не удалось выйти'), tone: 'error' });
+                this.addLogEntry({ type: 'WARN', msg: err?.message || zt('Не удалось покинуть сервер'), ts: new Date().toLocaleTimeString() });
             }
         });
 

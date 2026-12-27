@@ -286,13 +286,13 @@ class ScreenCaptureService : Service() {
         val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         if (manager.getNotificationChannel(CHANNEL_ID) == null) {
             manager.createNotificationChannel(
-                NotificationChannel(CHANNEL_ID, "Демонстрация экрана", NotificationManager.IMPORTANCE_LOW)
+                NotificationChannel(CHANNEL_ID, L("Демонстрация экрана", "Screen sharing"), NotificationManager.IMPORTANCE_LOW)
             )
         }
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.ic_menu_share)
-            .setContentTitle("Демонстрация экрана")
-            .setContentText("Zali Messenger транслирует ваш экран")
+            .setContentTitle(L("Демонстрация экрана", "Screen sharing"))
+            .setContentText(L("Zali Messenger транслирует ваш экран", "Zali Messenger is sharing your screen"))
             .setOngoing(true)
             .build()
     }

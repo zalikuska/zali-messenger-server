@@ -113,8 +113,8 @@ ZaliMixin(ZaliInterface, class {
             this.gifSetNote(this._gifConfigPromise
                 ? ''
                 : (this._gifConfig
-                    ? 'GIF пока не подключены: на сервере не задан ключ KLIPY (KLIPY_APP_KEY).'
-                    : 'Не удалось связаться с сервером. Попробуйте ещё раз чуть позже.'));
+                    ? zt('GIF пока не подключены: на сервере не задан ключ KLIPY (KLIPY_APP_KEY).')
+                    : zt('Не удалось связаться с сервером. Попробуйте ещё раз чуть позже.')));
         } else if (this._gifUnavailableShown) {
             this.gifSetNote('');
         }
@@ -312,7 +312,7 @@ ZaliMixin(ZaliInterface, class {
             if (btn.classList.contains('is-on') !== on) btn.classList.toggle('is-on', on);
             const pressed = on ? 'true' : 'false';
             if (btn.getAttribute('aria-pressed') !== pressed) btn.setAttribute('aria-pressed', pressed);
-            const label = on ? 'Убрать из избранного' : 'В избранное';
+            const label = on ? zt('Убрать из избранного') : zt('В избранное');
             if (btn.getAttribute('aria-label') !== label) {
                 btn.setAttribute('aria-label', label);
                 btn.title = label;
@@ -323,7 +323,7 @@ ZaliMixin(ZaliInterface, class {
     /** Звёздочка поверх GIF из KLIPY в ленте (renderUrlPreview). */
     gifFavStarHTML(url) {
         const on = this.gifIsFavorite(url);
-        const label = on ? 'Убрать из избранного' : 'В избранное';
+        const label = on ? zt('Убрать из избранного') : zt('В избранное');
         return `<button type="button" class="gif-fav-star${on ? ' is-on' : ''}" data-gif-fav="${this.esc(url)}" aria-pressed="${this.esc(String(on))}" aria-label="${this.esc(label)}" title="${this.esc(label)}">${this.constructor.GIF_STAR_SVG}</button>`;
     }
 
@@ -375,7 +375,7 @@ ZaliMixin(ZaliInterface, class {
         el.className = 'gif-picker';
         el.hidden = true;
         el.setAttribute('role', 'dialog');
-        el.setAttribute('aria-label', 'Выбор GIF');
+        el.setAttribute('aria-label', zt('Выбор GIF'));
         el.setAttribute('data-no-swipe', '');
 
         const head = document.createElement('div');
@@ -384,8 +384,8 @@ ZaliMixin(ZaliInterface, class {
         search.type = 'search';
         search.className = 'gif-picker-search';
         // «Search KLIPY» в поле поиска — обязательная часть подписи по условиям KLIPY.
-        search.placeholder = 'Поиск в KLIPY';
-        search.setAttribute('aria-label', 'Поиск GIF в KLIPY');
+        search.placeholder = zt('Поиск в KLIPY');
+        search.setAttribute('aria-label', zt('Поиск GIF в KLIPY'));
         search.autocomplete = 'off';
         search.spellcheck = false;
         search.enterKeyHint = 'search';
@@ -393,7 +393,7 @@ ZaliMixin(ZaliInterface, class {
         const tabs = document.createElement('div');
         tabs.className = 'gif-picker-tabs';
         tabs.setAttribute('role', 'tablist');
-        for (const [id, label] of [['klipy', 'KLIPY'], ['fav', 'Избранное']]) {
+        for (const [id, label] of [['klipy', 'KLIPY'], ['fav', zt('Избранное')]]) {
             const tab = document.createElement('button');
             tab.type = 'button';
             tab.className = 'gif-picker-tab';
@@ -489,7 +489,7 @@ ZaliMixin(ZaliInterface, class {
             btn.setAttribute('aria-selected', btn.dataset.gifTab === next ? 'true' : 'false');
         });
         const search = el.querySelector('.gif-picker-search');
-        search.placeholder = next === 'fav' ? 'Поиск в избранном' : 'Поиск в KLIPY';
+        search.placeholder = next === 'fav' ? zt('Поиск в избранном') : zt('Поиск в KLIPY');
         if (this._gifTab === next) return;
         this._gifTab = next;
         search.value = '';
@@ -596,8 +596,8 @@ ZaliMixin(ZaliInterface, class {
         const all = this.gifFavorites();
         const list = query ? all.filter(f => f.title.toLowerCase().includes(query)) : all;
         this.gifAppendEntries(list.map(f => ({ ...f, key: f.url })));
-        if (!all.length) this.gifSetNote('Здесь будут GIF со звёздочкой. Отметьте любой — в окне или прямо в чате.');
-        else if (!list.length) this.gifSetNote('В избранном такого нет.');
+        if (!all.length) this.gifSetNote(zt('Здесь будут GIF со звёздочкой. Отметьте любой — в окне или прямо в чате.'));
+        else if (!list.length) this.gifSetNote(zt('В избранном такого нет.'));
     }
 
     // ── Память выдачи: тренды ('') и последние запросы поиска ────────────
@@ -681,7 +681,7 @@ ZaliMixin(ZaliInterface, class {
         if (seq !== this._gifSeq) return; // пришёл ответ на устаревший запрос
         this._gifLoading = false;
         if (!data?.result || !data?.data) {
-            if (page === 1 || failure) this.gifSetNote(failure || 'Не удалось загрузить GIF.');
+            if (page === 1 || failure) this.gifSetNote(failure || zt('Не удалось загрузить GIF.'));
             this._gifHasNext = false;
             return;
         }
@@ -690,7 +690,7 @@ ZaliMixin(ZaliInterface, class {
         this._gifHasNext = !!data.data.has_next && items.length > 0;
         this.gifCacheStore(query, this._gifPage, items, this._gifHasNext);
         this.gifAppendItems(items);
-        if (page === 1 && !items.length) this.gifSetNote(query ? 'Ничего не нашлось.' : 'Пока пусто.');
+        if (page === 1 && !items.length) this.gifSetNote(query ? zt('Ничего не нашлось.') : zt('Пока пусто.'));
     }
 
     /** Один запрос трендов или поиска к KLIPY: { data, failure }. */
@@ -710,11 +710,11 @@ ZaliMixin(ZaliInterface, class {
             const timer = setTimeout(() => ctrl.abort(), 12000);
             const res = await fetch(url, { signal: ctrl.signal, credentials: 'omit', referrerPolicy: 'no-referrer' });
             clearTimeout(timer);
-            if (res.status === 429) failure = 'KLIPY временно ограничил запросы. Попробуйте чуть позже.';
-            else if (!res.ok) failure = 'Не удалось загрузить GIF.';
+            if (res.status === 429) failure = zt('KLIPY временно ограничил запросы. Попробуйте чуть позже.');
+            else if (!res.ok) failure = zt('Не удалось загрузить GIF.');
             else data = await res.json();
         } catch (e) {
-            failure = 'Нет связи с KLIPY.';
+            failure = zt('Нет связи с KLIPY.');
         }
         return { data, failure };
     }
@@ -847,7 +847,7 @@ ZaliMixin(ZaliInterface, class {
             pick.type = 'button';
             pick.className = 'gif-picker-pick';
             pick.title = entry.title || 'GIF';
-            pick.setAttribute('aria-label', `Отправить GIF${entry.title ? `: ${entry.title}` : ''}`);
+            pick.setAttribute('aria-label', zt`Отправить GIF${entry.title ? `: ${entry.title}` : ''}`);
             // Видео-превью (sm.mp4 выдачи или mp4 из чата в избранном): файл грузится и
             // играет, только пока плитка видна (gifObserveTile), за кадром — пауза.
             if (/\.(mp4|webm)(\?|$)/i.test(entry.preview)) {
@@ -878,8 +878,8 @@ ZaliMixin(ZaliInterface, class {
             const on = favs.has(entry.url);
             if (on) star.classList.add('is-on');
             star.setAttribute('aria-pressed', on ? 'true' : 'false');
-            star.setAttribute('aria-label', on ? 'Убрать из избранного' : 'В избранное');
-            star.title = on ? 'Убрать из избранного' : 'В избранное';
+            star.setAttribute('aria-label', on ? zt('Убрать из избранного') : zt('В избранное'));
+            star.title = on ? zt('Убрать из избранного') : zt('В избранное');
             star.innerHTML = this.constructor.GIF_STAR_SVG;
             tile.append(pick, star);
             // Порядок сохраняется: каждая следующая плитка — в более короткую колонку.

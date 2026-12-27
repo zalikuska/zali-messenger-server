@@ -125,11 +125,11 @@ ZaliMixin(ZaliInterface, class {
             const res = await request;
             if (this.profileSideState().username !== name) return;
             if (res.status === 404) {
-                this.setProfileSideState({ loading: false, error: 'Пользователь не найден', data: null });
+                this.setProfileSideState({ loading: false, error: zt('Пользователь не найден'), data: null });
                 return;
             }
             if (!res.ok) {
-                if (!this.profileSideState().data) this.setProfileSideState({ loading: false, error: 'Не удалось загрузить профиль' });
+                if (!this.profileSideState().data) this.setProfileSideState({ loading: false, error: zt('Не удалось загрузить профиль') });
                 else this.setProfileSideState({ loading: false });
                 return;
             }
@@ -140,7 +140,7 @@ ZaliMixin(ZaliInterface, class {
             this.ensureAvatarLoaded?.(name);
         } catch (e) {
             if (this.profileSideState().username !== name) return;
-            if (!this.profileSideState().data) this.setProfileSideState({ loading: false, error: 'Не удалось загрузить профиль' });
+            if (!this.profileSideState().data) this.setProfileSideState({ loading: false, error: zt('Не удалось загрузить профиль') });
             else this.setProfileSideState({ loading: false });
         }
     }
@@ -279,7 +279,7 @@ ZaliMixin(ZaliInterface, class {
             });
             if (!res.ok) {
                 const message = await res.text().catch(() => '');
-                this.setProfileSideState({ saving: false, error: message || 'Не удалось сохранить профиль' });
+                this.setProfileSideState({ saving: false, error: message || zt('Не удалось сохранить профиль') });
                 return;
             }
             const data = await res.json();
@@ -296,13 +296,13 @@ ZaliMixin(ZaliInterface, class {
                         links: (data.links || []).map(link => ({ url: String(link.url || '') })),
                         accentColor: this.profileSideCover(data.accentColor),
                     },
-                    error: `Сохранено, но ${dropped} ${this.ruPlural(dropped, 'ссылка отклонена', 'ссылки отклонены', 'ссылок отклонено')}: принимаются только адреса http и https.`,
+                    error: zt`Сохранено, но ${dropped} ${this.ruPlural(dropped, 'ссылка отклонена', 'ссылки отклонены', 'ссылок отклонено')}: принимаются только адреса http и https.`,
                 });
                 return;
             }
             this.setProfileSideState({ saving: false, editing: false, draft: null, data, error: '' });
         } catch (e) {
-            this.setProfileSideState({ saving: false, error: 'Не удалось сохранить профиль' });
+            this.setProfileSideState({ saving: false, error: zt('Не удалось сохранить профиль') });
         }
     }
 
@@ -336,7 +336,7 @@ ZaliMixin(ZaliInterface, class {
     profileSideDateLabel(raw) {
         const date = new Date(String(raw || ''));
         if (Number.isNaN(date.getTime())) return '';
-        return date.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short', year: 'numeric' }).replace(/\s*г\.$/, '').replace('.', '');
+        return date.toLocaleDateString(ZaliI18n.locale, { day: 'numeric', month: 'short', year: 'numeric' }).replace(/\s*г\.$/, '').replace('.', '');
     }
 
     /** «17 дней» — мета рядом с датой регистрации. */
@@ -344,7 +344,7 @@ ZaliMixin(ZaliInterface, class {
         const time = new Date(String(raw || '')).getTime();
         if (!Number.isFinite(time)) return '';
         const days = Math.floor((Date.now() - time) / 86400000);
-        if (days < 1) return 'сегодня';
+        if (days < 1) return zt('сегодня');
         if (days < 31) return `${days} ${this.ruPlural(days, 'день', 'дня', 'дней')}`;
         const months = Math.floor(days / 30.4);
         if (months < 12) return `${months} ${this.ruPlural(months, 'месяц', 'месяца', 'месяцев')}`;
@@ -357,18 +357,18 @@ ZaliMixin(ZaliInterface, class {
         if (!time) return '';
         const startOfDay = (ms) => { const d = new Date(ms); d.setHours(0, 0, 0, 0); return d.getTime(); };
         const days = Math.round((startOfDay(Date.now()) - startOfDay(time)) / 86400000);
-        if (days <= 0) return 'сегодня';
-        if (days === 1) return 'вчера';
-        return `${days} ${this.ruPlural(days, 'день', 'дня', 'дней')} назад`;
+        if (days <= 0) return zt('сегодня');
+        if (days === 1) return zt('вчера');
+        return zt`${days} ${this.ruPlural(days, 'день', 'дня', 'дней')} назад`;
     }
 
     profileSideGameTime(seconds) {
         const total = Number(seconds) || 0;
         if (total >= 3600) {
             const hours = Math.round(total / 360) / 10;
-            return `${String(hours).replace('.', ',')} ч`;
+            return zt`${String(hours).replace('.', ',')} ч`;
         }
-        if (total >= 60) return `${Math.floor(total / 60)} мин`;
+        if (total >= 60) return zt`${Math.floor(total / 60)} мин`;
         return '';
     }
 
@@ -397,18 +397,18 @@ ZaliMixin(ZaliInterface, class {
         const inThisChat = this.S.navMode !== 'servers' && current === login.toLowerCase();
         let actions = '';
         if (!state.editing && data) {
-            if (isSelf) actions = '<button class="ps-btn ps-btn-main" type="button" data-ps-action="edit">Редактировать</button>';
-            else if (!inThisChat) actions = '<button class="ps-btn ps-btn-main" type="button" data-ps-action="write">Написать</button>';
+            if (isSelf) actions = `<button class="ps-btn ps-btn-main" type="button" data-ps-action="edit">${zt`Редактировать`}</button>`;
+            else if (!inThisChat) actions = `<button class="ps-btn ps-btn-main" type="button" data-ps-action="write">${zt`Написать`}</button>`;
         }
         return `<div class="ps-cover">
-                <button class="ps-close" type="button" data-ps-action="close" title="Закрыть" aria-label="Закрыть профиль">×</button>
+                <button class="ps-close" type="button" data-ps-action="close" title="${zt`Закрыть`}" aria-label="${zt`Закрыть профиль`}">×</button>
             </div>
             <div class="ps-hero">
                 ${isSelf
-                    ? `<button class="ps-ava is-editable" type="button" data-ps-action="avatar" title="Сменить аватарку" aria-label="Сменить аватарку">${avatar}</button>`
+                    ? `<button class="ps-ava is-editable" type="button" data-ps-action="avatar" title="${zt`Сменить аватарку`}" aria-label="${zt`Сменить аватарку`}">${avatar}</button>`
                     : `<div class="ps-ava">${avatar}</div>`}
                 <div class="ps-name">${this.esc(name)}</div>
-                <button class="ps-login" type="button" data-ps-action="copy-login" title="Скопировать логин">${state.copied ? 'Скопировано' : `@${this.esc(login)}`}</button>
+                <button class="ps-login" type="button" data-ps-action="copy-login" title="${zt`Скопировать логин`}">${state.copied ? zt('Скопировано') : `@${this.esc(login)}`}</button>
                 ${status}
                 ${actions ? `<div class="ps-hero-actions">${actions}</div>` : ''}
             </div>`;
@@ -422,20 +422,20 @@ ZaliMixin(ZaliInterface, class {
                 rows.push(`<div class="ps-row is-editing">
                     <span class="ps-tile">${this.zaliSign('tag')}</span>
                     <span class="ps-row-body">
-                        <span class="ps-label">Ник для тебя</span>
+                        <span class="ps-label">${zt`Ник для тебя`}</span>
                         <span class="ps-nick-edit">
                             <input class="ps-input" type="text" maxlength="40" autocomplete="off" spellcheck="false" data-ps-nick value="${this.esc(nick)}" placeholder="${this.esc(login)}">
-                            <button class="ps-btn ps-btn-main" type="button" data-ps-action="nick-save">ОК</button>
+                            <button class="ps-btn ps-btn-main" type="button" data-ps-action="nick-save">${zt`ОК`}</button>
                         </span>
-                        <span class="ps-hint">Виден только тебе. Пустое поле вернёт обычное имя.</span>
+                        <span class="ps-hint">${zt`Виден только тебе. Пустое поле вернёт обычное имя.`}</span>
                     </span>
                 </div>`);
             } else {
                 rows.push(this.profileSideRow(
                     'tag',
-                    'Ник для тебя',
-                    `<span class="ps-value${nick ? '' : ' is-muted'}">${this.esc(nick || 'Не задан')}</span>`,
-                    `<button class="ps-link-btn" type="button" data-ps-action="nick-edit">${nick ? 'Изменить' : 'Задать'}</button>`,
+                    zt('Ник для тебя'),
+                    `<span class="ps-value${nick ? '' : ' is-muted'}">${this.esc(nick || zt('Не задан'))}</span>`,
+                    `<button class="ps-link-btn" type="button" data-ps-action="nick-edit">${nick ? zt('Изменить') : zt('Задать')}</button>`,
                 ));
             }
         }
@@ -448,7 +448,7 @@ ZaliMixin(ZaliInterface, class {
             const tenure = this.profileSideTenure(data.registeredAt);
             rows.push(this.profileSideRow(
                 'calendar',
-                'В Zali с',
+                zt('В Zali с'),
                 `<span class="ps-value">${this.esc(registered)}</span>`,
                 tenure ? `<span class="ps-meta">${this.esc(tenure)}</span>` : '',
             ));
@@ -463,16 +463,16 @@ ZaliMixin(ZaliInterface, class {
         const long = bio.length > 220 || bio.split('\n').length > 5;
         const clamped = long && !state.aboutExpanded;
         return `<section class="ps-card">
-            <h3 class="ps-title">О себе</h3>
+            <h3 class="ps-title">${zt`О себе`}</h3>
             <p class="ps-bio${clamped ? ' is-clamped' : ''}">${this.esc(bio)}</p>
-            ${long ? `<button class="ps-link-btn" type="button" data-ps-action="about-toggle">${state.aboutExpanded ? 'Свернуть' : 'Показать полностью'}</button>` : ''}
+            ${long ? `<button class="ps-link-btn" type="button" data-ps-action="about-toggle">${state.aboutExpanded ? zt('Свернуть') : zt('Показать полностью')}</button>` : ''}
         </section>`;
     }
 
     renderProfileSideLinks(data) {
         const logos = (Array.isArray(data.links) ? data.links : []).map(link => this.siteLogoHTML(link.url)).filter(Boolean);
         if (!logos.length) return '';
-        return `<section class="ps-card"><h3 class="ps-title">Ссылки</h3><div class="ps-sites">${logos.join('')}</div></section>`;
+        return `<section class="ps-card"><h3 class="ps-title">${zt`Ссылки`}</h3><div class="ps-sites">${logos.join('')}</div></section>`;
     }
 
     renderProfileSideGames(state, data, login) {
@@ -491,11 +491,11 @@ ZaliMixin(ZaliInterface, class {
             return `<div class="ps-game">
                 ${this.profileGameTileHTML(game.name)}
                 <span class="ps-row-body"><span class="ps-value">${this.esc(game.name)}</span><span class="ps-meta-line">${this.esc(meta)}</span></span>
-                ${live ? '<span class="ps-live">сейчас</span>' : ''}
+                ${live ? `<span class="ps-live">${zt`сейчас`}</span>` : ''}
             </div>`;
         }).join('');
         const more = games.length > ZaliInterface.PROFILE_SIDE_GAMES_SHOWN
-            ? `<button class="ps-link-btn" type="button" data-ps-action="games-toggle">${state.gamesExpanded ? 'Свернуть' : `Ещё ${games.length - ZaliInterface.PROFILE_SIDE_GAMES_SHOWN}`}</button>`
+            ? `<button class="ps-link-btn" type="button" data-ps-action="games-toggle">${state.gamesExpanded ? zt('Свернуть') : zt`Ещё ${games.length - ZaliInterface.PROFILE_SIDE_GAMES_SHOWN}`}</button>`
             : '';
         return `<section class="ps-card">${head}<div class="ps-games">${rows}</div>${more}</section>`;
     }
@@ -505,16 +505,16 @@ ZaliMixin(ZaliInterface, class {
         const max = ZaliInterface.PROFILE_SIDE_MAX_LINKS;
         const linkRows = draft.links.map((link, index) => `<div class="ps-link-row">
             <input class="ps-input" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://…" data-ps-link="${this.esc(String(index))}" value="${this.esc(link.url)}">
-            <button class="ps-icon-btn" type="button" data-ps-action="link-remove" data-ps-index="${this.esc(String(index))}" title="Убрать ссылку" aria-label="Убрать ссылку">×</button>
+            <button class="ps-icon-btn" type="button" data-ps-action="link-remove" data-ps-index="${this.esc(String(index))}" title="${zt`Убрать ссылку`}" aria-label="${zt`Убрать ссылку`}">×</button>
         </div>`).join('');
         return `<section class="ps-card ps-editor">
-            <label class="ps-title" for="psBio">О себе</label>
-            <textarea class="ps-input ps-textarea" id="psBio" rows="5" maxlength="${this.esc(String(ZaliInterface.PROFILE_SIDE_MAX_BIO))}" data-ps-bio placeholder="Пара слов о себе">${this.esc(draft.bio)}</textarea>
+            <label class="ps-title" for="psBio">${zt`О себе`}</label>
+            <textarea class="ps-input ps-textarea" id="psBio" rows="5" maxlength="${this.esc(String(ZaliInterface.PROFILE_SIDE_MAX_BIO))}" data-ps-bio placeholder="${zt`Пара слов о себе`}">${this.esc(draft.bio)}</textarea>
             <span class="ps-hint" data-ps-bio-count>${draft.bio.length} / ${ZaliInterface.PROFILE_SIDE_MAX_BIO}</span>
-            <h3 class="ps-title">Ссылки</h3>
-            <span class="ps-hint">Покажутся значком сайта — без адреса и подписи.</span>
+            <h3 class="ps-title">${zt`Ссылки`}</h3>
+            <span class="ps-hint">${zt`Покажутся значком сайта — без адреса и подписи.`}</span>
             ${linkRows}
-            <button class="ps-btn" type="button" data-ps-action="link-add"${draft.links.length >= max ? ' disabled' : ''}>Добавить ссылку</button>
+            <button class="ps-btn" type="button" data-ps-action="link-add"${draft.links.length >= max ? ' disabled' : ''}>${zt`Добавить ссылку`}</button>
             ${state.error ? `<p class="ps-error" role="alert">${this.esc(state.error)}</p>` : ''}
         </section>`;
     }
@@ -536,14 +536,14 @@ ZaliMixin(ZaliInterface, class {
                     ? this.renderProfileSideEditor(state)
                     : this.renderProfileSideAbout(state, data) + this.renderProfileSideLinks(data))
                 + (isSelf && !state.editing && !hasAbout && !hasLinks
-                    ? '<p class="ps-empty">Здесь пока пусто. Нажми «Редактировать» — добавь описание и ссылки.</p>'
+                    ? `<p class="ps-empty">${zt`Здесь пока пусто. Нажми «Редактировать» — добавь описание и ссылки.`}</p>`
                     : '');
         }
         const games = data ? this.renderProfileSideGames(state, data, login) : '';
         const footer = state.editing
             ? `<div class="ps-footer">
-                <button class="ps-btn" type="button" data-ps-action="cancel"${state.saving ? ' disabled' : ''}>Отмена</button>
-                <button class="ps-btn ps-btn-main" type="button" data-ps-action="save"${state.saving ? ' disabled' : ''}>${state.saving ? 'Сохраняю…' : 'Сохранить'}</button>
+                <button class="ps-btn" type="button" data-ps-action="cancel"${state.saving ? ' disabled' : ''}>${zt`Отмена`}</button>
+                <button class="ps-btn ps-btn-main" type="button" data-ps-action="save"${state.saving ? ' disabled' : ''}>${state.saving ? zt('Сохраняю…') : zt('Сохранить')}</button>
             </div>`
             : '';
         const about = `${this.renderProfileSideHero(state, data, login, isSelf)}<div class="ps-content">${content}</div>`;

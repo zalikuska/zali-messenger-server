@@ -258,7 +258,7 @@ ZaliMixin(ZaliInterface, class {
     openSharedBrowserLauncher() {
         if (this.sbState().host) { this.focusSharedBrowser(''); return; }
         if (!this.sharedBrowserLaunchAvailable()) {
-            this.sbNotice('WARN', 'Общий браузер можно запустить только в приложении для macOS или Windows во время звонка');
+            this.sbNotice('WARN', zt('Общий браузер можно запустить только в приложении для macOS или Windows во время звонка'));
             return;
         }
         if (document.getElementById('voicePickerOverlay')) return;
@@ -268,21 +268,21 @@ ZaliMixin(ZaliInterface, class {
         const server = serverId ? (this.S.servers || []).find(s => s.id === serverId) : null;
         let profile = serverId && pref.profile === 'community' ? 'community' : 'own';
         const seg = (items, current) => `<div class="voice-picker-seg sb-profile-seg" data-seg="profile" role="radiogroup">${items.map(it => `<button type="button" role="radio" class="voice-picker-seg-btn${it.v === current ? ' is-selected' : ''}" aria-checked="${this.esc(String(it.v === current))}" data-v="${this.esc(it.v)}">${this.esc(it.l)}</button>`).join('')}</div>`;
-        const profiles = [{ v: 'own', l: 'Мой' }];
-        if (serverId) profiles.push({ v: 'community', l: 'Сообщества' });
+        const profiles = [{ v: 'own', l: zt('Мой') }];
+        if (serverId) profiles.push({ v: 'community', l: zt('Сообщества') });
         const noteFor = (p) => p === 'community'
-            ? `Куки общие для участников «${server?.name || 'сообщества'}»: войдёте один раз — войдут все, кто запускает браузер здесь. Хранятся на сервере без сквозного шифрования.`
-            : 'Отдельный профиль приложения на этом компьютере — не Safari и не Chrome. Участники будут действовать от имени ваших входов в нём.';
+            ? zt`Куки общие для участников «${server?.name || zt('сообщества')}»: войдёте один раз — войдут все, кто запускает браузер здесь. Хранятся на сервере без сквозного шифрования.`
+            : zt('Отдельный профиль приложения на этом компьютере — не Safari и не Chrome. Участники будут действовать от имени ваших входов в нём.');
         this.mountVoicePicker({
-            title: 'Общий браузер',
-            confirmLabel: 'Запустить',
+            title: zt('Общий браузер'),
+            confirmLabel: zt('Запустить'),
             bodyHtml: `
-                <div class="voice-picker-field"><span class="voice-picker-label">Адрес</span>
-                    <input class="sb-launch-url" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="Адрес или запрос" value="${this.esc(pref.url || ZaliInterface.SB_HOME_URL)}">
+                <div class="voice-picker-field"><span class="voice-picker-label">${zt`Адрес`}</span>
+                    <input class="sb-launch-url" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="${zt`Адрес или запрос`}" value="${this.esc(pref.url || ZaliInterface.SB_HOME_URL)}">
                 </div>
-                <div class="voice-picker-field"><span class="voice-picker-label">Профиль</span>${seg(profiles, profile)}</div>
+                <div class="voice-picker-field"><span class="voice-picker-label">${zt`Профиль`}</span>${seg(profiles, profile)}</div>
                 <div class="voice-picker-note sb-launch-note">${this.esc(noteFor(profile))}</div>
-                <div class="voice-picker-note">Браузер появится трансляцией в звонке. Управлять им смогут все участники — у каждого свой курсор.</div>`,
+                <div class="voice-picker-note">${zt`Браузер появится трансляцией в звонке. Управлять им смогут все участники — у каждого свой курсор.`}</div>`,
             onMount: (overlay) => {
                 overlay.addEventListener('click', (e) => {
                     const btn = e.target.closest('[data-seg="profile"] [data-v]');
@@ -319,7 +319,7 @@ ZaliMixin(ZaliInterface, class {
         if (sb.host || sb.launching) return false;
         if (!this.sharedBrowserLaunchAvailable()) return false;
         if (this.voice.screenSharing) {
-            this.sbNotice('WARN', 'Сначала остановите показ экрана — общий браузер идёт той же трансляцией');
+            this.sbNotice('WARN', zt('Сначала остановите показ экрана — общий браузер идёт той же трансляцией'));
             return false;
         }
         const serverId = profile === 'community' ? String(this.voice.serverId || '') : '';
@@ -340,7 +340,7 @@ ZaliMixin(ZaliInterface, class {
                     cookies = Array.isArray(body?.cookies) ? body.cookies : [];
                     revision = Number(body?.revision) || 0;
                 } catch (error) {
-                    this.sbNotice('WARN', `Не удалось загрузить профиль сообщества: ${error?.message || error}`);
+                    this.sbNotice('WARN', zt`Не удалось загрузить профиль сообщества: ${error?.message || error}`);
                     return false;
                 }
             }
@@ -366,7 +366,7 @@ ZaliMixin(ZaliInterface, class {
                 return false;
             }
             if (!this.voice.screenSharing || this.voice.screenActivity !== 'browser' || !this.voice.screenNativeStream) {
-                this.sbNotice('WARN', 'Общий браузер не запустился');
+                this.sbNotice('WARN', zt('Общий браузер не запустился'));
                 return false;
             }
             sb.host = {
@@ -448,7 +448,7 @@ ZaliMixin(ZaliInterface, class {
             return true;
         } catch (error) {
             this.voiceTrace('sb-profile-save-failed', { reason, error: error?.message || String(error) }, 'WARN');
-            if (reason === 'close') this.sbNotice('WARN', 'Не удалось сохранить профиль сообщества');
+            if (reason === 'close') this.sbNotice('WARN', zt('Не удалось сохранить профиль сообщества'));
             return false;
         }
     }
@@ -613,7 +613,7 @@ ZaliMixin(ZaliInterface, class {
         // Канал сразу, а не по первому вводу: курсоры остальных приходят по нему же.
         this.ensureSharedBrowserChannel(peer);
         if (fresh) {
-            this.sbNotice('INFO', `${peer} запустил общий браузер — разверните его, чтобы управлять`);
+            this.sbNotice('INFO', zt`${peer} запустил общий браузер — разверните его, чтобы управлять`);
             this.voiceTrace('sb-remote-started', { peer });
         }
         this.syncSharedBrowserUi();
@@ -713,7 +713,7 @@ ZaliMixin(ZaliInterface, class {
         if (input.t === 'key' || input.t === 'text') {
             if (!entry.keysNoticeShown) {
                 entry.keysNoticeShown = true;
-                this.sbNotice('INFO', 'Клавиатура заработает, когда установится прямое соединение с запустившим браузер');
+                this.sbNotice('INFO', zt('Клавиатура заработает, когда установится прямое соединение с запустившим браузер'));
             }
             return;
         }
@@ -740,8 +740,8 @@ ZaliMixin(ZaliInterface, class {
     sharedBrowserButtonHtml() {
         const sb = this.sbState();
         if (!sb.host && !this.sharedBrowserLaunchAvailable()) return '';
-        const label = sb.host ? 'Открыть общий браузер' : (sb.launching ? 'Общий браузер запускается…' : 'Запустить общий браузер');
-        return this.callCtrlBtn({ id: 'voiceSharedBrowserBtn', kind: 'globe', label, short: 'Браузер', active: !!sb.host });
+        const label = sb.host ? zt('Открыть общий браузер') : (sb.launching ? zt('Общий браузер запускается…') : zt('Запустить общий браузер'));
+        return this.callCtrlBtn({ id: 'voiceSharedBrowserBtn', kind: 'globe', label, short: zt('Браузер'), active: !!sb.host });
     }
 
     onSharedBrowserButton() {
@@ -752,7 +752,7 @@ ZaliMixin(ZaliInterface, class {
     }
 
     focusSharedBrowser(owner) {
-        const label = owner === '' ? 'Общий браузер' : `Общий браузер · ${owner}`;
+        const label = owner === '' ? zt('Общий браузер') : zt`Общий браузер · ${owner}`;
         this.openVoiceFocus?.('screen', owner, label);
     }
 
@@ -793,7 +793,7 @@ ZaliMixin(ZaliInterface, class {
             }
             let host = '';
             try { host = info?.url ? new URL(info.url).host : ''; } catch (e) { host = ''; }
-            const text = `Общий браузер${host ? ` · ${host}` : ''}`;
+            const text = zt`Общий браузер${host ? ` · ${host}` : ''}`;
             if (badge.textContent !== text) badge.textContent = text;
             if (!layer) {
                 layer = document.createElement('div');
@@ -829,13 +829,13 @@ ZaliMixin(ZaliInterface, class {
             bar = document.createElement('div');
             bar.className = 'sb-bar';
             bar.innerHTML = `
-                <button type="button" class="sb-btn" data-sb="back" title="Назад" aria-label="Назад"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
-                <button type="button" class="sb-btn" data-sb="forward" title="Вперёд" aria-label="Вперёд"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
-                <button type="button" class="sb-btn" data-sb="reload" title="Обновить" aria-label="Обновить"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>
-                <form class="sb-url-form"><input class="sb-url" type="text" inputmode="url" autocomplete="off" spellcheck="false" aria-label="Адрес"></form>
+                <button type="button" class="sb-btn" data-sb="back" title="${zt`Назад`}" aria-label="${zt`Назад`}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+                <button type="button" class="sb-btn" data-sb="forward" title="${zt`Вперёд`}" aria-label="${zt`Вперёд`}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+                <button type="button" class="sb-btn" data-sb="reload" title="${zt`Обновить`}" aria-label="${zt`Обновить`}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>
+                <form class="sb-url-form"><input class="sb-url" type="text" inputmode="url" autocomplete="off" spellcheck="false" aria-label="${zt`Адрес`}"></form>
                 <span class="sb-profile"></span>
                 <button type="button" class="sb-btn sb-allow" data-sb="allow"></button>
-                <button type="button" class="sb-btn sb-close" data-sb="close">Закрыть браузер</button>`;
+                <button type="button" class="sb-btn sb-close" data-sb="close">${zt`Закрыть браузер`}</button>`;
             // Оверлей сворачивается по клику — панель свои клики не отдаёт.
             bar.addEventListener('click', (event) => {
                 event.stopPropagation();
@@ -873,15 +873,15 @@ ZaliMixin(ZaliInterface, class {
         if (reload) reload.disabled = !mayControl;
         if (urlInput) urlInput.disabled = !mayControl;
         const profile = bar.querySelector('.sb-profile');
-        const profileText = info.profile === 'community' ? 'Профиль сообщества' : (isHost ? 'Ваш профиль' : `Профиль ${owner}`);
+        const profileText = info.profile === 'community' ? zt('Профиль сообщества') : (isHost ? zt('Ваш профиль') : zt`Профиль ${owner}`);
         if (profile && profile.textContent !== profileText) profile.textContent = profileText;
         const allow = bar.querySelector('.sb-allow');
         if (allow) {
             allow.hidden = !isHost;
-            const text = info.allowOthers ? 'Управляют все' : 'Управляю только я';
+            const text = info.allowOthers ? zt('Управляют все') : zt('Управляю только я');
             if (allow.textContent !== text) allow.textContent = text;
             allow.classList.toggle('is-active', !!info.allowOthers);
-            allow.title = info.allowOthers ? 'Нажмите, чтобы управлять браузером могли только вы' : 'Нажмите, чтобы браузером снова могли управлять все участники';
+            allow.title = info.allowOthers ? zt('Нажмите, чтобы управлять браузером могли только вы') : zt('Нажмите, чтобы браузером снова могли управлять все участники');
         }
         const close = bar.querySelector('.sb-close');
         if (close) close.hidden = !isHost;
@@ -1001,10 +1001,10 @@ ZaliMixin(ZaliInterface, class {
         menu.className = 'peer-context-menu sb-context-menu';
         menu.setAttribute('role', 'menu');
         const items = [
-            ['back', 'Назад', !info?.canBack],
-            ['forward', 'Вперёд', !info?.canForward],
-            ['reload', 'Обновить', false],
-            ['copy', 'Копировать адрес', !info?.url],
+            ['back', zt('Назад'), !info?.canBack],
+            ['forward', zt('Вперёд'), !info?.canForward],
+            ['reload', zt('Обновить'), false],
+            ['copy', zt('Копировать адрес'), !info?.url],
         ];
         for (const [id, label, off] of items) {
             const btn = document.createElement('button');

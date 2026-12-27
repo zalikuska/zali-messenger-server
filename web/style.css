@@ -6574,6 +6574,7 @@ html body[data-design-mode] #viewChat .image-caption-media > .discord-media-shel
 }
 .vp-badge:empty,
 .vp.is-started .vp-badge { opacity: 0; }
+html:lang(en) .vp.is-error::after { content: "Couldn't play"; }
 .vp.is-error::after {
     content: "Не удалось воспроизвести";
     position: absolute;
@@ -12352,14 +12353,7 @@ body[data-design-mode="focus"] .contact-time {
     opacity: .5;
 }
 
-body[data-design-mode="focus"] .contact-actions .badge {
-    grid-column: 2;
-    grid-row: 2;
-}
-
 body[data-design-mode="focus"] .contact-mute-indicator {
-    grid-column: 1;
-    grid-row: 2;
     width: 18px;
     height: 18px;
 }
@@ -12972,6 +12966,13 @@ body[data-design-mode="focus"] [data-settings-group="appearance"] { order: 20; }
 body[data-design-mode="focus"] [data-settings-section="theme"] { order: 21; }
 body[data-design-mode="focus"] [data-settings-section="design"] { order: 22; }
 body[data-design-mode="focus"] [data-settings-section="navigation"] { order: 23; }
+[data-settings-section="language"] { order: 24; }
+#authLangNote { order: 6; }
+#authLangNote:empty { display: none; }
+/* Переключатель языка на входе — тихая ссылка под вторичными действиями, не ещё одна плитка. */
+.auth-lang { order: 5; align-self: center; min-height: 32px; padding: 0 12px; border: 0; border-radius: 10px; background: none; color: var(--text2); font: 600 12px/1 inherit; font-family: inherit; cursor: pointer; }
+.auth-lang:hover { background: var(--f-fill); color: var(--text); }
+.auth-lang:focus-visible:where([data-kbd-focus] *) { outline: 2px solid var(--lime); outline-offset: 2px; }
 body[data-design-mode="focus"] [data-settings-group="sound"] { order: 30; }
 body[data-design-mode="focus"] [data-settings-section="audio"] { order: 31; }
 body[data-design-mode="focus"] [data-settings-section="voice-fx"] { order: 31; }
@@ -23182,21 +23183,50 @@ body[data-design-mode="focus"] .zc-send .zc-amount-box input:focus {
    уведомлений» (кол. 1) и бейдж (кол. 2) во второй строке. Кнопка «⋯» и
    крестик в явные ячейки не ставились и попадали в первую свободную
    (колонка 1) — кнопка висела по центру под датой, не доставая до её правого
-   края. Теперь у строки три колонки: значок · бейдж · «⋯»; «⋯» всегда в
-   последней и прижата вправо вровень с датой, остальные сдвигаются влево от
-   неё. */
+   края. Затем у «⋯» была своя колонка, и она, невидимая без наведения, держала
+   место: счётчик стоял на ~24px левее даты. Теперь во второй строке одна
+   ячейка у правого края — в ней счётчик ИЛИ «без уведомлений» (у заглушённого
+   счётчика нет), а вторая колонка нужна только там, где «⋯» видна всегда
+   (сенсорный экран шире телефона). Зазор между колонками — отступом самой
+   «⋯», а не column-gap: на телефоне она display: none, и пустая колонка с
+   зазором снова отодвигала бы счётчик от края. */
 body[data-design-mode="focus"] .contact-actions {
-    grid-template-columns: auto auto auto;
-    justify-content: end;
+    /* 1fr, а не auto: дата занимает обе колонки, и её ширину auto-колонки
+       делили поровну — пустая вторая уводила счётчик от края на полдаты. */
+    grid-template-columns: 1fr auto;
+    column-gap: 0;
 }
+body[data-design-mode="focus"] .contact-actions .badge,
+body[data-design-mode="focus"] .contact-actions .contact-mute-indicator {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: end;
+    align-self: center;
+}
+/* Рисунок колокольчика не доходит до края своей рамки — вровень с датой встаёт он, а не рамка. */
+body[data-design-mode="focus"] .contact-actions .contact-mute-indicator { margin-right: -3px; }
 body[data-design-mode="focus"] .contact-actions .contact-more {
-    grid-column: 3;
+    grid-column: 2;
     grid-row: 2;
     justify-self: end;
     align-self: center;
     /* Кнопка 24px, иконка 16px: 4px внутреннего зазора съедаем, чтобы точки
        стояли вровень с правым краем даты, а не на 4px левее. */
-    margin-right: -4px;
+    margin: 0 -4px 0 4px;
+}
+/* Мышь: «⋯» в той же ячейке, при наведении сменяет счётчик. Условие — то же,
+   при котором «⋯» вообще прячется, и шире телефона (там её нет совсем). */
+@media (hover: hover) and (pointer: fine) and (min-width: 761px) {
+    body[data-design-mode="focus"] .contact-actions .contact-more {
+        grid-column: 1;
+        margin-left: 0;
+    }
+    body[data-design-mode="focus"] .contact-actions:has(> .contact-more) > :is(.badge, .contact-mute-indicator) {
+        transition: opacity .14s var(--ease-out);
+    }
+    body[data-design-mode="focus"] .contact:is(:hover, :focus-within) .contact-actions:has(> .contact-more) > :is(.badge, .contact-mute-indicator) {
+        opacity: 0;
+    }
 }
 
 /* ── Голосовой канал, в котором мы не состоим: превью + большая «Зайти» ────
@@ -25581,7 +25611,7 @@ body[data-decor-art="off"] .tr-hero-art {
         grid-auto-flow: row;
         justify-items: end;
         align-content: center;
-        gap: 6px;
+        gap: 6px 0;
         min-width: 0;
         opacity: 1;
     }

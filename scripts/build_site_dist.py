@@ -5,7 +5,7 @@
 
 Результат (по умолчанию dist/site/) — готовое дерево для раздачи nginx'ом:
 
-    /index.html, /logo.svg, /icon-192.png, /apple-touch-icon.png   ← site/
+    /index.html, /i18n.js, /logo.svg, /icon-192.png, /apple-touch-icon.png   ← site/
     /service-worker.js                                              ← копия web/service-worker.js
     /web/index.html, app.js, style.css, manifest.json, иконки,
         wasm-pkg/                                                   ← web/
@@ -36,7 +36,7 @@ INSTALLER_MARKER = 'const WIN_INSTALLER = ""; // @win-installer'
 WEB_FILES = ["index.html", "app.js", "style.css", "manifest.json", "icon.svg",
              "icon-192.png", "icon-512.png", "apple-touch-icon.png"]
 WASM_FILES = ["zali_core.js", "zali_core_bg.wasm"]
-SITE_FILES = ["index.html", "logo.svg", "icon-192.png", "apple-touch-icon.png",
+SITE_FILES = ["index.html", "i18n.js", "logo.svg", "icon-192.png", "apple-touch-icon.png",
               # Кнопка «Войти через Zali» для сторонних сайтов (docs/OAUTH.md) → msg.zalikus.org/signin-button/
               "signin-button/index.html", "signin-button/zali-signin.css", "signin-button/zali-mark.svg"]
 

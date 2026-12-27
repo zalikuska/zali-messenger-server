@@ -17,10 +17,10 @@ const GEO_DEVICE_NEAR_M = 150;
 /** Устройство, молчащее на столько дольше самого свежего, на карте не показывается. */
 const GEO_DEVICE_STALE_MS = 2 * 60 * 60 * 1000;
 const GEO_SHARE_OPTIONS = [
-    { label: '15 минут', ms: 15 * 60 * 1000 },
-    { label: '1 час', ms: 60 * 60 * 1000 },
-    { label: '8 часов', ms: 8 * 60 * 60 * 1000 },
-    { label: 'Пока не выключу', ms: null },
+    { label: zt('15 минут'), ms: 15 * 60 * 1000 },
+    { label: zt('1 час'), ms: 60 * 60 * 1000 },
+    { label: zt('8 часов'), ms: 8 * 60 * 60 * 1000 },
+    { label: zt('Пока не выключу'), ms: null },
 ];
 
 ZaliMixin(ZaliInterface, class {
@@ -42,7 +42,7 @@ ZaliMixin(ZaliInterface, class {
         document.getElementById('viewMap')?.classList.add('active', 'is-warm');
         this.syncRingingCallPlacement?.();
         const tbChat = document.getElementById('tbChat');
-        if (tbChat) tbChat.textContent = 'Карта';
+        if (tbChat) tbChat.textContent = zt('Карта');
         this.closeMobileSidebar?.({ parkNow: true });
         this.renderHubSegmentNav?.();
         this.syncMobileChrome?.();
@@ -249,13 +249,13 @@ ZaliMixin(ZaliInterface, class {
     }
 
     geoToast(err) {
-        this.showToast?.({ title: 'Карта', text: String(err?.message || err || 'Не получилось'), tone: 'error' });
+        this.showToast?.({ title: zt('Карта'), text: String(err?.message || err || zt('Не получилось')), tone: 'error' });
     }
 
     geoLocateMe() {
         const geo = this.geoInit();
         if (!this.geoSupported()) {
-            this.showToast?.({ title: 'Карта', text: 'Это устройство не сообщает геопозицию.' });
+            this.showToast?.({ title: zt('Карта'), text: zt('Это устройство не сообщает геопозицию.') });
             return;
         }
         if (geo.myPos) {
@@ -265,7 +265,7 @@ ZaliMixin(ZaliInterface, class {
         geo.locateWanted = true;
         this.geoSyncWatch();
         if (geo.geoError === 'denied') {
-            this.showToast?.({ title: 'Карта', text: 'Доступ к геопозиции запрещён — разрешите его в настройках браузера или системы.' });
+            this.showToast?.({ title: zt('Карта'), text: zt('Доступ к геопозиции запрещён — разрешите его в настройках браузера или системы.') });
         }
     }
 
@@ -477,7 +477,7 @@ ZaliMixin(ZaliInterface, class {
         }
         for (const { user, p, split } of places) {
             const id = split ? `p:${user}:${p.device}` : `p:${user}`;
-            const kindLabel = split ? ({ phone: 'телефон', laptop: 'ноутбук', pc: 'компьютер' })[p.kind] || 'устройство' : '';
+            const kindLabel = split ? ({ phone: zt('телефон'), laptop: zt('ноутбук'), pc: zt('компьютер') })[p.kind] || zt('устройство') : '';
             wanted.add(id);
             const el = this.geoMarkerEl(id, () => {
                 const node = document.createElement('div');
@@ -504,7 +504,7 @@ ZaliMixin(ZaliInterface, class {
             const el = this.geoMarkerEl('me', () => {
                 const node = document.createElement('div');
                 node.className = 'gm-person gm-me';
-                node.setAttribute('aria-label', 'Вы');
+                node.setAttribute('aria-label', zt('Вы'));
                 return node;
             });
             el.style.setProperty('--gm-acc', String(Math.min(geo.myPos.acc || 0, 2000)));
@@ -538,38 +538,38 @@ ZaliMixin(ZaliInterface, class {
 
     geoAgo(at) {
         const s = Math.max(0, Math.round((Date.now() - Number(at || 0)) / 1000));
-        if (s < 45) return 'сейчас';
+        if (s < 45) return zt('сейчас');
         const m = Math.round(s / 60);
-        if (m < 60) return `${m} мин назад`;
+        if (m < 60) return zt`${m} мин назад`;
         const h = Math.floor(m / 60);
-        if (h < 24) return `${h} ч назад`;
-        return new Date(Number(at)).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
+        if (h < 24) return zt`${h} ч назад`;
+        return new Date(Number(at)).toLocaleDateString(ZaliI18n.locale, { day: 'numeric', month: 'short' });
     }
 
     geoUntilLabel(until) {
-        if (until === null || until === undefined) return 'пока не выключит';
+        if (until === null || until === undefined) return zt('пока не выключит');
         const d = new Date(Number(until));
         const today = new Date();
-        const time = d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
-        if (d.toDateString() === today.toDateString()) return `до ${time}`;
-        return `до ${d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' })}, ${time}`;
+        const time = d.toLocaleTimeString(ZaliI18n.locale, { hour: '2-digit', minute: '2-digit' });
+        if (d.toDateString() === today.toDateString()) return zt`до ${time}`;
+        return zt`до ${d.toLocaleDateString(ZaliI18n.locale, { day: 'numeric', month: 'short' })}, ${time}`;
     }
 
     geoStatusText() {
         const geo = this.geo;
         const sharing = this.geoSharingCircles();
-        if (geo.geoError === 'denied') return { text: 'Доступ к геопозиции запрещён — разрешите его в настройках.', warn: true };
-        if (geo.geoError === 'unavailable' && !geo.myPos) return { text: 'Это устройство не сообщает геопозицию.', warn: true };
-        if (!sharing.length) return { text: 'Вы ни с кем не делитесь геопозицией.', warn: false };
+        if (geo.geoError === 'denied') return { text: zt('Доступ к геопозиции запрещён — разрешите его в настройках.'), warn: true };
+        if (geo.geoError === 'unavailable' && !geo.myPos) return { text: zt('Это устройство не сообщает геопозицию.'), warn: true };
+        if (!sharing.length) return { text: zt('Вы ни с кем не делитесь геопозицией.'), warn: false };
         const names = sharing.map(c => this.geoCircleTitle(c));
-        const list = names.length > 2 ? `${names.slice(0, 2).join(', ')} и ещё ${names.length - 2}` : names.join(' и ');
+        const list = names.length > 2 ? zt`${names.slice(0, 2).join(', ')} и ещё ${names.length - 2}` : names.join(zt(' и '));
         // Где передача переживает свёрнутое приложение: Android — сервис переднего плана
         // (GeoLocation.kt), десктопные оболочки — пока приложение запущено (и в трее);
         // браузер — только пока вкладка открыта.
         const platform = window.__ZALI_NATIVE_PLATFORM || '';
-        const where = !this.geoNativeAvailable() ? 'Пока вкладка открыта.'
-            : (platform === 'android' ? 'Работает и в фоне — значок в шторке.' : 'Пока приложение запущено.');
-        return { text: `Вы делитесь: ${list}. ${where}`, warn: false, on: true };
+        const where = !this.geoNativeAvailable() ? zt('Пока вкладка открыта.')
+            : (platform === 'android' ? zt('Работает и в фоне — значок в шторке.') : zt('Пока приложение запущено.'));
+        return { text: zt`Вы делитесь: ${list}. ${where}`, warn: false, on: true };
     }
 
     renderGeoPanel() {
@@ -591,11 +591,11 @@ ZaliMixin(ZaliInterface, class {
                     : `<span class="gm-row-ico">${this.zaliSign?.('people') || ''}</span>`}
                 <span class="gm-row-text">
                     <strong>${this.esc(c.kind === 'personal' ? c.invitedBy : this.geoCircleTitle(c))}</strong>
-                    <span>${this.esc(c.kind === 'personal' ? 'зовёт обменяться геопозицией' : `${c.invitedBy} зовёт в круг`)}</span>
+                    <span>${this.esc(c.kind === 'personal' ? zt('зовёт обменяться геопозицией') : zt`${c.invitedBy} зовёт в круг`)}</span>
                 </span>
                 <span class="gm-row-actions">
-                    <button class="btn-flat gm-btn" type="button" data-geo-act="decline">Отклонить</button>
-                    <button class="auth-btn primary gm-btn" type="button" data-geo-act="accept">Принять</button>
+                    <button class="btn-flat gm-btn" type="button" data-geo-act="decline">${zt`Отклонить`}</button>
+                    <button class="auth-btn primary gm-btn" type="button" data-geo-act="accept">${zt`Принять`}</button>
                 </span>
             </div>`).join('');
 
@@ -609,43 +609,43 @@ ZaliMixin(ZaliInterface, class {
                 ? `<span class="gm-row-ava">${this.renderAvatarHTML(others[0].username, 'gm-row-ava-img')}</span>`
                 : `<span class="gm-row-ico">${this.zaliSign?.('people') || ''}</span>`;
             let sub;
-            if (c.kind === 'personal' && others[0]?.status === 'invited') sub = 'ждёт ответа на приглашение';
-            else if (c.kind === 'personal') sub = !others[0]?.share ? 'не делится'
-                : (others[0].share.until ? `делится ${this.geoUntilLabel(others[0].share.until)}` : 'делится, пока не выключит')
-                    + (others[0].share.trail ? ' · виден след' : '');
-            else sub = `${activeOthers.length + 1} в круге · делятся ${sharingOthers.length}`;
+            if (c.kind === 'personal' && others[0]?.status === 'invited') sub = zt('ждёт ответа на приглашение');
+            else if (c.kind === 'personal') sub = !others[0]?.share ? zt('не делится')
+                : (others[0].share.until ? zt`делится ${this.geoUntilLabel(others[0].share.until)}` : zt('делится, пока не выключит'))
+                    + (others[0].share.trail ? zt(' · виден след') : '');
+            else sub = zt`${activeOthers.length + 1} в круге · делятся ${sharingOthers.length}`;
             const shareBtn = myShare
-                ? `<button class="gm-share is-on" type="button" data-geo-act="share-menu" aria-haspopup="menu" aria-label="Вы делитесь — изменить">${this.esc(myShare.until ? this.geoUntilLabel(myShare.until) : 'Делюсь')}</button>`
-                : `<button class="gm-share" type="button" data-geo-act="share-menu" aria-haspopup="menu">Делиться</button>`;
+                ? `<button class="gm-share is-on" type="button" data-geo-act="share-menu" aria-haspopup="menu" aria-label="${zt`Вы делитесь — изменить`}">${this.esc(myShare.until ? this.geoUntilLabel(myShare.until) : zt('Делюсь'))}</button>`
+                : `<button class="gm-share" type="button" data-geo-act="share-menu" aria-haspopup="menu">${zt`Делиться`}</button>`;
             // В личном круге собеседник уже в строке круга — в раскрытом виде только я.
             const listed = (c.members || []).filter(m => c.kind !== 'personal' || String(m.username).toLowerCase() === me);
             const members = expanded ? listed.map((m) => {
                 const isMe = String(m.username).toLowerCase() === me;
                 const point = !isMe && this.geoPersonPoint(m.username);
                 let line;
-                if (m.status === 'invited') line = 'приглашён';
-                else if (isMe) line = m.share ? (m.share.until ? `делитесь ${this.geoUntilLabel(m.share.until)}` : 'делитесь, пока не выключите') : 'не делитесь';
-                if (m.share?.trail) line += isMe ? ' · со следом' : ' · виден след';
+                if (m.status === 'invited') line = zt('приглашён');
+                else if (isMe) line = m.share ? (m.share.until ? zt`делитесь ${this.geoUntilLabel(m.share.until)}` : zt('делитесь, пока не выключите')) : zt('не делитесь');
+                if (m.share?.trail) line += isMe ? zt(' · со следом') : zt(' · виден след');
                 else if (m.share && point) line = `${this.geoAgo(point.at)} · ${this.geoUntilLabel(m.share.until)}`;
-                else if (m.share) line = 'делится, точки ещё нет';
-                else line = 'не делится';
+                else if (m.share) line = zt('делится, точки ещё нет');
+                else line = zt('не делится');
                 const keyError = !isMe && geo.peerErrors.get(String(m.username).toLowerCase());
-                if (keyError && myShare) line += ' · не получит вашу точку: нет ключа';
+                if (keyError && myShare) line += zt(' · не получит вашу точку: нет ключа');
                 const kick = c.owner === this.myName() && !isMe && c.kind === 'group'
-                    ? `<button class="gm-icon-btn" type="button" data-geo-act="kick" data-geo-user="${this.esc(m.username)}" aria-label="Убрать ${this.esc(m.username)}">×</button>` : '';
+                    ? `<button class="gm-icon-btn" type="button" data-geo-act="kick" data-geo-user="${this.esc(m.username)}" aria-label="${zt`Убрать ${this.esc(m.username)}`}">×</button>` : '';
                 const show = point
-                    ? `<button class="gm-icon-btn" type="button" data-geo-act="show-person" data-geo-user="${this.esc(m.username)}" aria-label="Показать на карте">${this.geoPinIcon()}</button>` : '';
+                    ? `<button class="gm-icon-btn" type="button" data-geo-act="show-person" data-geo-user="${this.esc(m.username)}" aria-label="${zt`Показать на карте`}">${this.geoPinIcon()}</button>` : '';
                 return `
                     <div class="gm-member${isMe ? ' is-me' : ''}">
                         <span class="gm-member-ava">${this.renderAvatarHTML(m.username, 'gm-row-ava-img')}</span>
-                        <span class="gm-row-text"><strong>${this.esc(isMe ? 'Вы' : m.username)}${m.role === 'owner' && c.kind === 'group' ? ' <em>владелец</em>' : ''}</strong><span>${this.esc(line)}</span></span>
+                        <span class="gm-row-text"><strong>${this.esc(isMe ? zt('Вы') : m.username)}${m.role === 'owner' && c.kind === 'group' ? ` <em>${zt`владелец`}</em>` : ''}</strong><span>${this.esc(line)}</span></span>
                         <span class="gm-row-actions">${show}${kick}</span>
                     </div>`;
             }).join('') : '';
             const actions = expanded ? `
                 <div class="gm-circle-actions">
-                    ${c.kind === 'group' && c.owner === this.myName() ? '<button class="btn-flat gm-btn" type="button" data-geo-act="invite">Пригласить</button>' : ''}
-                    <button class="btn-flat gm-btn is-danger" type="button" data-geo-act="leave">${c.kind === 'personal' ? 'Прекратить обмен' : (c.owner === this.myName() ? 'Выйти из круга' : 'Выйти')}</button>
+                    ${c.kind === 'group' && c.owner === this.myName() ? `<button class="btn-flat gm-btn" type="button" data-geo-act="invite">${zt`Пригласить`}</button>` : ''}
+                    <button class="btn-flat gm-btn is-danger" type="button" data-geo-act="leave">${c.kind === 'personal' ? zt('Прекратить обмен') : (c.owner === this.myName() ? zt('Выйти из круга') : zt('Выйти'))}</button>
                 </div>` : '';
             return `
                 <div class="gm-circle${expanded ? ' is-open' : ''}" data-geo-circle="${this.esc(c.id)}">
@@ -662,21 +662,21 @@ ZaliMixin(ZaliInterface, class {
 
         const empty = !invites.length && !mine.length
             ? `<div class="gm-empty">
-                    <strong>Здесь будут люди, с которыми вы обменялись геопозицией</strong>
-                    <span>Создайте круг — с одним человеком или с семьёй, друзьями. Точки шифруются на устройстве: сервер не знает, кто где.</span>
+                    <strong>${zt`Здесь будут люди, с которыми вы обменялись геопозицией`}</strong>
+                    <span>${zt`Создайте круг — с одним человеком или с семьёй, друзьями. Точки шифруются на устройстве: сервер не знает, кто где.`}</span>
                </div>` : '';
 
         const html = `
-            <button class="gm-sheet-handle" type="button" data-geo-act="sheet" aria-expanded="${this.esc(String(panel.classList.contains('is-open')))}" aria-label="Развернуть панель"><span></span></button>
+            <button class="gm-sheet-handle" type="button" data-geo-act="sheet" aria-expanded="${this.esc(String(panel.classList.contains('is-open')))}" aria-label="${zt`Развернуть панель`}"><span></span></button>
             <div class="gm-head">
-                <h2>Карта</h2>
-                <button class="auth-btn primary gm-new" type="button" data-geo-act="new">Новый круг</button>
-                <button class="gm-collapse" type="button" data-geo-act="collapse" aria-expanded="${collapsed ? 'false' : 'true'}" aria-label="${collapsed ? 'Развернуть панель' : 'Свернуть панель'}" title="${collapsed ? 'Развернуть' : 'Свернуть'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
+                <h2>${zt`Карта`}</h2>
+                <button class="auth-btn primary gm-new" type="button" data-geo-act="new">${zt`Новый круг`}</button>
+                <button class="gm-collapse" type="button" data-geo-act="collapse" aria-expanded="${collapsed ? 'false' : 'true'}" aria-label="${collapsed ? zt('Развернуть панель') : zt('Свернуть панель')}" title="${collapsed ? zt('Развернуть') : zt('Свернуть')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
             </div>
             <p class="gm-status${status.warn ? ' is-warn' : ''}${status.on ? ' is-on' : ''}">${this.esc(status.text)}</p>
             <div class="gm-body">
-                ${invites.length ? `<div class="gm-section"><h3>Приглашения</h3>${inviteRows}</div>` : ''}
-                ${mine.length ? `<div class="gm-section">${invites.length ? '<h3>Круги</h3>' : ''}${circleRows}</div>` : ''}
+                ${invites.length ? `<div class="gm-section"><h3>${zt`Приглашения`}</h3>${inviteRows}</div>` : ''}
+                ${mine.length ? `<div class="gm-section">${invites.length ? `<h3>${zt`Круги`}</h3>` : ''}${circleRows}</div>` : ''}
                 ${geo.state ? empty : ''}
                 ${geo.state ? this.geoMarksSectionHTML() : ''}
             </div>`;
@@ -702,12 +702,12 @@ ZaliMixin(ZaliInterface, class {
         menu.setAttribute('role', 'menu');
         menu.setAttribute('data-geo-circle', circleId);
         menu.innerHTML = `
-            <div class="gm-menu-title">${on ? 'Делиться ещё' : 'Делиться геопозицией'}</div>
+            <div class="gm-menu-title">${on ? zt('Делиться ещё') : zt('Делиться геопозицией')}</div>
             ${GEO_SHARE_OPTIONS.map(o => `<button type="button" role="menuitem" data-geo-act="share" data-geo-ms="${this.esc(String(o.ms))}">${this.esc(o.label)}</button>`).join('')}
             ${on ? (this.geoMyShare(circle)?.trail
-                ? '<button type="button" role="menuitem" data-geo-act="trail" data-geo-on="0">Скрыть след за сутки</button>'
-                : '<button type="button" role="menuitem" data-geo-act="trail" data-geo-on="1">Показывать след за сутки</button>') : ''}
-            ${on ? '<button type="button" role="menuitem" class="is-danger" data-geo-act="stop">Перестать делиться</button>' : ''}`;
+                ? `<button type="button" role="menuitem" data-geo-act="trail" data-geo-on="0">${zt`Скрыть след за сутки`}</button>`
+                : `<button type="button" role="menuitem" data-geo-act="trail" data-geo-on="1">${zt`Показывать след за сутки`}</button>`) : ''}
+            ${on ? `<button type="button" role="menuitem" class="is-danger" data-geo-act="stop">${zt`Перестать делиться`}</button>` : ''}`;
         const view = document.getElementById('viewMap');
         view.appendChild(menu);
         const a = anchor.getBoundingClientRect();
@@ -737,11 +737,11 @@ ZaliMixin(ZaliInterface, class {
         if (!c) return;
         const personal = c.kind === 'personal';
         const ok = await this.confirmAction({
-            title: personal ? `Прекратить обмен с ${this.geoCircleTitle(c)}?` : `Выйти из круга «${this.geoCircleTitle(c)}»?`,
+            title: personal ? zt`Прекратить обмен с ${this.geoCircleTitle(c)}?` : zt`Выйти из круга «${this.geoCircleTitle(c)}»?`,
             message: personal
-                ? 'Вы перестанете видеть друг друга на карте. Начать заново — новым приглашением.'
-                : 'Вас уберут с карты участников, вы перестанете видеть их. Вернуться можно только по новому приглашению.',
-            confirmLabel: personal ? 'Прекратить обмен' : 'Выйти из круга',
+                ? zt('Вы перестанете видеть друг друга на карте. Начать заново — новым приглашением.')
+                : zt('Вас уберут с карты участников, вы перестанете видеть их. Вернуться можно только по новому приглашению.'),
+            confirmLabel: personal ? zt('Прекратить обмен') : zt('Выйти из круга'),
         });
         if (!ok) return;
         try { await this.geoLeave(circleId); } catch (e) { this.geoToast(e); }
@@ -749,9 +749,9 @@ ZaliMixin(ZaliInterface, class {
 
     async geoConfirmKick(circleId, username) {
         const ok = await this.confirmAction({
-            title: `Убрать ${username} из круга?`,
-            message: 'Его точка пропадёт с карты у всех, и он перестанет видеть участников.',
-            confirmLabel: 'Убрать из круга',
+            title: zt`Убрать ${username} из круга?`,
+            message: zt('Его точка пропадёт с карты у всех, и он перестанет видеть участников.'),
+            confirmLabel: zt('Убрать из круга'),
         });
         if (!ok) return;
         try { await this.geoKick(circleId, username); } catch (e) { this.geoToast(e); }
@@ -768,27 +768,27 @@ ZaliMixin(ZaliInterface, class {
         overlay.innerHTML = `
             <div class="coin-transfer-box" role="dialog" aria-modal="true" aria-labelledby="geoDialogTitle">
                 <div class="coin-transfer-head">
-                    <h2 id="geoDialogTitle">${invite ? `Пригласить в «${this.esc(this.geoCircleTitle(invite))}»` : 'Новый круг'}</h2>
-                    <button class="avatar-crop-close" type="button" data-geo-dialog="close" aria-label="Закрыть">×</button>
+                    <h2 id="geoDialogTitle">${invite ? zt`Пригласить в «${this.esc(this.geoCircleTitle(invite))}»` : zt('Новый круг')}</h2>
+                    <button class="avatar-crop-close" type="button" data-geo-dialog="close" aria-label="${zt`Закрыть`}">×</button>
                 </div>
                 ${invite ? '' : `
-                <div class="tr-seg gm-kind" role="radiogroup" aria-label="С кем">
-                    <button type="button" role="radio" class="is-active" aria-checked="true" data-geo-kind="personal">С одним человеком</button>
-                    <button type="button" role="radio" aria-checked="false" data-geo-kind="group">Группа</button>
+                <div class="tr-seg gm-kind" role="radiogroup" aria-label="${zt`С кем`}">
+                    <button type="button" role="radio" class="is-active" aria-checked="true" data-geo-kind="personal">${zt`С одним человеком`}</button>
+                    <button type="button" role="radio" aria-checked="false" data-geo-kind="group">${zt`Группа`}</button>
                 </div>
                 <label class="coin-transfer-field gm-name-field" hidden>
-                    <span>Название</span>
-                    <input type="text" maxlength="64" placeholder="Например, Семья" data-geo-field="name" autocomplete="off">
+                    <span>${zt`Название`}</span>
+                    <input type="text" maxlength="64" placeholder="${zt`Например, Семья`}" data-geo-field="name" autocomplete="off">
                 </label>`}
                 <label class="coin-transfer-field">
-                    <span data-geo-who-label>${invite ? 'Кого позвать' : 'С кем'}</span>
-                    <input type="text" placeholder="Имя пользователя" data-geo-field="members" data-user-suggest autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+                    <span data-geo-who-label>${invite ? zt('Кого позвать') : zt('С кем')}</span>
+                    <input type="text" placeholder="${zt`Имя пользователя`}" data-geo-field="members" data-user-suggest autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
                 </label>
-                <p class="gm-dialog-hint" data-geo-hint>Человек появится на карте, только когда примет приглашение и сам решит делиться. Точки шифруются на устройстве — сервер не знает, кто где.</p>
+                <p class="gm-dialog-hint" data-geo-hint>${zt`Человек появится на карте, только когда примет приглашение и сам решит делиться. Точки шифруются на устройстве — сервер не знает, кто где.`}</p>
                 <p class="coin-transfer-status" data-geo-error role="status" hidden></p>
                 <div class="coin-transfer-actions">
-                    <button class="btn-flat" type="button" data-geo-dialog="close">Отмена</button>
-                    <button class="auth-btn primary" type="button" data-geo-dialog="submit">${invite ? 'Пригласить' : 'Пригласить'}</button>
+                    <button class="btn-flat" type="button" data-geo-dialog="close">${zt`Отмена`}</button>
+                    <button class="auth-btn primary" type="button" data-geo-dialog="submit">${invite ? zt('Пригласить') : zt('Пригласить')}</button>
                 </div>
             </div>`;
         host.appendChild(overlay);
@@ -802,10 +802,10 @@ ZaliMixin(ZaliInterface, class {
         const names = () => String(membersInput.value || '').split(/[\s,;]+/).map(s => s.trim().replace(/^@/, '')).filter(Boolean);
         const sync = () => {
             if (nameField) nameField.hidden = state.kind !== 'group';
-            if (whoLabel && state.kind !== 'invite') whoLabel.textContent = state.kind === 'group' ? 'Кого позвать — через запятую' : 'С кем';
+            if (whoLabel && state.kind !== 'invite') whoLabel.textContent = state.kind === 'group' ? zt('Кого позвать — через запятую') : zt('С кем');
             const nameOk = state.kind !== 'group' || String(overlay.querySelector('[data-geo-field="name"]')?.value || '').trim();
             submit.disabled = !names().length || !nameOk;
-            submit.textContent = state.kind === 'group' ? 'Создать круг' : 'Пригласить';
+            submit.textContent = state.kind === 'group' ? zt('Создать круг') : zt('Пригласить');
         };
         overlay.addEventListener('input', sync);
         overlay.addEventListener('click', async (e) => {
@@ -833,7 +833,7 @@ ZaliMixin(ZaliInterface, class {
                     await this.geoInvite(inviteTo, list);
                 } else {
                     const name = String(overlay.querySelector('[data-geo-field="name"]')?.value || '').trim();
-                    if (state.kind === 'personal' && list.length !== 1) throw new Error('Для личного обмена — одно имя. Для нескольких человек выберите «Группа».');
+                    if (state.kind === 'personal' && list.length !== 1) throw new Error(zt('Для личного обмена — одно имя. Для нескольких человек выберите «Группа».'));
                     const res = await this.geoCreateCircle({ kind: state.kind, name, members: list });
                     this.geoInit().expanded = res?.id || '';
                     this.renderGeoView();

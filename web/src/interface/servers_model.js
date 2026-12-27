@@ -11,8 +11,8 @@ ZaliMixin(ZaliInterface, class {
     defaultServerChannels(serverId) {
         const sid = String(serverId || '').trim();
         return [
-            { id: `${sid}-general`, name: 'general', topic: 'Общий чат', kind: 'text', position: 0 },
-            { id: `${sid}-voice`, name: 'voice', topic: 'Голосовой канал', kind: 'voice', position: 1 },
+            { id: `${sid}-general`, name: 'general', topic: zt('Общий чат'), kind: 'text', position: 0 },
+            { id: `${sid}-voice`, name: 'voice', topic: zt('Голосовой канал'), kind: 'voice', position: 1 },
         ];
     }
 
@@ -47,7 +47,7 @@ ZaliMixin(ZaliInterface, class {
     updateSidebarModeLabel() {
         const label = document.querySelector('.nav-label');
         if (label) {
-            label.textContent = this.uiNavMode() === 'servers' ? 'Каналы' : 'Диалоги';
+            label.textContent = this.uiNavMode() === 'servers' ? zt('Каналы') : zt('Диалоги');
         }
     }
 
@@ -106,18 +106,18 @@ ZaliMixin(ZaliInterface, class {
 
     roleLabel(role) {
         switch (this.normalizeMemberRole(role)) {
-            case 'owner': return 'Владелец';
-            case 'admin': return 'Админ';
-            default: return 'Участник';
+            case 'owner': return zt('Владелец');
+            case 'admin': return zt('Админ');
+            default: return zt('Участник');
         }
     }
 
     serverRoleLabel(roleId) {
         const role = String(roleId || '').trim();
-        if (!role) return 'Участник';
-        if (role === 'owner') return 'Владелец';
-        if (role === 'admin') return 'Админ';
-        if (role === 'member') return 'Участник';
+        if (!role) return zt('Участник');
+        if (role === 'owner') return zt('Владелец');
+        if (role === 'admin') return zt('Админ');
+        if (role === 'member') return zt('Участник');
         const found = (this.S.serverModal.roles || []).find(item => String(item.roleId || '') === role);
         return found?.name || role;
     }
@@ -128,22 +128,22 @@ ZaliMixin(ZaliInterface, class {
 
     serverRolePermissionDefs() {
         return [
-            { key: 'can_view', label: 'Чтение каналов', hint: 'Видеть список и историю сообщений', group: 'Доступ', defaultCreate: true },
-            { key: 'can_send', label: 'Отправка сообщений', hint: 'Писать в текстовые каналы', group: 'Доступ', defaultCreate: true },
-            { key: 'can_react', label: 'Реакции', hint: 'Ставить реакции на сообщения', group: 'Доступ', defaultCreate: true },
-            { key: 'can_attach', label: 'Файлы', hint: 'Прикреплять изображения и файлы', group: 'Доступ', defaultCreate: true },
-            { key: 'can_embed', label: 'Ссылки и медиа', hint: 'Встраивать превью ссылок', group: 'Доступ', defaultCreate: true },
-            { key: 'can_voice', label: 'Голосовые каналы', hint: 'Входить и говорить в voice', group: 'Доступ', defaultCreate: true },
-            { key: 'can_invite', label: 'Приглашения', hint: 'Звать людей на сервер по ссылке', group: 'Доступ', defaultCreate: true },
-            { key: 'can_manage', label: 'Управление сервером', hint: 'Общие админские действия', group: 'Управление', defaultCreate: false },
-            { key: 'can_manage_channels', label: 'Каналы', hint: 'Создавать и менять каналы', group: 'Управление', defaultCreate: false },
-            { key: 'can_manage_roles', label: 'Роли', hint: 'Создавать и менять роли', group: 'Управление', defaultCreate: false },
-            { key: 'can_pin', label: 'Закреплять', hint: 'Закреплять важные сообщения', group: 'Управление', defaultCreate: false },
-            { key: 'can_mention', label: '@everyone', hint: 'Упоминать всех участников', group: 'Управление', defaultCreate: false },
-            { key: 'can_kick', label: 'Исключать', hint: 'Кикать участников из сервера', group: 'Управление', defaultCreate: false },
-            { key: 'can_ban', label: 'Бан', hint: 'Блокировать участников', group: 'Управление', defaultCreate: false },
-            { key: 'can_manage_treasury', label: 'Казна', hint: 'Выплачивать ZaliCoin из казны сервера', group: 'Управление', defaultCreate: false },
-            { key: 'can_move_members', label: 'Переносить участников', hint: 'Перетягивать людей между голосовыми каналами', group: 'Управление', defaultCreate: false },
+            { key: 'can_view', label: zt('Чтение каналов'), hint: zt('Видеть список и историю сообщений'), group: zt('Доступ'), defaultCreate: true },
+            { key: 'can_send', label: zt('Отправка сообщений'), hint: zt('Писать в текстовые каналы'), group: zt('Доступ'), defaultCreate: true },
+            { key: 'can_react', label: zt('Реакции'), hint: zt('Ставить реакции на сообщения'), group: zt('Доступ'), defaultCreate: true },
+            { key: 'can_attach', label: zt('Файлы'), hint: zt('Прикреплять изображения и файлы'), group: zt('Доступ'), defaultCreate: true },
+            { key: 'can_embed', label: zt('Ссылки и медиа'), hint: zt('Встраивать превью ссылок'), group: zt('Доступ'), defaultCreate: true },
+            { key: 'can_voice', label: zt('Голосовые каналы'), hint: zt('Входить и говорить в voice'), group: zt('Доступ'), defaultCreate: true },
+            { key: 'can_invite', label: zt('Приглашения'), hint: zt('Звать людей на сервер по ссылке'), group: zt('Доступ'), defaultCreate: true },
+            { key: 'can_manage', label: zt('Управление сервером'), hint: zt('Общие админские действия'), group: zt('Управление'), defaultCreate: false },
+            { key: 'can_manage_channels', label: zt('Каналы'), hint: zt('Создавать и менять каналы'), group: zt('Управление'), defaultCreate: false },
+            { key: 'can_manage_roles', label: zt('Роли'), hint: zt('Создавать и менять роли'), group: zt('Управление'), defaultCreate: false },
+            { key: 'can_pin', label: zt('Закреплять'), hint: zt('Закреплять важные сообщения'), group: zt('Управление'), defaultCreate: false },
+            { key: 'can_mention', label: '@everyone', hint: zt('Упоминать всех участников'), group: zt('Управление'), defaultCreate: false },
+            { key: 'can_kick', label: zt('Исключать'), hint: zt('Кикать участников из сервера'), group: zt('Управление'), defaultCreate: false },
+            { key: 'can_ban', label: zt('Бан'), hint: zt('Блокировать участников'), group: zt('Управление'), defaultCreate: false },
+            { key: 'can_manage_treasury', label: zt('Казна'), hint: zt('Выплачивать ZaliCoin из казны сервера'), group: zt('Управление'), defaultCreate: false },
+            { key: 'can_move_members', label: zt('Переносить участников'), hint: zt('Перетягивать людей между голосовыми каналами'), group: zt('Управление'), defaultCreate: false },
         ];
     }
 
@@ -222,8 +222,8 @@ ZaliMixin(ZaliInterface, class {
     serverRoleOptionsHtml(selected = 'member') {
         const roles = this.serverRoleList();
         const options = [
-            { roleId: 'member', name: 'Участник' },
-            { roleId: 'admin', name: 'Админ' },
+            { roleId: 'member', name: zt('Участник') },
+            { roleId: 'admin', name: zt('Админ') },
             ...roles.filter(role => role.roleId && role.roleId !== 'member' && role.roleId !== 'admin' && role.roleId !== 'owner'),
         ];
         return options.map(role => {

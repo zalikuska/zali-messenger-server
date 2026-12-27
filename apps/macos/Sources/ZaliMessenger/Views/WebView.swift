@@ -1045,8 +1045,8 @@ struct WebView {
             panel.nameFieldStringValue = name
             panel.canCreateDirectories = true
             panel.isExtensionHidden = false
-            panel.title = "Сохранить вложение"
-            panel.message = "Выберите место для сохранения файла"
+            panel.title = L("Сохранить вложение", "Save attachment")
+            panel.message = L("Выберите место для сохранения файла", "Choose where to save the file")
 
             DispatchQueue.main.async {
                 panel.begin { response in
@@ -1155,8 +1155,8 @@ struct WebView {
                 panel.canChooseFiles = false
                 panel.canCreateDirectories = true
                 panel.allowsMultipleSelection = false
-                panel.title = "Папка для скачанных файлов"
-                panel.prompt = "Выбрать"
+                panel.title = L("Папка для скачанных файлов", "Folder for downloaded files")
+                panel.prompt = L("Выбрать", "Choose")
                 if !current.isEmpty { panel.directoryURL = URL(fileURLWithPath: current, isDirectory: true) }
                 panel.begin { response in
                     let path = (response == .OK ? panel.url?.path : nil) ?? ""
@@ -2625,6 +2625,9 @@ struct WebView {
                 // Для Windows (WebView2 не отдаёт console.*): здесь те же строки уже
                 // пришли через consoleHook → zaliLog, второй раз не пишем.
                 case .webLog: break
+                // Язык нативных меню, окон и уведомлений следует за выбором в настройках.
+                case .setLanguage:
+                    L10n.set(preference: dict["preference"] as? String ?? "auto")
                 case .setAppearance: do {
                     // Светлота окна за веб-темой: «светофоры», системные меню и фон
                     // под WebView (виден при ресайзе). Запоминаем для следующего запуска.
@@ -2883,8 +2886,8 @@ struct WebView {
             panel.canChooseFiles = true
             panel.canCreateDirectories = false
             panel.resolvesAliases = true
-            panel.prompt = "Выбрать"
-            panel.message = "Выберите изображение для аватара"
+            panel.prompt = L("Выбрать", "Choose")
+            panel.message = L("Выберите изображение для аватара", "Choose an avatar image")
             panel.begin { response in
                 completionHandler(response == .OK ? panel.urls : nil)
             }
@@ -3088,6 +3091,9 @@ struct WebView {
         let nativeCapsBootstrap = "window.__ZALI_NATIVE_CAPS__ = \(WebView.javascriptLiteral(nativeCapabilities));"
         config.userContentController.addUserScript(WKUserScript(source: nativeCapsBootstrap, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         let appVersion = (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "0.0"
+        // Язык системы для веб-интерфейса: navigator.language в WKWebView зависит от локализаций бандла.
+        let languageBootstrap = "window.__ZALI_SYSTEM_LANG = \(WebView.javascriptLiteral(L10n.system)); window.__ZALI_LANG_PREF = \(WebView.javascriptLiteral(L10n.preference));"
+        config.userContentController.addUserScript(WKUserScript(source: languageBootstrap, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         let versionBootstrap = "window.__ZALI_NATIVE_APP_VERSION = \(WebView.javascriptLiteral(appVersion)); window.__ZALI_NATIVE_PLATFORM = \(WebView.javascriptLiteral("macos"));"
         config.userContentController.addUserScript(WKUserScript(source: versionBootstrap, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         // Замер фреймтайма (web/src/modules/perf_probe.js): только при запуске

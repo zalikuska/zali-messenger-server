@@ -35,8 +35,8 @@ ZaliMixin(ZaliInterface, class {
             if (!hasCandidates && hadStoredToken) {
                 this.clearStoredSession();
                 this.clearLastStoredSession();
-                this.S.auth.error = 'Сессия истекла. Войдите заново.';
-                this.addLogEntry({ type: 'WARN', msg: 'Сохранённая сессия истекла — войдите заново', ts: new Date().toLocaleTimeString() });
+                this.S.auth.error = zt('Сессия истекла. Войдите заново.');
+                this.addLogEntry({ type: 'WARN', msg: zt('Сохранённая сессия истекла — войдите заново'), ts: new Date().toLocaleTimeString() });
             }
 
             let restored = false;
@@ -75,7 +75,7 @@ ZaliMixin(ZaliInterface, class {
                         restoreStoredUnlockSecret: true,
                         resetVault: true,
                     });
-                    this.S.auth.error = 'Не удалось проверить последний вход сейчас. Сессия будет восстановлена при следующей попытке.';
+                    this.S.auth.error = zt('Не удалось проверить последний вход сейчас. Сессия будет восстановлена при следующей попытке.');
                     this.updateAuthView();
                 } else {
                     this.applySession({ username: '', token: null, guest: true }, { persist: false });
@@ -174,8 +174,8 @@ ZaliMixin(ZaliInterface, class {
             this.trace('bootstrapSession revalidate refused — back to login');
             if (hadStored) this.clearStoredSession();
             if (hadLast) this.clearLastStoredSession();
-            this.S.auth.error = 'Сессия истекла. Войдите заново.';
-            this.addLogEntry({ type: 'WARN', msg: 'Сохранённая сессия отклонена сервером — войдите заново', ts: new Date().toLocaleTimeString() });
+            this.S.auth.error = zt('Сессия истекла. Войдите заново.');
+            this.addLogEntry({ type: 'WARN', msg: zt('Сохранённая сессия отклонена сервером — войдите заново'), ts: new Date().toLocaleTimeString() });
             this.applySession({ username: '', token: null, guest: true }, { persist: false });
             this.S.contacts = [];
             this.S.users = [];
@@ -423,7 +423,7 @@ ZaliMixin(ZaliInterface, class {
         const input = document.getElementById('searchInput');
         if (input) {
             input.value = '';
-            input.placeholder = 'Логин контакта';
+            input.placeholder = zt('Логин контакта');
             input.focus();
         }
         this.setContactStatus('');
@@ -439,7 +439,7 @@ ZaliMixin(ZaliInterface, class {
         const restoredQuery = restoreSearch ? (this._searchQBeforeContactAdd || '') : '';
         if (input) {
             input.value = restoredQuery;
-            input.placeholder = 'Поиск...';
+            input.placeholder = zt('Поиск...');
         }
         this.S.searchQ = restoredQuery;
         this._searchQBeforeContactAdd = '';
@@ -460,8 +460,8 @@ ZaliMixin(ZaliInterface, class {
         contactAddBtn.classList.toggle('is-empty', addMode && !hasText);
         contactAddBtn.classList.toggle('is-active', addMode);
         contactAddBtn.title = !enabled
-            ? 'Войдите, чтобы добавить контакт'
-            : (!addMode ? 'Добавить контакт' : (hasText ? 'Добавить контакт' : 'Введите логин контакта'));
+            ? zt('Войдите, чтобы добавить контакт')
+            : (!addMode ? zt('Добавить контакт') : (hasText ? zt('Добавить контакт') : zt('Введите логин контакта')));
     }
 
     setContactStatus(message = '', tone = '') {
@@ -540,7 +540,7 @@ ZaliMixin(ZaliInterface, class {
             wrap.hidden = false;
             wrap.innerHTML = `
                 <div class="contact-suggest-empty">
-                    Ничего не найдено
+                    ${zt`Ничего не найдено`}
                 </div>
             `;
             return;
@@ -554,7 +554,7 @@ ZaliMixin(ZaliInterface, class {
                     <div class="contact-suggest-ava">${this.renderAvatarHTML(username, 'avatar-img', username)}</div>
                     <div class="contact-suggest-meta">
                         <div class="contact-suggest-name">${this.esc(username)}</div>
-                        <div class="contact-suggest-hint">Добавить и начать чат</div>
+                        <div class="contact-suggest-hint">${zt`Добавить и начать чат`}</div>
                     </div>
                     <div class="contact-suggest-plus">+</div>
                 </button>
@@ -770,7 +770,7 @@ ZaliMixin(ZaliInterface, class {
                     this.timeStage('syncIncomingKeyEnvelopes', () => this.syncIncomingKeyEnvelopes({ reason, force: true })),
                     uiLoads,
                 ]);
-                this.addLogEntry({ type: 'INFO', msg: `⏱ postAuthSetup ВСЕГО (reason=${reason}): ${Math.round(this.nowMs() - tStart)} мс`, ts: new Date().toLocaleTimeString() });
+                this.addLogEntry({ type: 'INFO', msg: zt`⏱ postAuthSetup ВСЕГО (reason=${reason}): ${Math.round(this.nowMs() - tStart)} мс`, ts: new Date().toLocaleTimeString() });
                 if (!superseded()) void this.processPendingHistoryRecovery?.();
                 this.trace(`postAuthSetup done reason=${reason} run=${runId}`);
                 // Background, OFF the critical path. These are slow (cloud vault backup
@@ -792,7 +792,7 @@ ZaliMixin(ZaliInterface, class {
                         // word anywhere. Say so; a password login re-seals the secret.
                         this.addLogEntry({
                             type: 'WARN',
-                            msg: 'Облачная синхронизация ключей недоступна: не восстановлена парольная фраза vault. Войдите по паролю, чтобы включить её снова.',
+                            msg: zt('Облачная синхронизация ключей недоступна: не восстановлена парольная фраза vault. Войдите по паролю, чтобы включить её снова.'),
                             ts: new Date().toLocaleTimeString(),
                         });
                         this.trace(`postAuthSetup cloud vault disabled reason=${reason} no_passphrase=true`);
@@ -827,7 +827,7 @@ ZaliMixin(ZaliInterface, class {
             if (mode === 'register' && logAttempt) {
                 this.addLogEntry({
                     type: 'INFO',
-                    msg: `Попытка регистрации: ${username}`,
+                    msg: zt`Попытка регистрации: ${username}`,
                     ts: new Date().toLocaleTimeString()
                 });
             }
@@ -860,16 +860,16 @@ ZaliMixin(ZaliInterface, class {
             }
 
             if (!res) {
-                throw lastError || new Error('Не удалось связаться с сервером');
+                throw lastError || new Error(zt('Не удалось связаться с сервером'));
             }
 
             if (mode === 'register') {
                 if (!res.ok) {
                     const text = await res.text();
-                    if (res.status === 409 || /Пользователь уже существует/i.test(text)) {
+                    if (res.status === 409 || /Пользователь уже существует|user already exists/i.test(text)) {
                         this.addLogEntry({
                             type: 'INFO',
-                            msg: `Аккаунт ${username} уже есть, пробуем войти с этим паролем`,
+                            msg: zt`Аккаунт ${username} уже есть, пробуем войти с этим паролем`,
                             ts: new Date().toLocaleTimeString()
                         });
 
@@ -877,7 +877,7 @@ ZaliMixin(ZaliInterface, class {
                         if (recovered) {
                             this.addLogEntry({
                                 type: 'SUCCESS',
-                                msg: `Вход восстановлен для ${username}`,
+                                msg: zt`Вход восстановлен для ${username}`,
                                 ts: new Date().toLocaleTimeString()
                             });
                             return true;
@@ -886,10 +886,10 @@ ZaliMixin(ZaliInterface, class {
 
                     this.addLogEntry({
                         type: 'WARN',
-                        msg: `Регистрация отклонена для ${username}: ${text || res.status}`,
+                        msg: zt`Регистрация отклонена для ${username}: ${text || res.status}`,
                         ts: new Date().toLocaleTimeString()
                     });
-                    const rejected = new Error(text || 'Не удалось зарегистрироваться');
+                    const rejected = new Error(text || zt('Не удалось зарегистрироваться'));
                     rejected.status = res.status;
                     throw rejected;
                 }
@@ -914,7 +914,7 @@ ZaliMixin(ZaliInterface, class {
 
                 this.addLogEntry({
                     type: 'SUCCESS',
-                    msg: `Регистрация успешна, вход выполнен как ${this.myName()}`,
+                    msg: zt`Регистрация успешна, вход выполнен как ${this.myName()}`,
                     ts: new Date().toLocaleTimeString()
                 });
                 this.clearAuthInputs();
@@ -928,7 +928,7 @@ ZaliMixin(ZaliInterface, class {
 
             if (!res.ok) {
                 const text = await res.text();
-                const rejected = new Error(text || 'Не удалось войти');
+                const rejected = new Error(text || zt('Не удалось войти'));
                 rejected.status = res.status;
                 throw rejected;
             }
@@ -951,13 +951,13 @@ ZaliMixin(ZaliInterface, class {
                 resetVault: true,
             });
             this.clearAuthInputs();
-            this.addLogEntry({ type: 'SUCCESS', msg: `Вход выполнен как ${this.myName()}`, ts: new Date().toLocaleTimeString() });
+            this.addLogEntry({ type: 'SUCCESS', msg: zt`Вход выполнен как ${this.myName()}`, ts: new Date().toLocaleTimeString() });
             return true;
         } catch (e) {
-            const raw = e.message || 'Ошибка входа';
+            const raw = e.message || zt('Ошибка входа');
             const networkFailure = NETWORK_FAILURE_TEXT_RE.test(raw);
             const friendly = networkFailure
-                ? 'Не удалось связаться с сервером. Проверьте интернет или адрес в разделе «Свой сервер» ниже.'
+                ? zt('Не удалось связаться с сервером. Проверьте интернет или адрес в разделе «Свой сервер» ниже.')
                 : raw;
             // Адрес сервера свёрнут по умолчанию; при сбое связи он как раз нужен.
             if (networkFailure && !silent) {
@@ -986,7 +986,7 @@ ZaliMixin(ZaliInterface, class {
             if (mode === 'register') {
                 this.addLogEntry({
                     type: 'ERROR',
-                    msg: `Ошибка регистрации для ${username}: ${friendly}`,
+                    msg: zt`Ошибка регистрации для ${username}: ${friendly}`,
                     ts: new Date().toLocaleTimeString()
                 });
             }
@@ -1012,7 +1012,7 @@ ZaliMixin(ZaliInterface, class {
         if (mode === 'register' && logAttempt) {
             this.addLogEntry({
                 type: 'INFO',
-                msg: `Попытка регистрации: ${username}`,
+                msg: zt`Попытка регистрации: ${username}`,
                 ts: new Date().toLocaleTimeString()
             });
         }
@@ -1025,7 +1025,7 @@ ZaliMixin(ZaliInterface, class {
             payload = await new Promise((resolve, reject) => {
                 const timeoutId = setTimeout(() => {
                     this.nativeAuthRequests.delete(requestId);
-                    reject(new Error('Не удалось связаться с сервером'));
+                    reject(new Error(zt('Не удалось связаться с сервером')));
                 }, nativeAuthTimeoutMs);
 
                 this.nativeAuthRequests.set(requestId, { resolve, reject, timeoutId });
@@ -1033,7 +1033,7 @@ ZaliMixin(ZaliInterface, class {
                 if (!this.postNativeMessage(request)) {
                     clearTimeout(timeoutId);
                     this.nativeAuthRequests.delete(requestId);
-                    reject(new Error('Не удалось связаться с сервером'));
+                    reject(new Error(zt('Не удалось связаться с сервером')));
                 }
             });
         } catch (error) {
@@ -1074,8 +1074,8 @@ ZaliMixin(ZaliInterface, class {
         this.addLogEntry({
             type: 'SUCCESS',
             msg: mode === 'register'
-                ? `Регистрация успешна, вход выполнен как ${this.myName()}`
-                : `Вход выполнен как ${this.myName()}`,
+                ? zt`Регистрация успешна, вход выполнен как ${this.myName()}`
+                : zt`Вход выполнен как ${this.myName()}`,
             ts: new Date().toLocaleTimeString()
         });
         return true;
@@ -1087,7 +1087,7 @@ ZaliMixin(ZaliInterface, class {
         return await new Promise((resolve, reject) => {
             const timeoutId = setTimeout(() => {
                 this.nativeRequests.delete(requestId);
-                reject(new Error('Не удалось связаться с сервером'));
+                reject(new Error(zt('Не удалось связаться с сервером')));
             }, timeoutMs);
 
             this.nativeRequests.set(requestId, { resolve, reject, timeoutId });
@@ -1095,7 +1095,7 @@ ZaliMixin(ZaliInterface, class {
             if (!this.postNativeMessage(request)) {
                 clearTimeout(timeoutId);
                 this.nativeRequests.delete(requestId);
-                reject(new Error('Не удалось связаться с сервером'));
+                reject(new Error(zt('Не удалось связаться с сервером')));
             }
         });
     }
@@ -1111,7 +1111,7 @@ ZaliMixin(ZaliInterface, class {
         if (payload.ok) {
             pending.resolve(payload);
         } else {
-            pending.reject(new Error(payload.error || 'Операция не удалась'));
+            pending.reject(new Error(payload.error || zt('Операция не удалась')));
         }
     }
 
@@ -1126,7 +1126,7 @@ ZaliMixin(ZaliInterface, class {
         if (payload.ok) {
             pending.resolve(payload);
         } else {
-            const error = new Error(payload.error || 'Не удалось войти');
+            const error = new Error(payload.error || zt('Не удалось войти'));
             if (payload.status) error.status = Number(payload.status);
             pending.reject(error);
         }
@@ -1140,7 +1140,7 @@ ZaliMixin(ZaliInterface, class {
         try {
             result = await this.completeAccountLogin(prepared || { scheme: 'password' }, password);
         } catch (e) {
-            this.addLogEntry({ type: 'WARN', msg: `Ключ аккаунта не поднят: ${e?.message || e}`, ts: new Date().toLocaleTimeString() });
+            this.addLogEntry({ type: 'WARN', msg: zt`Ключ аккаунта не поднят: ${e?.message || e}`, ts: new Date().toLocaleTimeString() });
             this.trace(`finishAuthWithAccount failed error=${e?.message || e}`);
         }
         this.S.auth.vaultPassphrase = String(result.vaultPassphrase || '').trim();
@@ -1161,7 +1161,7 @@ ZaliMixin(ZaliInterface, class {
         if (errorBox) errorBox.textContent = '';
         this.S.auth.error = '';
         if (!username || !password) {
-            const msg = 'Введите логин и пароль';
+            const msg = zt('Введите логин и пароль');
             this.S.auth.error = msg;
             if (errorBox) errorBox.textContent = msg;
             return;
@@ -1177,10 +1177,10 @@ ZaliMixin(ZaliInterface, class {
                 return;
             }
             if (username.length > 64) {
-                const msg = 'Логин слишком длинный: максимум 64 символа';
+                const msg = zt('Логин слишком длинный: максимум 64 символа');
                 this.S.auth.error = msg;
                 if (errorBox) errorBox.textContent = msg;
-                this.addLogEntry({ type: 'WARN', msg: `Регистрация отклонена для ${username}: ${msg}`, ts: new Date().toLocaleTimeString() });
+                this.addLogEntry({ type: 'WARN', msg: zt`Регистрация отклонена для ${username}: ${msg}`, ts: new Date().toLocaleTimeString() });
                 return;
             }
 
@@ -1189,7 +1189,7 @@ ZaliMixin(ZaliInterface, class {
                 const msg = policyError;
                 this.S.auth.error = msg;
                 if (errorBox) errorBox.textContent = msg;
-                this.addLogEntry({ type: 'WARN', msg: `Регистрация отклонена для ${username}: ${msg}`, ts: new Date().toLocaleTimeString() });
+                this.addLogEntry({ type: 'WARN', msg: zt`Регистрация отклонена для ${username}: ${msg}`, ts: new Date().toLocaleTimeString() });
                 return;
             }
 
@@ -1197,7 +1197,7 @@ ZaliMixin(ZaliInterface, class {
             // только при следующем входе — когда исправить её уже нечем.
             const repeatInput = document.getElementById('authPasswordRepeat');
             if (repeatInput && password !== String(repeatInput.value || '')) {
-                const msg = 'Пароли не совпадают';
+                const msg = zt('Пароли не совпадают');
                 this.S.auth.error = msg;
                 if (errorBox) errorBox.textContent = msg;
                 repeatInput.focus();
@@ -1209,7 +1209,7 @@ ZaliMixin(ZaliInterface, class {
             const emailInput = document.getElementById('authEmail');
             const email = this.emailEnabled() ? String(emailInput?.value || '').trim() : '';
             if (email && !this.looksLikeEmail(email)) {
-                const msg = 'Проверьте адрес почты';
+                const msg = zt('Проверьте адрес почты');
                 this.S.auth.error = msg;
                 if (errorBox) errorBox.textContent = msg;
                 emailInput?.focus();
@@ -1236,7 +1236,7 @@ ZaliMixin(ZaliInterface, class {
                     });
                 }
             } catch (e) {
-                const msg = e?.message || 'Не удалось сохранить адрес сервера';
+                const msg = e?.message || zt('Не удалось сохранить адрес сервера');
                 this.S.auth.error = msg;
                 if (errorBox) errorBox.textContent = msg;
                 return;
@@ -1271,15 +1271,15 @@ ZaliMixin(ZaliInterface, class {
         const next = String(document.getElementById('inputNewPassword')?.value || '');
         const repeat = String(document.getElementById('inputNewPasswordRepeat')?.value || '');
         if (!this.S.session?.token) {
-            this.setChangePasswordStatus('Сначала войдите в аккаунт.', 'error');
+            this.setChangePasswordStatus(zt('Сначала войдите в аккаунт.'), 'error');
             return;
         }
         if (!current || !next) {
-            this.setChangePasswordStatus('Введите текущий и новый пароль.', 'error');
+            this.setChangePasswordStatus(zt('Введите текущий и новый пароль.'), 'error');
             return;
         }
         if (next !== repeat) {
-            this.setChangePasswordStatus('Новый пароль и повтор не совпадают.', 'error');
+            this.setChangePasswordStatus(zt('Новый пароль и повтор не совпадают.'), 'error');
             return;
         }
         const policyError = this.localPasswordPolicyError(this.myName(), next);
@@ -1288,13 +1288,13 @@ ZaliMixin(ZaliInterface, class {
             return;
         }
         if (next === current) {
-            this.setChangePasswordStatus('Новый пароль совпадает с текущим.', 'error');
+            this.setChangePasswordStatus(zt('Новый пароль совпадает с текущим.'), 'error');
             return;
         }
         this._changePasswordBusy = true;
         const btn = document.getElementById('changePasswordBtn');
         if (btn) btn.disabled = true;
-        this.setChangePasswordStatus('Меняем пароль…');
+        this.setChangePasswordStatus(zt('Меняем пароль…'));
         let republished = true;
         try {
             // Переведённый аккаунт (account_keys.js): на сервер уходят ключи входа из
@@ -1310,7 +1310,7 @@ ZaliMixin(ZaliInterface, class {
                 });
                 if (!res.ok) {
                     const text = await res.text();
-                    throw new Error(res.status === 403 ? 'Неверный текущий пароль' : (text || 'Не удалось сменить пароль'));
+                    throw new Error(res.status === 403 ? zt('Неверный текущий пароль') : (text || zt('Не удалось сменить пароль')));
                 }
                 const data = await res.json();
                 this.applySession({ username: data.username || this.myName(), token: data.token, guest: false });
@@ -1340,7 +1340,7 @@ ZaliMixin(ZaliInterface, class {
                     interactive: true,
                 });
                 if (!res.ok) {
-                    throw new Error((await res.text()) || 'Не удалось сменить пароль');
+                    throw new Error((await res.text()) || zt('Не удалось сменить пароль'));
                 }
                 const data = await res.json();
                 this.applySession({
@@ -1361,15 +1361,15 @@ ZaliMixin(ZaliInterface, class {
                 const input = document.getElementById(id);
                 if (input) input.value = '';
             }
-            this.addLogEntry({ type: 'SUCCESS', msg: 'Пароль изменён, остальные устройства потребуют вход заново', ts: new Date().toLocaleTimeString() });
+            this.addLogEntry({ type: 'SUCCESS', msg: zt('Пароль изменён, остальные устройства потребуют вход заново'), ts: new Date().toLocaleTimeString() });
             this.setChangePasswordStatus(
                 republished
-                    ? 'Пароль изменён. На других устройствах потребуется войти заново.'
-                    : 'Пароль изменён, но ключи ещё не обновлены в облаке — не выходите из аккаунта, синхронизация повторится сама.',
+                    ? zt('Пароль изменён. На других устройствах потребуется войти заново.')
+                    : zt('Пароль изменён, но ключи ещё не обновлены в облаке — не выходите из аккаунта, синхронизация повторится сама.'),
                 republished ? 'success' : 'warn',
             );
         } catch (e) {
-            this.setChangePasswordStatus(String(e?.message || 'Не удалось сменить пароль'), 'error');
+            this.setChangePasswordStatus(String(e?.message || zt('Не удалось сменить пароль')), 'error');
         } finally {
             this._changePasswordBusy = false;
             if (btn) btn.disabled = false;
@@ -1394,10 +1394,10 @@ ZaliMixin(ZaliInterface, class {
         const leaving = { username: this.S.session?.username || '', token: this.S.session?.token || '' };
         if (askQuickLogin && leaving.token && !this.S.session?.guest) {
             const forget = await this.confirmAction({
-                title: 'Выйти из аккаунта',
-                message: `Оставить быстрый вход в ${leaving.username} на этом устройстве? Тогда любой, кто откроет здесь приложение, войдёт без пароля.`,
-                confirmLabel: 'Выйти и забыть вход',
-                cancelLabel: 'Оставить быстрый вход',
+                title: zt('Выйти из аккаунта'),
+                message: zt`Оставить быстрый вход в ${leaving.username} на этом устройстве? Тогда любой, кто откроет здесь приложение, войдёт без пароля.`,
+                confirmLabel: zt('Выйти и забыть вход'),
+                cancelLabel: zt('Оставить быстрый вход'),
                 danger: false,
             });
             forgetQuickLogin = !!forget;
@@ -1448,12 +1448,12 @@ ZaliMixin(ZaliInterface, class {
         this.renderContacts();
         this.scheduleRenderMessages();
         this.updateAuthView();
-        this.addLogEntry({ type: 'WARN', msg: 'Сеанс завершён', ts: new Date().toLocaleTimeString() });
+        this.addLogEntry({ type: 'WARN', msg: zt('Сеанс завершён'), ts: new Date().toLocaleTimeString() });
     }
 
     async addContactFromInput(usernameOverride = null) {
         if (!this.S.session?.token) {
-            const msg = 'Сначала войдите в аккаунт, чтобы добавлять контакты';
+            const msg = zt('Сначала войдите в аккаунт, чтобы добавлять контакты');
             this.addLogEntry({ type: 'WARN', msg, ts: new Date().toLocaleTimeString() });
             this.S.auth.error = msg;
             this.setContactStatus(msg, 'error');
@@ -1464,7 +1464,7 @@ ZaliMixin(ZaliInterface, class {
         const input = document.getElementById('searchInput');
         const rawUsername = (usernameOverride ?? input?.value ?? '').trim();
         if (!rawUsername) {
-            const msg = 'Введите логин контакта';
+            const msg = zt('Введите логин контакта');
             this.setContactStatus(msg);
             if (input) {
                 input.focus();
@@ -1493,7 +1493,7 @@ ZaliMixin(ZaliInterface, class {
                 if (suggestions.length === 1) {
                     username = String(suggestions[0]).trim();
                 } else if (suggestions.length > 1) {
-                    const msg = 'Выберите контакт из списка';
+                    const msg = zt('Выберите контакт из списка');
                     this.setContactStatus(msg, 'error');
                     this.renderContactSuggestions(true);
                     if (input) input.focus();
@@ -1503,14 +1503,14 @@ ZaliMixin(ZaliInterface, class {
         }
 
         if (!username) {
-            const msg = 'Введите логин контакта';
+            const msg = zt('Введите логин контакта');
             this.setContactStatus(msg);
             if (input) input.focus();
             return;
         }
 
         if (this.S.contacts?.some?.(u => String(u || '').trim().toLowerCase() === username.toLowerCase())) {
-            const msg = `Контакт уже добавлен: ${username}`;
+            const msg = zt`Контакт уже добавлен: ${username}`;
             this.setContactStatus(msg, 'success');
             this.addLogEntry({ type: 'INFO', msg, ts: new Date().toLocaleTimeString() });
             if (input) {
@@ -1533,8 +1533,8 @@ ZaliMixin(ZaliInterface, class {
                 if (input) input.value = '';
                 this.updateContactAddButtonState();
                 this.hideContactSuggestions();
-                this.setContactStatus(`Контакт добавлен: ${username}`, 'success');
-                this.addLogEntry({ type: 'SUCCESS', msg: `Контакт добавлен: ${username}`, ts: new Date().toLocaleTimeString() });
+                this.setContactStatus(zt`Контакт добавлен: ${username}`, 'success');
+                this.addLogEntry({ type: 'SUCCESS', msg: zt`Контакт добавлен: ${username}`, ts: new Date().toLocaleTimeString() });
                 return;
             }
             const requestAddContact = async () => {
@@ -1563,27 +1563,27 @@ ZaliMixin(ZaliInterface, class {
                 }
             }
             if (!res) {
-                throw lastError || new Error('Не удалось добавить контакт');
+                throw lastError || new Error(zt('Не удалось добавить контакт'));
             }
             if (!res.ok) {
                 const text = await res.text();
-                throw new Error(text || 'Не удалось добавить контакт');
+                throw new Error(text || zt('Не удалось добавить контакт'));
             }
             const data = await res.json();
             this.setContacts(Array.isArray(data?.contacts) ? data.contacts : []);
             if (input) input.value = '';
             this.updateContactAddButtonState();
             this.hideContactSuggestions();
-            this.setContactStatus(`Контакт добавлен: ${username}`, 'success');
-            this.addLogEntry({ type: 'SUCCESS', msg: `Контакт добавлен: ${username}`, ts: new Date().toLocaleTimeString() });
+            this.setContactStatus(zt`Контакт добавлен: ${username}`, 'success');
+            this.addLogEntry({ type: 'SUCCESS', msg: zt`Контакт добавлен: ${username}`, ts: new Date().toLocaleTimeString() });
         } catch (e) {
             const apiBase = this.getApiBaseUrl();
-            const rawMessage = String(e?.message || 'Не удалось добавить контакт');
+            const rawMessage = String(e?.message || zt('Не удалось добавить контакт'));
             const message = NETWORK_FAILURE_TEXT_RE.test(rawMessage)
-                ? `Не удалось добавить контакт на ${apiBase}. Проверь адрес сервера и попробуй ещё раз.`
+                ? zt`Не удалось добавить контакт на ${apiBase}. Проверь адрес сервера и попробуй ещё раз.`
                 : rawMessage;
             this.setContactStatus(message, 'error');
-            if (/пользователь не найден/i.test(message)) {
+            if (/пользователь не найден|user not found/i.test(message)) {
                 this.renderContactSuggestions(true);
             }
             this.addLogEntry({ type: 'ERROR', msg: message, ts: new Date().toLocaleTimeString() });
@@ -1592,7 +1592,7 @@ ZaliMixin(ZaliInterface, class {
 
     async removeContact(username) {
         if (!this.S.session?.token) {
-            this.addLogEntry({ type: 'WARN', msg: 'Удаление контактов доступно только после входа', ts: new Date().toLocaleTimeString() });
+            this.addLogEntry({ type: 'WARN', msg: zt('Удаление контактов доступно только после входа'), ts: new Date().toLocaleTimeString() });
             return;
         }
         try {
@@ -1607,12 +1607,12 @@ ZaliMixin(ZaliInterface, class {
             const res = await this.apiFetch(this.apiRoutes.contacts.byUsername(username), { method: 'DELETE', interactive: true });
             if (!res.ok) {
                 const text = await res.text();
-                throw new Error(text || 'Не удалось удалить контакт');
+                throw new Error(text || zt('Не удалось удалить контакт'));
             }
             const data = await res.json();
             this.dropContactLocally(username, data?.contacts);
         } catch (e) {
-            this.addLogEntry({ type: 'ERROR', msg: e.message || 'Не удалось удалить контакт', ts: new Date().toLocaleTimeString() });
+            this.addLogEntry({ type: 'ERROR', msg: e.message || zt('Не удалось удалить контакт'), ts: new Date().toLocaleTimeString() });
         }
     }
 
@@ -1642,25 +1642,25 @@ ZaliMixin(ZaliInterface, class {
         if (offline || timedOut || server) {
             const api = (() => { try { return this.loadNetworkConfig().apiBaseUrl || ''; } catch (e) { return ''; } })();
             const message = server
-                ? 'Сервер авторизации ответил ошибкой. Попробуйте ещё раз чуть позже.'
-                : (timedOut ? 'Сервер авторизации не ответил вовремя.' : 'Не удалось связаться с сервером авторизации.');
+                ? zt('Сервер авторизации ответил ошибкой. Попробуйте ещё раз чуть позже.')
+                : (timedOut ? zt('Сервер авторизации не ответил вовремя.') : zt('Не удалось связаться с сервером авторизации.'));
             const detailParts = [];
             if (api) detailParts.push(api);
             if (server) detailParts.push(`HTTP ${status}`);
-            else if (raw && !/не удалось связаться/i.test(raw)) detailParts.push(raw);
+            else if (raw && !/не удалось связаться|could not reach/i.test(raw)) detailParts.push(raw);
             return {
                 kind: 'connection',
-                title: 'Нет связи с сервером',
-                hint: 'Дело не в логине и пароле: до сервера авторизации не удалось достучаться.',
+                title: zt('Нет связи с сервером'),
+                hint: zt('Дело не в логине и пароле: до сервера авторизации не удалось достучаться.'),
                 message,
                 detail: detailParts.join(' · ').slice(0, 220),
             };
         }
         return {
             kind: 'rejected',
-            title: registering ? 'Не удалось создать аккаунт' : 'Не удалось войти',
-            hint: registering ? 'Измените данные и попробуйте ещё раз.' : 'Проверьте логин и пароль и попробуйте ещё раз.',
-            message: raw || 'Сервер отклонил запрос.',
+            title: registering ? zt('Не удалось создать аккаунт') : zt('Не удалось войти'),
+            hint: registering ? zt('Измените данные и попробуйте ещё раз.') : zt('Проверьте логин и пароль и попробуйте ещё раз.'),
+            message: raw || zt('Сервер отклонил запрос.'),
             detail: '',
         };
     }
@@ -1727,7 +1727,7 @@ ZaliMixin(ZaliInterface, class {
         };
         const apiBaseUrl = String(input?.value || '').trim();
         if (!apiBaseUrl) {
-            setNote('Укажите адрес сервера, например https://msgs.zalikus.org', true);
+            setNote(zt('Укажите адрес сервера, например https://msgs.zalikus.org'), true);
             input?.focus({ preventScroll: true });
             return;
         }
@@ -1739,11 +1739,11 @@ ZaliMixin(ZaliInterface, class {
                 iceServers: current.iceServers,
             });
         } catch (e) {
-            setNote(e?.message || 'Не удалось сохранить адрес сервера', true);
+            setNote(e?.message || zt('Не удалось сохранить адрес сервера'), true);
             return;
         }
         if (input) input.dataset.dirty = '0';
-        this.addLogEntry({ type: 'SUCCESS', msg: `Адрес сервера обновлён: ${apiBaseUrl}`, ts: new Date().toLocaleTimeString() });
+        this.addLogEntry({ type: 'SUCCESS', msg: zt`Адрес сервера обновлён: ${apiBaseUrl}`, ts: new Date().toLocaleTimeString() });
         setNote('');
         const failure = this.S.auth.failure;
         if (failure?.kind === 'connection' && typeof failure.retry === 'function') {
@@ -1777,7 +1777,7 @@ ZaliMixin(ZaliInterface, class {
         const retryBtn = document.getElementById('authRetryBtn');
         if (retryBtn) {
             retryBtn.disabled = busy;
-            set('authRetryBtn', failure.retrying ? 'Подключаемся…' : 'Повторить попытку');
+            set('authRetryBtn', failure.retrying ? zt('Подключаемся…') : zt('Повторить попытку'));
         }
         const back = document.getElementById('authFailBackBtn');
         if (back) {
@@ -1853,20 +1853,20 @@ ZaliMixin(ZaliInterface, class {
         const forgotBtn = document.getElementById('authForgotBtn');
         if (forgotBtn) forgotBtn.hidden = registering || !mailOn || !!this.S.session?.token;
         this.renderAuthFlow();
-        if (authTitle) authTitle.textContent = this.S.auth.mode === 'register' ? 'Создание аккаунта' : 'Вход в аккаунт';
+        if (authTitle) authTitle.textContent = this.S.auth.mode === 'register' ? zt('Создание аккаунта') : zt('Вход в аккаунт');
         if (authHint) authHint.textContent = this.S.auth.mode === 'register'
-            ? 'Зарегистрируйтесь, чтобы сохранить контакты и историю.'
-            : 'Войдите, чтобы синхронизировать сообщения и контакты.';
+            ? zt('Зарегистрируйтесь, чтобы сохранить контакты и историю.')
+            : zt('Войдите, чтобы синхронизировать сообщения и контакты.');
         if (vaultSyncNote) {
             vaultSyncNote.textContent = this.isVaultCloudSyncEnabled()
-                ? 'Ключи переписки будут подгружены из облака при входе.'
-                : 'Ключи переписки останутся только на этом устройстве.';
+                ? zt('Ключи переписки будут подгружены из облака при входе.')
+                : zt('Ключи переписки останутся только на этом устройстве.');
         }
         if (authError) authError.textContent = this.S.auth.error || '';
         if (loginBtn) loginBtn.textContent = this.S.auth.loading
-            ? 'Входим...'
-            : (this.S.auth.mode === 'register' ? 'Создать аккаунт' : 'Войти');
-        if (regBtn) regBtn.textContent = this.S.auth.mode === 'register' ? 'Уже есть аккаунт' : 'Создать аккаунт';
+            ? zt('Входим...')
+            : (this.S.auth.mode === 'register' ? zt('Создать аккаунт') : zt('Войти'));
+        if (regBtn) regBtn.textContent = this.S.auth.mode === 'register' ? zt('Уже есть аккаунт') : zt('Создать аккаунт');
         if (loginBtn) loginBtn.disabled = this.S.auth.loading;
         if (regBtn) regBtn.disabled = this.S.auth.loading;
         if (guestBtn) guestBtn.disabled = this.S.auth.loading;

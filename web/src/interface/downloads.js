@@ -56,7 +56,7 @@ ZaliMixin(ZaliInterface, class {
         if (pathEl) {
             pathEl.textContent = '';
             const text = document.createElement('bdi');
-            text.textContent = prefs.folder || 'Папка «Загрузки» по умолчанию';
+            text.textContent = prefs.folder || zt('Папка «Загрузки» по умолчанию');
             pathEl.appendChild(text);
             pathEl.title = prefs.folder || '';
         }
@@ -65,13 +65,13 @@ ZaliMixin(ZaliInterface, class {
         const help = document.getElementById('downloadSettingsHelp');
         if (help) {
             if (prefs.mode === 'ask') {
-                help.textContent = 'Перед каждым скачиванием открывается окно: вы сами выбираете, куда сохранить файл.';
+                help.textContent = zt('Перед каждым скачиванием открывается окно: вы сами выбираете, куда сохранить файл.');
             } else if (canPick) {
                 help.textContent = prefs.folder
-                    ? 'Файлы сохраняются сразу, без вопросов, в выбранную папку. Если файл с таким именем уже есть, к имени добавится номер.'
-                    : 'Файлы сохраняются сразу, без вопросов, в папку «Загрузки». Выберите свою папку кнопкой справа.';
+                    ? zt('Файлы сохраняются сразу, без вопросов, в выбранную папку. Если файл с таким именем уже есть, к имени добавится номер.')
+                    : zt('Файлы сохраняются сразу, без вопросов, в папку «Загрузки». Выберите свою папку кнопкой справа.');
             } else {
-                help.textContent = 'Файлы сохраняются сразу, без вопросов, в «Загрузки/ZaliMessenger».';
+                help.textContent = zt('Файлы сохраняются сразу, без вопросов, в «Загрузки/ZaliMessenger».');
             }
         }
     }
@@ -109,7 +109,7 @@ ZaliMixin(ZaliInterface, class {
             const path = String(res?.data?.path || '').trim();
             if (path) this.saveDownloadPrefs({ ...prefs, folder: path });
         } catch (error) {
-            this.addLogEntry?.({ type: 'WARN', msg: `Не удалось выбрать папку: ${error?.message || error}`, ts: new Date().toLocaleTimeString() });
+            this.addLogEntry?.({ type: 'WARN', msg: zt`Не удалось выбрать папку: ${error?.message || error}`, ts: new Date().toLocaleTimeString() });
         } finally {
             if (btn) btn.disabled = false;
         }
@@ -147,7 +147,7 @@ ZaliMixin(ZaliInterface, class {
                 res = await send(prefs.mode);
             } catch (error) {
                 if (error?.message !== 'folder_unavailable') throw error;
-                this.showToast?.({ title: 'Папка недоступна', text: 'Выберите, куда сохранить этот файл. Папку можно сменить в настройках.', tone: 'warn' });
+                this.showToast?.({ title: zt('Папка недоступна'), text: zt('Выберите, куда сохранить этот файл. Папку можно сменить в настройках.'), tone: 'warn' });
                 res = await send('ask');
                 if (!res?.data?.shared) this.playDownloadFx?.(anchor);
             }
@@ -155,12 +155,12 @@ ZaliMixin(ZaliInterface, class {
             if (data.shared) return true; // Android: открыт лист «Поделиться»
             if (prefs.mode === 'ask') this.playDownloadFx?.(anchor);
             const where = data.folder ? ` — ${data.folder}` : '';
-            this.showToast?.({ title: 'Файл сохранён', text: `${data.name || filename}${where}` });
+            this.showToast?.({ title: zt('Файл сохранён'), text: `${data.name || filename}${where}` });
             return true;
         } catch (error) {
             if (error?.message === 'cancelled') return false;
-            this.addLogEntry?.({ type: 'ERROR', msg: `Не удалось сохранить вложение: ${error?.message || error}`, ts: new Date().toLocaleTimeString() });
-            this.showToast?.({ title: 'Не удалось сохранить файл', text: String(error?.message || ''), tone: 'error' });
+            this.addLogEntry?.({ type: 'ERROR', msg: zt`Не удалось сохранить вложение: ${error?.message || error}`, ts: new Date().toLocaleTimeString() });
+            this.showToast?.({ title: zt('Не удалось сохранить файл'), text: String(error?.message || ''), tone: 'error' });
             return false;
         }
     }
@@ -175,7 +175,7 @@ ZaliMixin(ZaliInterface, class {
         const name = card.getAttribute('data-attachment-unavailable') || 'attachment';
         const found = this.findMessageById(card.closest('[data-message-id]')?.getAttribute('data-message-id'));
         if (!this.nativeSupports('downloadMessageAttachment') || !found?.msg?.id) {
-            this.showToast?.({ title: 'Файл пока не скачать', text: `${name}: подождите, пока подгрузится история, и попробуйте снова.`, tone: 'warn' });
+            this.showToast?.({ title: zt('Файл пока не скачать'), text: zt`${name}: подождите, пока подгрузится история, и попробуйте снова.`, tone: 'warn' });
             return false;
         }
         const msg = found.msg;
@@ -196,7 +196,7 @@ ZaliMixin(ZaliInterface, class {
         const label = card.querySelector('.file-message-size');
         const previousLabel = label ? label.textContent : '';
         card.classList.add('is-loading');
-        if (label) label.textContent = 'Скачивание…';
+        if (label) label.textContent = zt('Скачивание…');
         // Ход скачивания приходит оболочкой по requestId: кольцо — на иконке этой карточки.
         const requestId = `dl-${Date.now().toString(36)}-${Math.random().toString(16).slice(2, 10)}`;
         if (!this._transferCards) this._transferCards = new Map();
@@ -246,7 +246,7 @@ ZaliMixin(ZaliInterface, class {
         const data = res?.data || {};
         const url = String(data.url || '');
         if (!ZaliInterface.NATIVE_PLAYBACK_URL.test(url)) {
-            throw new Error('Видео не открылось');
+            throw new Error(zt('Видео не открылось'));
         }
         const attachment = this.normalizeAttachment({
             name: data.name || base.name,

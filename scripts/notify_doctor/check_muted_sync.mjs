@@ -68,5 +68,33 @@ console.log('\n──────── заглушённые чаты в си�
     check('совпадающий мут на первой синхронизации ничего не отправляет', !out.muted_chats, JSON.stringify(out.muted_chats));
 }
 
+console.log('\n──────── заглушённое не входит в общий счётчик\n');
+{
+    const { api } = makeClient({ alice: true, 's1:c1': true, 'g1:p1': true });
+    const text = (id) => ({ id, name: id, kind: 'text' });
+    Object.assign(api.S, {
+        servers: [
+            { id: 's1', name: 'S', channels: [text('c1'), text('c2')] },
+            { id: 'g1', name: 'G', space: { kind: 'group', postChannelId: 'p1' }, channels: [text('p1')] },
+        ],
+        unread: { alice: 5, bob: 2 },
+        channelUnread: { 's1:c1': 7, 's1:c2': 1, 'g1:p1': 4 },
+    });
+    let badge = null;
+    api.nativeSupports = (name) => name === 'taskbarBadge';
+    api.postNativeMessage = (msg) => { if (msg.type === 'SET_UNREAD_BADGE') badge = msg.count; };
+    api.syncHubSegmentBadges = () => {};
+    const totals = () => [api.computeTotalUnreadCount(), api.hubSegmentUnreadCount('dm'), api.hubSegmentUnreadCount('servers')].join(' ');
+    check('значок, «Чаты» и «Сервера» — без заглушённых лички, канала и группы', totals() === '3 2 1', totals(), totals());
+    check('у строки заглушённой группы числа нет, но оно не потеряно',
+        api.spaceUnread(api.S.servers[1]) === 0 && api.S.channelUnread['g1:p1'] === 4);
+    api.toggleMutePeer('alice');
+    check('снял мут — значок пересчитан сразу', badge === 8, `badge=${badge}`, 'badge=8');
+    api.toggleMuteChannel('s1', 'c2');
+    check('заглушил канал — его непрочитанное ушло из счётчика', badge === 7 && totals() === '7 7 0', `badge=${badge} ${totals()}`, totals());
+    api.mutedChatsSyncApply(JSON.stringify([]));
+    check('мут снят на другом устройстве — значок пересчитан', badge === 19, `badge=${badge}`, 'badge=19');
+}
+
 console.log(`\n${checks - failures}/${checks} проверок прошло`);
 process.exit(failures ? 1 : 0);

@@ -94,7 +94,7 @@ class PushMessagingService : FirebaseMessagingService() {
         val text = payload?.text.orEmpty()
         val shownText = when {
             spaceTitle.isEmpty() -> text
-            text.isBlank() && attachmentCount == 0 -> data["body"].orEmpty()
+            text.isBlank() && attachmentCount == 0 -> serverPushText(data["body"].orEmpty())
             isPost -> MessageNotifier.bodyFor(MessageNotifier.plainPost(text), attachmentCount)
             else -> "$shownSender: ${MessageNotifier.bodyFor(text, attachmentCount)}"
         }
@@ -259,5 +259,17 @@ class PushMessagingService : FirebaseMessagingService() {
 
         /** Большое вложение за отведённые секунды не скачать — лучше общее уведомление. */
         private const val MAX_PUSH_ARCHIVE_BYTES = 8L * 1024 * 1024
+    }
+}
+
+/** Тексты пушей сервер пишет по-русски (server/src/push.rs). */
+private fun serverPushText(text: String): String {
+    if (!L10n.english) return text
+    return when {
+        text == "Новое сообщение" -> "New message"
+        text == "Новый пост" -> "New post"
+        text.endsWith(": ответ на ваш комментарий") -> text.removeSuffix(": ответ на ваш комментарий") + ": reply to your comment"
+        text.endsWith(": новое сообщение") -> text.removeSuffix(": новое сообщение") + ": new message"
+        else -> text
     }
 }

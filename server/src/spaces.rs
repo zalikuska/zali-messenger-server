@@ -234,6 +234,7 @@ fn bad(message: &str) -> axum::response::Response {
 pub(crate) async fn create_space(
     State(state): State<Arc<AppState>>,
     AuthenticatedUser(owner): AuthenticatedUser,
+    lang: crate::lang::Lang,
     Json(payload): Json<CreateSpacePayload>,
 ) -> impl IntoResponse {
     let kind = payload.kind.trim().to_lowercase();
@@ -331,7 +332,7 @@ pub(crate) async fn create_space(
 
     // Каналы: группе — один чат; каналу — посты (пишут админы) и, по желанию, комментарии.
     let post_channel_id = format!("{server_id}-{}", if kind == "group" { "chat" } else { "posts" });
-    let post_name = if kind == "group" { "Чат" } else { "Посты" };
+    let post_name = if kind == "group" { lang.pick("Чат", "Chat") } else { lang.pick("Посты", "Posts") };
     let comments = kind == "channel" && payload.comments.unwrap_or(true);
     let comment_channel_id = comments.then(|| format!("{server_id}-comments"));
 
@@ -377,9 +378,10 @@ pub(crate) async fn create_space(
             .await?;
         }
         if let Some(comment_id) = comment_channel_id.as_deref() {
-            sqlx::query("INSERT INTO channels (id, server_id, name, topic, kind, position, created_at) VALUES (?, ?, 'Комментарии', '', 'text', 1, ?)")
+            sqlx::query("INSERT INTO channels (id, server_id, name, topic, kind, position, created_at) VALUES (?, ?, ?, '', 'text', 1, ?)")
                 .bind(comment_id)
                 .bind(&server_id)
+                .bind(lang.pick("Комментарии", "Comments"))
                 .bind(created_at)
                 .execute(&mut *tx)
                 .await?;

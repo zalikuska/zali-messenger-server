@@ -99,12 +99,12 @@ ZaliMixin(ZaliInterface, class {
             const res = await this.apiFetch(`${this.oauthRoute('/authorize/info')}?${request.toString()}`, { timeoutMs: 12000 });
             const data = await res.json().catch(() => null);
             if (!res.ok) {
-                state.error = data?.message || (res.status === 401 ? 'Войдите в Zali и откройте ссылку ещё раз.' : 'Сервер не принял запрос входа.');
+                state.error = data?.message || (res.status === 401 ? zt('Войдите в Zali и откройте ссылку ещё раз.') : zt('Сервер не принял запрос входа.'));
             } else {
                 info = data;
             }
         } catch (e) {
-            state.error = this.networkErrorText?.(e, 'Не удалось связаться с сервером') || 'Не удалось связаться с сервером';
+            state.error = this.networkErrorText?.(e, zt('Не удалось связаться с сервером')) || zt('Не удалось связаться с сервером');
         }
         state.info = info;
         const prompt = String(params.prompt || '');
@@ -158,17 +158,17 @@ ZaliMixin(ZaliInterface, class {
             box.innerHTML = `
                 <div class="oauth-consent-leaving" role="status">
                     <span class="oauth-consent-spinner" aria-hidden="true"></span>
-                    <h2 id="oauthConsentTitle">Возвращаем на ${esc(state.leaving)}</h2>
+                    <h2 id="oauthConsentTitle">${zt`Возвращаем на ${esc(state.leaving)}`}</h2>
                 </div>`;
             return;
         }
         if (!info) {
             box.innerHTML = `
                 <div class="coin-transfer-head">
-                    <h2 id="oauthConsentTitle">Не удалось войти через Zali</h2>
+                    <h2 id="oauthConsentTitle">${zt`Не удалось войти через Zali`}</h2>
                 </div>
                 <p class="email-dialog-text">${esc(state.error)}</p>
-                <div class="coin-transfer-actions"><button class="auth-btn primary" type="button" data-oauth="close">Понятно</button></div>`;
+                <div class="coin-transfer-actions"><button class="auth-btn primary" type="button" data-oauth="close">${zt`Понятно`}</button></div>`;
             box.querySelector('[data-oauth="close"]')?.focus();
             return;
         }
@@ -180,15 +180,15 @@ ZaliMixin(ZaliInterface, class {
         const rows = [];
         if (scopes.includes('profile')) {
             const name = shared.name && shared.name !== me ? ` · ${shared.name}` : '';
-            rows.push(this.oauthScopeRow('person', 'Ник, имя и аватар', `@${me}${name}`));
+            rows.push(this.oauthScopeRow('person', zt('Ник, имя и аватар'), `@${me}${name}`));
         }
         if (scopes.includes('email')) {
             rows.push(shared.email
-                ? this.oauthScopeRow('mail', 'Почта', shared.email)
-                : this.oauthScopeRow('mail', 'Почта', 'Не привязана — не передадим', true));
+                ? this.oauthScopeRow('mail', zt('Почта'), shared.email)
+                : this.oauthScopeRow('mail', zt('Почта'), zt('Не привязана — не передадим'), true));
         }
         if (!scopes.includes('profile')) {
-            rows.push(this.oauthScopeRow('id', 'Идентификатор аккаунта', 'Без ника и имени — только чтобы узнать вас в следующий раз'));
+            rows.push(this.oauthScopeRow('id', zt('Идентификатор аккаунта'), zt('Без ника и имени — только чтобы узнать вас в следующий раз')));
         }
         const homepage = client.homepage ? `<a class="oauth-consent-site" href="${esc(client.homepage)}" target="_blank" rel="noopener noreferrer">${esc(client.redirectHost || client.homepage)}</a>` : `<span class="oauth-consent-site">${esc(client.redirectHost)}</span>`;
         box.innerHTML = `
@@ -198,15 +198,15 @@ ZaliMixin(ZaliInterface, class {
                 <span class="oauth-me-tile">${this.renderAvatarHTML ? this.renderAvatarHTML(me, 'oauth-me-img') : esc(me.charAt(0).toUpperCase())}</span>
             </div>
             <div class="oauth-consent-head">
-                <h2 id="oauthConsentTitle">Войти в ${/[«»"]/.test(client.name || '') ? esc(client.name) : `«${esc(client.name)}»`} через Zali</h2>
-                <p>${homepage} · приложение @${esc(client.owner)}</p>
+                <h2 id="oauthConsentTitle">${zt`Войти в ${/[«»"]/.test(client.name || '') ? esc(client.name) : `«${esc(client.name)}»`} через Zali`}</h2>
+                <p>${zt`${homepage} · приложение @${esc(client.owner)}`}</p>
             </div>
             <div class="oauth-scope-list">${rows.join('')}</div>
-            <p class="oauth-consent-note">Переписка, контакты, ключи и монеты не передаются. Отозвать доступ можно в Настройки → Аккаунт → «Вход через Zali».</p>
+            <p class="oauth-consent-note">${zt`Переписка, контакты, ключи и монеты не передаются. Отозвать доступ можно в Настройки → Аккаунт → «Вход через Zali».`}</p>
             <div class="email-dialog-error${state.error ? ' is-shown' : ''}" role="alert">${esc(state.error)}</div>
             <div class="coin-transfer-actions oauth-consent-actions">
-                <button class="btn-flat" type="button" data-oauth="deny"${state.busy ? ' disabled' : ''}>Отмена</button>
-                <button class="auth-btn primary" type="button" data-oauth="allow"${state.busy ? ' disabled' : ''}>${state.busy ? 'Входим…' : (me.length <= 10 ? `Продолжить как ${esc(me)}` : 'Продолжить')}</button>
+                <button class="btn-flat" type="button" data-oauth="deny"${state.busy ? ' disabled' : ''}>${zt`Отмена`}</button>
+                <button class="auth-btn primary" type="button" data-oauth="allow"${state.busy ? ' disabled' : ''}>${state.busy ? zt('Входим…') : (me.length <= 10 ? zt`Продолжить как ${esc(me)}` : zt('Продолжить'))}</button>
             </div>`;
         if (!this.isMobileLayout?.()) box.querySelector('[data-oauth="allow"]')?.focus({ preventScroll: true });
     }
@@ -236,17 +236,17 @@ ZaliMixin(ZaliInterface, class {
                 timeoutMs: 12000,
             });
             const data = await res.json().catch(() => null);
-            if (!res.ok || !data?.redirect) throw new Error(data?.message || 'Сервер не принял решение. Попробуйте ещё раз.');
+            if (!res.ok || !data?.redirect) throw new Error(data?.message || zt('Сервер не принял решение. Попробуйте ещё раз.'));
             let host = '';
             try { host = new URL(data.redirect).host || state.info?.client?.redirectHost || ''; } catch (e) { host = state.info?.client?.redirectHost || ''; }
-            state.leaving = host || 'сайт';
+            state.leaving = host || zt('сайт');
             state.busy = true;
             this.renderOAuthConsent();
-            this.addLogEntry?.({ type: approve ? 'SUCCESS' : 'INFO', msg: approve ? `Вход через Zali: ${state.info?.client?.name || ''}` : 'Вход через Zali отменён', ts: new Date().toLocaleTimeString() });
+            this.addLogEntry?.({ type: approve ? 'SUCCESS' : 'INFO', msg: approve ? zt`Вход через Zali: ${state.info?.client?.name || ''}` : zt('Вход через Zali отменён'), ts: new Date().toLocaleTimeString() });
             location.assign(data.redirect);
         } catch (e) {
             state.busy = false;
-            state.error = String(e?.message || e || 'Не получилось');
+            state.error = String(e?.message || e || zt('Не получилось'));
             this.renderOAuthConsent();
         }
     }
@@ -294,16 +294,16 @@ ZaliMixin(ZaliInterface, class {
 
     oauthAgo(secs) {
         const diff = Math.max(0, Date.now() / 1000 - Number(secs || 0));
-        if (diff < 3600) return 'только что';
-        if (diff < 86400) return `${Math.floor(diff / 3600)} ч назад`;
-        return `${Math.floor(diff / 86400)} дн. назад`;
+        if (diff < 3600) return zt('только что');
+        if (diff < 86400) return zt`${Math.floor(diff / 3600)} ч назад`;
+        return zt`${Math.floor(diff / 86400)} дн. назад`;
     }
 
     oauthScopeLabel(scopes) {
         const names = [];
-        if (scopes.includes('profile')) names.push('профиль');
-        if (scopes.includes('email')) names.push('почта');
-        if (!names.length) names.push('только идентификатор');
+        if (scopes.includes('profile')) names.push(zt('профиль'));
+        if (scopes.includes('email')) names.push(zt('почта'));
+        if (!names.length) names.push(zt('только идентификатор'));
         return names.join(', ');
     }
 
@@ -323,16 +323,16 @@ ZaliMixin(ZaliInterface, class {
                         ${initialTile(g.name)}
                         <div class="email-row-text">
                             <strong>${esc(g.name)}</strong>
-                            <span>${host ? `${esc(host)} · ` : ''}${esc(this.oauthScopeLabel(g.scopes || []))} · вход ${esc(this.oauthAgo(g.lastUsedAt))}</span>
+                            <span>${zt`${host ? `${esc(host)} · ` : ''}${esc(this.oauthScopeLabel(g.scopes || []))} · вход ${esc(this.oauthAgo(g.lastUsedAt))}`}</span>
                         </div>
-                        <button class="btn-flat email-btn" type="button" data-oauth-revoke="${esc(g.clientId)}" data-oauth-name="${esc(g.name)}">Отозвать</button>
+                        <button class="btn-flat email-btn" type="button" data-oauth-revoke="${esc(g.clientId)}" data-oauth-name="${esc(g.name)}">${zt`Отозвать`}</button>
                     </div>`;
             }).join('') : `
                 <div class="email-row">
                     <span class="email-row-icon">${this.oauthIcon('link')}</span>
                     <div class="email-row-text">
-                        <strong>Пока ни одного сайта</strong>
-                        <span>Когда войдёте куда-нибудь кнопкой «Войти через Zali», сайт появится здесь.</span>
+                        <strong>${zt`Пока ни одного сайта`}</strong>
+                        <span>${zt`Когда войдёте куда-нибудь кнопкой «Войти через Zali», сайт появится здесь.`}</span>
                     </div>
                 </div>`;
             this.setHTMLIfChanged ? this.setHTMLIfChanged(grantsHost, html) : (grantsHost.innerHTML = html);
@@ -343,18 +343,18 @@ ZaliMixin(ZaliInterface, class {
                     ${initialTile(c.name)}
                     <div class="email-row-text">
                         <strong>${esc(c.name)}</strong>
-                        <span><code class="oauth-client-id">${esc(c.clientId)}</code> · ${c.public ? 'публичное, PKCE' : 'с секретом'}</span>
+                        <span><code class="oauth-client-id">${esc(c.clientId)}</code> · ${c.public ? zt('публичное, PKCE') : zt('с секретом')}</span>
                         <span class="oauth-app-uris">${(c.redirectUris || []).map(esc).join('<br>')}</span>
                     </div>
                     <div class="oauth-app-actions">
                         <button class="btn-flat email-btn" type="button" data-oauth-app="copy" data-id="${esc(c.clientId)}">ID</button>
-                        <button class="btn-flat email-btn" type="button" data-oauth-app="edit" data-id="${esc(c.clientId)}">Изменить</button>
-                        ${c.public ? '' : `<button class="btn-flat email-btn" type="button" data-oauth-app="secret" data-id="${esc(c.clientId)}">Секрет</button>`}
-                        <button class="btn-flat email-btn" type="button" data-oauth-app="delete" data-id="${esc(c.clientId)}">Удалить</button>
+                        <button class="btn-flat email-btn" type="button" data-oauth-app="edit" data-id="${esc(c.clientId)}">${zt`Изменить`}</button>
+                        ${c.public ? '' : `<button class="btn-flat email-btn" type="button" data-oauth-app="secret" data-id="${esc(c.clientId)}">${zt`Секрет`}</button>`}
+                        <button class="btn-flat email-btn" type="button" data-oauth-app="delete" data-id="${esc(c.clientId)}">${zt`Удалить`}</button>
                     </div>
                 </div>`).join('');
             const html = !data ? '' : `${list}
-                <button class="auth-btn primary email-link-btn" type="button" data-oauth-app="create">Зарегистрировать приложение</button>`;
+                <button class="auth-btn primary email-link-btn" type="button" data-oauth-app="create">${zt`Зарегистрировать приложение`}</button>`;
             this.setHTMLIfChanged ? this.setHTMLIfChanged(appsHost, html) : (appsHost.innerHTML = html);
         }
     }
@@ -367,9 +367,9 @@ ZaliMixin(ZaliInterface, class {
                 const btn = e.target.closest('[data-oauth-revoke]');
                 if (!btn || btn.disabled) return;
                 const ok = await this.confirmAction({
-                    title: `Отозвать доступ «${btn.dataset.oauthName}»?`,
-                    message: 'Сайт больше не получит ваши данные. Чтобы снова войти на нём через Zali, придётся разрешить вход заново.',
-                    confirmLabel: 'Отозвать',
+                    title: zt`Отозвать доступ «${btn.dataset.oauthName}»?`,
+                    message: zt('Сайт больше не получит ваши данные. Чтобы снова войти на нём через Zali, придётся разрешить вход заново.'),
+                    confirmLabel: zt('Отозвать'),
                 });
                 if (!ok) return;
                 btn.disabled = true;
@@ -378,7 +378,7 @@ ZaliMixin(ZaliInterface, class {
                     if (!res.ok && res.status !== 404) throw new Error(`HTTP ${res.status}`);
                 } catch (err) {
                     btn.disabled = false;
-                    this.addLogEntry?.({ type: 'ERROR', msg: 'Не удалось отозвать доступ', ts: new Date().toLocaleTimeString() });
+                    this.addLogEntry?.({ type: 'ERROR', msg: zt('Не удалось отозвать доступ'), ts: new Date().toLocaleTimeString() });
                     return;
                 }
                 await this.loadOAuthSettings();
@@ -404,18 +404,18 @@ ZaliMixin(ZaliInterface, class {
     async copyOAuthClientId(btn, id) {
         try {
             await navigator.clipboard.writeText(id);
-            btn.textContent = 'Скопировано';
+            btn.textContent = zt('Скопировано');
         } catch (e) {
-            btn.textContent = 'Не удалось';
+            btn.textContent = zt('Не удалось');
         }
         setTimeout(() => { if (btn.isConnected) btn.textContent = 'ID'; }, 1200);
     }
 
     async rotateOAuthSecret(client) {
         const ok = await this.confirmAction({
-            title: `Новый секрет для «${client.name}»?`,
-            message: 'Старый секрет перестанет работать сразу — замените его на сервере приложения.',
-            confirmLabel: 'Выпустить',
+            title: zt`Новый секрет для «${client.name}»?`,
+            message: zt('Старый секрет перестанет работать сразу — замените его на сервере приложения.'),
+            confirmLabel: zt('Выпустить'),
         });
         if (!ok) return;
         try {
@@ -423,27 +423,27 @@ ZaliMixin(ZaliInterface, class {
             const data = await res.json().catch(() => null);
             if (!res.ok || !data?.clientSecret) throw new Error('fail');
             await this.showSecretDialog({
-                title: 'Секрет приложения',
-                message: 'Показываем один раз. Храните его только на сервере приложения — не в коде страницы и не в мобильном приложении.',
+                title: zt('Секрет приложения'),
+                message: zt('Показываем один раз. Храните его только на сервере приложения — не в коде страницы и не в мобильном приложении.'),
                 secret: data.clientSecret,
             });
         } catch (e) {
-            this.addLogEntry?.({ type: 'ERROR', msg: 'Не удалось выпустить секрет', ts: new Date().toLocaleTimeString() });
+            this.addLogEntry?.({ type: 'ERROR', msg: zt('Не удалось выпустить секрет'), ts: new Date().toLocaleTimeString() });
         }
     }
 
     async deleteOAuthApp(client) {
         const ok = await this.confirmAction({
-            title: `Удалить «${client.name}»?`,
-            message: 'Вход через Zali на этом приложении перестанет работать у всех, выданные токены погаснут.',
-            confirmLabel: 'Удалить',
+            title: zt`Удалить «${client.name}»?`,
+            message: zt('Вход через Zali на этом приложении перестанет работать у всех, выданные токены погаснут.'),
+            confirmLabel: zt('Удалить'),
         });
         if (!ok) return;
         try {
             const res = await this.apiFetch(this.oauthRoute(`/clients/${encodeURIComponent(client.clientId)}`), { method: 'DELETE' });
             if (!res.ok && res.status !== 404) throw new Error(`HTTP ${res.status}`);
         } catch (e) {
-            this.addLogEntry?.({ type: 'ERROR', msg: 'Не удалось удалить приложение', ts: new Date().toLocaleTimeString() });
+            this.addLogEntry?.({ type: 'ERROR', msg: zt('Не удалось удалить приложение'), ts: new Date().toLocaleTimeString() });
         }
         await this.loadOAuthSettings();
     }
@@ -458,29 +458,29 @@ ZaliMixin(ZaliInterface, class {
         overlay.innerHTML = `
             <div class="coin-transfer-box email-dialog-box" role="dialog" aria-modal="true" aria-labelledby="oauthAppTitle">
                 <div class="coin-transfer-head">
-                    <h2 id="oauthAppTitle">${client ? 'Приложение' : 'Новое приложение'}</h2>
-                    <button class="avatar-crop-close" type="button" aria-label="Закрыть" data-oauth-dialog="close">×</button>
+                    <h2 id="oauthAppTitle">${client ? zt('Приложение') : zt('Новое приложение')}</h2>
+                    <button class="avatar-crop-close" type="button" aria-label="${zt`Закрыть`}" data-oauth-dialog="close">×</button>
                 </div>
                 <form class="email-dialog-form" novalidate>
-                    <p class="email-dialog-text">Сайт или приложение, где люди будут входить кнопкой «Войти через Zali». Настройки OpenID Connect для библиотеки: <code class="oauth-client-id">${esc(this.oauthDiscoveryUrl())}</code></p>
-                    <label class="email-dialog-label" for="oauthAppName">Название — его увидят на экране входа</label>
-                    <input id="oauthAppName" class="settings-input email-dialog-input" maxlength="48" value="${esc(client?.name || '')}" placeholder="Мой сайт">
-                    <label class="email-dialog-label" for="oauthAppHome">Сайт (необязательно)</label>
+                    <p class="email-dialog-text">${zt`Сайт или приложение, где люди будут входить кнопкой «Войти через Zali». Настройки OpenID Connect для библиотеки:`} <code class="oauth-client-id">${esc(this.oauthDiscoveryUrl())}</code></p>
+                    <label class="email-dialog-label" for="oauthAppName">${zt`Название — его увидят на экране входа`}</label>
+                    <input id="oauthAppName" class="settings-input email-dialog-input" maxlength="48" value="${esc(client?.name || '')}" placeholder="${zt`Мой сайт`}">
+                    <label class="email-dialog-label" for="oauthAppHome">${zt`Сайт (необязательно)`}</label>
                     <input id="oauthAppHome" class="settings-input email-dialog-input" type="url" inputmode="url" autocapitalize="none" spellcheck="false" maxlength="200" value="${esc(client?.homepage || '')}" placeholder="https://example.org">
-                    <label class="email-dialog-label" for="oauthAppUris">Адреса возврата — по одному в строке</label>
+                    <label class="email-dialog-label" for="oauthAppUris">${zt`Адреса возврата — по одному в строке`}</label>
                     <textarea id="oauthAppUris" class="settings-input email-dialog-input oauth-uris-input" rows="3" autocapitalize="none" spellcheck="false" placeholder="https://example.org/auth/callback">${esc((client?.redirectUris || []).join('\n'))}</textarea>
                     ${client ? '' : `
                     <label class="server-toggle settings-toggle oauth-public-toggle">
                         <input id="oauthAppPublic" type="checkbox">
                         <span>
-                            <strong>Без секрета (PKCE)</strong>
-                            <small>Для страниц без своего сервера и мобильных приложений: секрет там не спрятать</small>
+                            <strong>${zt`Без секрета (PKCE)`}</strong>
+                            <small>${zt`Для страниц без своего сервера и мобильных приложений: секрет там не спрятать`}</small>
                         </span>
                     </label>`}
                     <div class="email-dialog-error" data-oauth-error role="alert"></div>
                     <div class="coin-transfer-actions">
-                        <button class="btn-flat" type="button" data-oauth-dialog="close">Отмена</button>
-                        <button class="auth-btn primary" type="submit" data-oauth-primary>${client ? 'Сохранить' : 'Зарегистрировать'}</button>
+                        <button class="btn-flat" type="button" data-oauth-dialog="close">${zt`Отмена`}</button>
+                        <button class="auth-btn primary" type="submit" data-oauth-primary>${client ? zt('Сохранить') : zt('Зарегистрировать')}</button>
                     </div>
                 </form>
             </div>`;
@@ -510,16 +510,16 @@ ZaliMixin(ZaliInterface, class {
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(body),
                 });
-                if (!res.ok) throw new Error(await this.readApiError(res, 'Не удалось сохранить приложение'));
+                if (!res.ok) throw new Error(await this.readApiError(res, zt('Не удалось сохранить приложение')));
                 const data = await res.json();
                 close();
                 await this.loadOAuthSettings();
                 if (!client) {
                     await this.showSecretDialog({
-                        title: 'Приложение зарегистрировано',
+                        title: zt('Приложение зарегистрировано'),
                         message: data.clientSecret
-                            ? `client_id: ${data.clientId}. Ниже — секрет: показываем один раз, храните только на сервере приложения.`
-                            : 'Это client_id. Секрета нет: вход только с PKCE (S256).',
+                            ? zt`client_id: ${data.clientId}. Ниже — секрет: показываем один раз, храните только на сервере приложения.`
+                            : zt('Это client_id. Секрета нет: вход только с PKCE (S256).'),
                         secret: data.clientSecret || data.clientId,
                     });
                 }

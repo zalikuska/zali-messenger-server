@@ -40,13 +40,13 @@ ZaliMixin(ZaliInterface, class {
             // (непрочитанное) и главного действия (отправить), служебное
             // прячется до наведения или до проблемы. Слой CSS — в конце
             // web/style.css, раздел «DESIGN MODE: FOCUS».
-            { id: 'focus', label: 'Фокус', note: 'По умолчанию', hint: 'Спокойные поверхности и ясная иерархия: акцент только там, где он что-то значит.' },
+            { id: 'focus', label: zt('Фокус'), note: zt('По умолчанию'), hint: zt('Спокойные поверхности и ясная иерархия: акцент только там, где он что-то значит.') },
             // Тот же «Фокус» (вся иерархия и поверхности общие) плюс мягкое свечение:
             // ореол вокруг сплошных акцентов и рассеянный свет на фоне. Технически —
             // data-design-mode="focus" с добавкой data-design-glow="on", поэтому
             // каждое правило «Фокуса» работает и здесь без копий; слой свечения — в
             // конце web/style.css, раздел «DESIGN MODE: FOCUS GLOW».
-            { id: 'focus-glow', label: 'Фокус со свечением', note: '', hint: 'Тот же «Фокус», но акценты светятся мягким ореолом, а фон — рассеянным светом.' },
+            { id: 'focus-glow', label: zt('Фокус со свечением'), note: '', hint: zt('Тот же «Фокус», но акценты светятся мягким ореолом, а фон — рассеянным светом.') },
         ];
     }
 
@@ -574,7 +574,7 @@ ZaliMixin(ZaliInterface, class {
         const input = document.getElementById('inputSpatialSpread');
         if (input) { input.value = String(pct); input.disabled = !on; }
         const label = document.getElementById('spatialSpreadValue');
-        if (label) label.textContent = on ? `${pct}%` : 'выкл.';
+        if (label) label.textContent = on ? `${pct}%` : zt('выкл.');
         const box = document.getElementById('spatialSpreadBox');
         if (box) box.classList.toggle('is-off', !on);
         const spread = on ? this.spatialSpreadFor(3) : 0;
@@ -902,8 +902,8 @@ ZaliMixin(ZaliInterface, class {
             const speakers = devices.filter(d => d.kind === 'audiooutput');
             if (micSelect) {
                 const current = this.audioPrefs.micDeviceId;
-                micSelect.innerHTML = ['<option value="">Системный микрофон по умолчанию</option>']
-                    .concat(mics.map((d, i) => `<option value="${this.esc(d.deviceId)}"${d.bluetooth ? ' data-hint="ухудшит звук в наушниках"' : ''}>${this.esc(d.label || `Микрофон ${i + 1}`)}</option>`))
+                micSelect.innerHTML = [`<option value="">${zt`Системный микрофон по умолчанию`}</option>`]
+                    .concat(mics.map((d, i) => `<option value="${this.esc(d.deviceId)}"${d.bluetooth ? ` data-hint="${zt`ухудшит звук в наушниках`}"` : ''}>${this.esc(d.label || zt`Микрофон ${i + 1}`)}</option>`))
                     .join('');
                 micSelect.value = mics.some(d => d.deviceId === current) ? current : '';
             }
@@ -911,8 +911,8 @@ ZaliMixin(ZaliInterface, class {
                 const current = this.audioPrefs.speakerDeviceId;
                 const supported = typeof HTMLMediaElement !== 'undefined' && 'setSinkId' in HTMLMediaElement.prototype;
                 speakerSelect.disabled = !supported;
-                speakerSelect.innerHTML = ['<option value="">Системные динамики по умолчанию</option>']
-                    .concat(speakers.map((d, i) => `<option value="${this.esc(d.deviceId)}">${this.esc(d.label || `Динамики ${i + 1}`)}</option>`))
+                speakerSelect.innerHTML = [`<option value="">${zt`Системные динамики по умолчанию`}</option>`]
+                    .concat(speakers.map((d, i) => `<option value="${this.esc(d.deviceId)}">${this.esc(d.label || zt`Динамики ${i + 1}`)}</option>`))
                     .join('');
                 speakerSelect.value = speakers.some(d => d.deviceId === current) ? current : '';
             }
@@ -988,15 +988,15 @@ ZaliMixin(ZaliInterface, class {
         }
         if (!text) return;
         if (this._autostartError) {
-            text.textContent = `Автозапуск недоступен: ${this._autostartError}`;
+            text.textContent = zt`Автозапуск недоступен: ${this._autostartError}`;
         } else if (!status) {
-            text.textContent = 'Проверяем…';
+            text.textContent = zt('Проверяем…');
         } else if (status.blockedBySystem) {
-            text.textContent = 'Автозапуск выключен в Диспетчере задач (вкладка «Автозагрузка»). Включите переключатель, чтобы вернуть его.';
+            text.textContent = zt('Автозапуск выключен в Диспетчере задач (вкладка «Автозагрузка»). Включите переключатель, чтобы вернуть его.');
         } else if (status.enabled) {
-            text.textContent = 'После входа в Windows приложение запустится само и останется в трее. Закрыть его совсем можно через значок в трее → «Выход».';
+            text.textContent = zt('После входа в Windows приложение запустится само и останется в трее. Закрыть его совсем можно через значок в трее → «Выход».');
         } else {
-            text.textContent = 'Приложение не запускается само: пока вы его не откроете, сообщения и звонки не приходят.';
+            text.textContent = zt('Приложение не запускается само: пока вы его не откроете, сообщения и звонки не приходят.');
         }
     }
 
@@ -1028,7 +1028,7 @@ ZaliMixin(ZaliInterface, class {
 
     currentAppVersionLabel() {
         const version = String(window.__ZALI_NATIVE_APP_VERSION || '').trim();
-        return version ? `v${version}` : 'веб-версия';
+        return version ? `v${version}` : zt('веб-версия');
     }
 
     renderUpdateSettings() {
@@ -1040,22 +1040,22 @@ ZaliMixin(ZaliInterface, class {
         if (btn) btn.disabled = !supported || !!this._checkingForUpdates;
         if (!statusText) return;
         if (this._checkingForUpdates) {
-            statusText.textContent = 'Проверяем…';
+            statusText.textContent = zt('Проверяем…');
             return;
         }
         if (!supported) {
-            statusText.textContent = 'Проверка версии доступна в приложении для macOS, Windows и Android.';
+            statusText.textContent = zt('Проверка версии доступна в приложении для macOS, Windows и Android.');
             return;
         }
         const status = this.S.updateStatus || {};
         if (status.available) {
-            statusText.textContent = `Доступно обновление v${status.version}. Открыть карточку в Хабе, чтобы установить.`;
+            statusText.textContent = zt`Доступно обновление v${status.version}. Открыть карточку в Хабе, чтобы установить.`;
         } else if (this._lastUpdateCheckFailed) {
-            statusText.textContent = 'Не удалось проверить обновления — нет связи с сервером. Попробуйте ещё раз.';
+            statusText.textContent = zt('Не удалось проверить обновления — нет связи с сервером. Попробуйте ещё раз.');
         } else if (this._lastUpdateCheckAt) {
-            statusText.textContent = 'У вас установлена последняя версия.';
+            statusText.textContent = zt('У вас установлена последняя версия.');
         } else {
-            statusText.textContent = 'Нажмите «Проверить обновления», чтобы узнать, есть ли новая версия.';
+            statusText.textContent = zt('Нажмите «Проверить обновления», чтобы узнать, есть ли новая версия.');
         }
     }
 
@@ -1108,12 +1108,12 @@ ZaliMixin(ZaliInterface, class {
     // по умолчанию звучит ровно то, что выбрано стендом.
     voiceFxControls() {
         return [
-            { key: 'nsStrength', label: 'Сила шумоподавления', min: 0, max: 100, step: 5, def: 100, unit: '%', needs: 'ns', hint: 'Чем ниже, тем меньше шума срезается: фон остаётся, голос звучит естественнее' },
-            { key: 'gateSensitivity', label: 'Чувствительность отсечения', min: 0, max: 100, step: 5, def: 50, unit: '%', needs: 'gate', hint: 'Выше — тихая речь и концы слов не отсекаются, но пропускается больше шума' },
-            { key: 'gateHoldMs', label: 'Удержание после речи', min: 0, max: 1000, step: 50, def: 300, unit: ' мс', needs: 'gate', hint: 'Сколько отсечение остаётся открытым после слова — паузы между словами не рвутся' },
-            { key: 'gateDepthDb', label: 'Глубина отсечения', min: 0, max: 60, step: 5, def: 40, unit: ' дБ', needs: 'gate', hint: 'Насколько тише становятся паузы. Под сильным шумом глубина уменьшается сама' },
-            { key: 'voiceCompression', label: 'Сжатие голоса', min: 0, max: 100, step: 5, def: 100, unit: '%', needs: 'agc', hint: 'Выше — голос ровнее и не теряется на фоне игры, как в Discord; ниже — живее и выразительнее, громкое и тихое звучат как есть' },
-            { key: 'agcTargetDb', label: 'Уровень голоса', min: -36, max: -12, step: 1, def: -18, unit: ' дБ', needs: 'agc', hint: 'К какой громкости выравнивается ваш голос; выше — собеседники слышат громче' },
+            { key: 'nsStrength', label: zt('Сила шумоподавления'), min: 0, max: 100, step: 5, def: 100, unit: '%', needs: 'ns', hint: zt('Чем ниже, тем меньше шума срезается: фон остаётся, голос звучит естественнее') },
+            { key: 'gateSensitivity', label: zt('Чувствительность отсечения'), min: 0, max: 100, step: 5, def: 50, unit: '%', needs: 'gate', hint: zt('Выше — тихая речь и концы слов не отсекаются, но пропускается больше шума') },
+            { key: 'gateHoldMs', label: zt('Удержание после речи'), min: 0, max: 1000, step: 50, def: 300, unit: zt(' мс'), needs: 'gate', hint: zt('Сколько отсечение остаётся открытым после слова — паузы между словами не рвутся') },
+            { key: 'gateDepthDb', label: zt('Глубина отсечения'), min: 0, max: 60, step: 5, def: 40, unit: zt(' дБ'), needs: 'gate', hint: zt('Насколько тише становятся паузы. Под сильным шумом глубина уменьшается сама') },
+            { key: 'voiceCompression', label: zt('Сжатие голоса'), min: 0, max: 100, step: 5, def: 100, unit: '%', needs: 'agc', hint: zt('Выше — голос ровнее и не теряется на фоне игры, как в Discord; ниже — живее и выразительнее, громкое и тихое звучат как есть') },
+            { key: 'agcTargetDb', label: zt('Уровень голоса'), min: -36, max: -12, step: 1, def: -18, unit: zt(' дБ'), needs: 'agc', hint: zt('К какой громкости выравнивается ваш голос; выше — собеседники слышат громче') },
         ];
     }
 
@@ -1279,8 +1279,8 @@ ZaliMixin(ZaliInterface, class {
         const help = document.getElementById('voiceFxHelp');
         if (help) {
             help.textContent = native
-                ? 'Применяется сразу, в том числе во время звонка. «Только мой голос», отсечение и «Уровень голоса» работают вместе с шумоподавлением. Значения по умолчанию подобраны по тестам — менять их стоит, только если что-то звучит не так.'
-                : 'Здесь доступны только эхо-, шумо- и усиление: подавление выполняет браузер или система. «Только мой голос», отсечение, сила шумодава и уровень голоса работают в приложении для Mac и Windows.';
+                ? zt('Применяется сразу, в том числе во время звонка. «Только мой голос», отсечение и «Уровень голоса» работают вместе с шумоподавлением. Значения по умолчанию подобраны по тестам — менять их стоит, только если что-то звучит не так.')
+                : zt('Здесь доступны только эхо-, шумо- и усиление: подавление выполняет браузер или система. «Только мой голос», отсечение, сила шумодава и уровень голоса работают в приложении для Mac и Windows.');
         }
     }
 
@@ -1304,7 +1304,7 @@ ZaliMixin(ZaliInterface, class {
         let ctx = null;
         try {
             const AudioCtx = window.AudioContext || window.webkitAudioContext;
-            if (!AudioCtx) throw new Error('Воспроизведение звука здесь недоступно');
+            if (!AudioCtx) throw new Error(zt('Воспроизведение звука здесь недоступно'));
             const callStream = this.voice?.localStream || null;
             const callTrack = callStream?.getAudioTracks?.()[0] || null;
             let track = null;
@@ -1315,7 +1315,7 @@ ZaliMixin(ZaliInterface, class {
                 ownStream = (await this.tryNativeMicStream?.())
                     || await navigator.mediaDevices.getUserMedia({ audio: this.micAudioConstraints(), video: false });
                 track = ownStream.getAudioTracks()[0];
-                if (!track) throw new Error('Микрофон не отдал звук');
+                if (!track) throw new Error(zt('Микрофон не отдал звук'));
             }
             // Те же 48 кГц, что у звонка (voice_media.js createVoiceAudioContext): иначе «Послушать себя»
             // при Bluetooth-гарнитуре в телефонном режиме играет в 16 кГц и сам звучит «из бочки».
@@ -1379,7 +1379,7 @@ ZaliMixin(ZaliInterface, class {
         if (!btn) return;
         const starting = !!this._selfListenStarting && !this._selfListen;
         const on = !!this._selfListen;
-        btn.textContent = starting ? 'Включаем…' : (on ? 'Остановить прослушивание' : 'Послушать себя');
+        btn.textContent = starting ? zt('Включаем…') : (on ? zt('Остановить прослушивание') : zt('Послушать себя'));
         btn.classList.toggle('is-listening', on);
         btn.disabled = starting;
         btn.setAttribute('aria-pressed', on ? 'true' : 'false');
@@ -1435,7 +1435,7 @@ ZaliMixin(ZaliInterface, class {
             this.ensureMeterEntry('local', this.voice.localStream);
             this.voiceTrace('mic-switched', { deviceId: this.audioPrefs.micDeviceId || 'default' }, 'SUCCESS');
         } catch (error) {
-            this.addLogEntry({ type: 'ERROR', msg: error?.message || 'Не удалось переключить микрофон', ts: new Date().toLocaleTimeString() });
+            this.addLogEntry({ type: 'ERROR', msg: error?.message || zt('Не удалось переключить микрофон'), ts: new Date().toLocaleTimeString() });
             this.voiceTrace('mic-switch-failed', { error: error?.message || String(error) }, 'ERROR');
         }
     }
@@ -1471,10 +1471,10 @@ ZaliMixin(ZaliInterface, class {
 
     hubSegmentCatalog() {
         return [
-            { id: 'dm', label: 'ЛС', eyebrow: 'Direct', description: 'Личные диалоги и контакты' },
-            { id: 'servers', label: 'Сервера', eyebrow: 'Guilds', description: 'Каналы, роли и сообщества' },
-            { id: 'zalicoin', label: 'ZaliCoin', eyebrow: 'Economy', description: 'Баланс и переводы ZaliCoin' },
-            { id: 'map', label: 'Карта', eyebrow: 'Map', description: 'Геопозиция в кругах близких' },
+            { id: 'dm', label: zt('ЛС'), eyebrow: 'Direct', description: zt('Личные диалоги и контакты') },
+            { id: 'servers', label: zt('Сервера'), eyebrow: 'Guilds', description: zt('Каналы, роли и сообщества') },
+            { id: 'zalicoin', label: 'ZaliCoin', eyebrow: 'Economy', description: zt('Баланс и переводы ZaliCoin') },
+            { id: 'map', label: zt('Карта'), eyebrow: 'Map', description: zt('Геопозиция в кругах близких') },
         ];
     }
 
@@ -1595,7 +1595,7 @@ ZaliMixin(ZaliInterface, class {
         const items = this.normalizeUiV2Segments(this.uiV2Segments)
             .map(id => catalog.get(id))
             .filter(Boolean);
-        items.push({ id: 'hub', label: 'Хаб', eyebrow: 'Home', description: 'Новости и подприложения' });
+        items.push({ id: 'hub', label: zt('Хаб'), eyebrow: 'Home', description: zt('Новости и подприложения') });
         const signature = items.map(item => item.id).join('|');
         const hasStableButtons = nav.dataset.segmentSignature === signature
             && nav.querySelector('.hub-segment-indicator')
@@ -1633,8 +1633,7 @@ ZaliMixin(ZaliInterface, class {
     hubSegmentUnreadCount(id) {
         // Группы и каналы лежат во вкладке «Чаты»: их непрочитанное считается там, а не у «Серверов» (spaces.js).
         if (id === 'dm') {
-            return Object.values(this.S.unread || {}).reduce((sum, value) => sum + Number(value || 0), 0)
-                + this.spaceUnreadSplit().spaces;
+            return this.dmUnreadTotal() + this.spaceUnreadSplit().spaces;
         }
         if (id === 'servers') {
             return this.spaceUnreadSplit().servers;

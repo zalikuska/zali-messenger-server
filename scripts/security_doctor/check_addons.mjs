@@ -24,6 +24,7 @@ const RUNTIME_PATH = 'web/src/interface/addons_runtime.js';
 function loadSdkSource() {
     const sandbox = { window: {} };
     vm.createContext(sandbox);
+    vm.runInContext(readFileSync('web/src/modules/i18n.js', 'utf8'), sandbox, { filename: 'web/src/modules/i18n.js' });
     vm.runInContext(readFileSync('web/src/modules/addon_sdk.js', 'utf8'), sandbox, { filename: 'web/src/modules/addon_sdk.js' });
     return sandbox.window.ZaliAddonSdk.source();
 }
@@ -32,6 +33,7 @@ function loadFormat() {
     const sandbox = { window: {}, TextEncoder, TextDecoder, crypto: webcrypto, atob, btoa };
     sandbox.globalThis = sandbox;
     vm.createContext(sandbox);
+    vm.runInContext(readFileSync('web/src/modules/i18n.js', 'utf8'), sandbox, { filename: 'web/src/modules/i18n.js' });
     vm.runInContext(readFileSync(FORMAT_PATH, 'utf8'), sandbox, { filename: FORMAT_PATH });
     return sandbox.window.ZaliAddonFormat;
 }
@@ -229,7 +231,7 @@ section('permissions (web/src/interface/addons_permissions.js)');
         /addonSaveFile[\s\S]{0,120}?addonRequireVisible/.test(src)
         && /addonMicStart[\s\S]{0,200}?addonRequireVisible/.test(src)
         && /addonClipboardWrite[\s\S]{0,300}?addonRequireVisible/.test(src));
-    record('notifications carry the addon\'s name, not a chat sender', /const sender = `Аддон «\$\{instance\.manifest\.name\}»`/.test(src));
+    record('notifications carry the addon\'s name, not a chat sender', /const sender = zt`Аддон «\$\{instance\.manifest\.name\}»`/.test(src));
     record('the microphone is released when the addon stops',
         /addonStopRecorder\(instance\) \{[\s\S]{0,400}?getTracks\(\)\.forEach\(t => t\.stop\(\)\)/.test(src)
         && /stopAddon[\s\S]{0,300}?addonStopRecorder/.test(read(RUNTIME_PATH))
@@ -259,7 +261,7 @@ section('elevated permissions (native shells)');
     const swiftOpen = swiftCases.filter(c => !/^\S+":\s*\n\s*(_ = )?(let s = )?try session\(dict, /.test(c)).map(c => c.split('"')[0]);
     record('macOS: every fs/system/backend operation runs inside a session', swiftCases.length >= 10 && swiftOpen.length === 0, swiftOpen.join(', '));
     record('the default button of the system dialog is the safe one',
-        /MB_DEFBUTTON2/.test(read('apps/windows/src/native.rs')) && /addButton\(withTitle: "Отмена"\)\s*\n\s*alert\.addButton\(withTitle: action\)/.test(swift));
+        /MB_DEFBUTTON2/.test(read('apps/windows/src/native.rs')) && /addButton\(withTitle: L\("Отмена", "Cancel"\)\)\s*\n\s*alert\.addButton\(withTitle: action\)/.test(swift));
 }
 
 section('packer and example addons');

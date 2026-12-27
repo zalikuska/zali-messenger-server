@@ -421,7 +421,9 @@ pub struct LabelMask {
     pub alpha: Vec<u8>,
 }
 
-pub const PLATE_TEXT: &str = "Владелец трансляции скрыл это приложение";
+pub fn plate_text() -> &'static str {
+    crate::native::l10n::l("Владелец трансляции скрыл это приложение", "The presenter has hidden this app")
+}
 const PLATE_Y: u8 = 30;
 const PLATE_TEXT_Y: u8 = 205;
 

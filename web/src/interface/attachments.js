@@ -229,7 +229,7 @@ ZaliMixin(ZaliInterface, class {
         return new Promise((resolve, reject) => {
             const reader = new FileReader();
             reader.onload = () => resolve(String(reader.result || ''));
-            reader.onerror = () => reject(reader.error || new Error('Не удалось прочитать файл'));
+            reader.onerror = () => reject(reader.error || new Error(zt('Не удалось прочитать файл')));
             reader.readAsDataURL(file);
         });
     }
@@ -336,7 +336,7 @@ ZaliMixin(ZaliInterface, class {
                 const attachment = await this.fileToAttachment(file);
                 await this.sendInputMessage({ attachments: [attachment] });
             } catch (e) {
-                this.addLogEntry?.({ type: 'WARN', msg: `Стикер не отправлен: ${e?.message || e}`, ts: new Date().toLocaleTimeString() });
+                this.addLogEntry?.({ type: 'WARN', msg: zt`Стикер не отправлен: ${e?.message || e}`, ts: new Date().toLocaleTimeString() });
             }
         }
         if (files.length === 0) return;
@@ -349,7 +349,7 @@ ZaliMixin(ZaliInterface, class {
             try {
                 attachments.push(await this.fileToAttachment(file));
             } catch (e) {
-                this.showToast?.({ title: 'Не удалось подготовить файл', text: `${file?.name || 'Файл'}: ${e?.message || e}`, tone: 'error' });
+                this.showToast?.({ title: zt('Не удалось подготовить файл'), text: `${file?.name || zt('Файл')}: ${e?.message || e}`, tone: 'error' });
             }
         }
         if (attachments.length === 0) return;
@@ -380,14 +380,14 @@ ZaliMixin(ZaliInterface, class {
         }
         if (rejected.length) {
             const limitLabel = this.formatFileSize(ZaliInterface.MAX_UPLOAD_BYTES);
-            const names = rejected.slice(0, 2).map(file => file?.name || 'файл').join(', ');
-            const more = rejected.length > 2 ? ` и ещё ${rejected.length - 2}` : '';
+            const names = rejected.slice(0, 2).map(file => file?.name || zt('файл')).join(', ');
+            const more = rejected.length > 2 ? zt` и ещё ${rejected.length - 2}` : '';
             this.showToast?.({
-                title: rejected.length === 1 ? 'Файл слишком большой' : 'Файлы слишком большие',
-                text: `${names}${more} не прикреплено: в одном сообщении можно отправить до ${limitLabel}.`,
+                title: rejected.length === 1 ? zt('Файл слишком большой') : zt('Файлы слишком большие'),
+                text: zt`${names}${more} не прикреплено: в одном сообщении можно отправить до ${limitLabel}.`,
                 tone: 'error',
             });
-            this.addLogEntry?.({ type: 'WARN', msg: `Вложение отклонено по размеру (${rejected.length} шт., лимит ${limit} Б)`, ts: new Date().toLocaleTimeString() });
+            this.addLogEntry?.({ type: 'WARN', msg: zt`Вложение отклонено по размеру (${rejected.length} шт., лимит ${limit} Б)`, ts: new Date().toLocaleTimeString() });
         }
         return accepted;
     }
@@ -399,7 +399,7 @@ ZaliMixin(ZaliInterface, class {
         const stageId = `st_${Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('')}`;
         const chunk = ZaliInterface.STAGE_CHUNK_BYTES;
         if (file.size > 16 * 1024 * 1024) {
-            this.showToast?.({ title: 'Готовим файл', text: `${file.name} — подождите несколько секунд.`, timeoutMs: 3000 });
+            this.showToast?.({ title: zt('Готовим файл'), text: zt`${file.name} — подождите несколько секунд.`, timeoutMs: 3000 });
         }
         try {
             for (let index = 0; index * chunk < file.size; index += 1) {
@@ -417,7 +417,7 @@ ZaliMixin(ZaliInterface, class {
         return new Promise((resolve, reject) => {
             const reader = new FileReader();
             reader.onload = () => resolve(String(reader.result || '').split(',', 2)[1] || '');
-            reader.onerror = () => reject(reader.error || new Error('Не удалось прочитать файл'));
+            reader.onerror = () => reject(reader.error || new Error(zt('Не удалось прочитать файл')));
             reader.readAsDataURL(blob);
         });
     }
@@ -455,7 +455,7 @@ ZaliMixin(ZaliInterface, class {
         wrap.innerHTML = this.S.draftAttachments.map(att => {
             const thumb = this.renderAttachmentPreview(att, true);
             return `<div class="draft-att" data-att-id="${this.esc(att.id)}">
-                <button class="draft-att-remove" type="button" data-att-id="${this.esc(att.id)}" title="Удалить вложение">×</button>
+                <button class="draft-att-remove" type="button" data-att-id="${this.esc(att.id)}" title="${zt`Удалить вложение`}">×</button>
                 ${thumb}
                 <div class="draft-att-name">${this.esc(att.name)}</div>
             </div>`;
@@ -924,7 +924,7 @@ ZaliMixin(ZaliInterface, class {
             ${this.renderFileIcon(attachment.name)}
             <span class="file-message-info">
                 <span class="file-message-name">${this.esc(attachment.name)}</span>
-                <span class="file-message-size">${this.esc(this.formatFileSize(attachment.size))} · нажмите, чтобы скачать</span>
+                <span class="file-message-size">${zt`${this.esc(this.formatFileSize(attachment.size))} · нажмите, чтобы скачать`}</span>
             </span>
         </div>`;
             }

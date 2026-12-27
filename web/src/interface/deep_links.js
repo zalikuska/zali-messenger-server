@@ -103,10 +103,10 @@ ZaliMixin(ZaliInterface, class {
             sessionStorage.setItem(key, '1');
         } catch (e) { /* без хранилища спросим один раз за загрузку */ }
         const ok = await this.confirmAction({
-            title: 'Открыть в приложении Zali?',
-            message: 'Если приложение установлено, ссылка откроется в нём.',
-            confirmLabel: 'Открыть',
-            cancelLabel: 'Остаться здесь',
+            title: zt('Открыть в приложении Zali?'),
+            message: zt('Если приложение установлено, ссылка откроется в нём.'),
+            confirmLabel: zt('Открыть'),
+            cancelLabel: zt('Остаться здесь'),
             danger: false,
         });
         if (!ok) return;
@@ -189,10 +189,10 @@ ZaliMixin(ZaliInterface, class {
         }
         if (confirm) {
             const ok = await this.confirmAction({
-                title: 'Вступить на сервер?',
-                message: 'Вы открыли ссылку-приглашение. После вступления сервер появится в вашем списке.',
-                confirmLabel: 'Вступить',
-                cancelLabel: 'Отмена',
+                title: zt('Вступить на сервер?'),
+                message: zt('Вы открыли ссылку-приглашение. После вступления сервер появится в вашем списке.'),
+                confirmLabel: zt('Вступить'),
+                cancelLabel: zt('Отмена'),
                 danger: false,
             });
             if (!ok) return false;
@@ -215,26 +215,26 @@ ZaliMixin(ZaliInterface, class {
             }
             if (!res.ok) {
                 const hint = {
-                    403: 'Сервер закрытый: вступить можно только по ссылке-приглашению.',
-                    404: 'Ссылка не найдена. Возможно, приглашение отозвано.',
-                    410: 'Приглашение истекло или уже использовано максимальное число раз.',
+                    403: zt('Сервер закрытый: вступить можно только по ссылке-приглашению.'),
+                    404: zt('Ссылка не найдена. Возможно, приглашение отозвано.'),
+                    410: zt('Приглашение истекло или уже использовано максимальное число раз.'),
                 }[res.status];
-                throw new Error(hint || (await res.text()) || 'Не удалось вступить по ссылке');
+                throw new Error(hint || (await res.text()) || zt('Не удалось вступить по ссылке'));
             }
             const data = await res.json();
             await this.loadServers({ silent: true });
             this.closeServerOverlay?.();
             if (data?.serverId) this.setActiveServer(data.serverId, { persist: true });
-            this.addLogEntry({ type: 'SUCCESS', msg: 'Вход по ссылке успешен', ts: new Date().toLocaleTimeString() });
+            this.addLogEntry({ type: 'SUCCESS', msg: zt('Вход по ссылке успешен'), ts: new Date().toLocaleTimeString() });
             return true;
         } catch (err) {
-            const message = String(err?.message || 'Не удалось вступить по ссылке');
+            const message = String(err?.message || zt('Не удалось вступить по ссылке'));
             this.addLogEntry({ type: 'ERROR', msg: message, ts: new Date().toLocaleTimeString() });
             await this.confirmAction({
-                title: 'Не удалось вступить',
+                title: zt('Не удалось вступить'),
                 message,
-                confirmLabel: 'Понятно',
-                cancelLabel: 'Закрыть',
+                confirmLabel: zt('Понятно'),
+                cancelLabel: zt('Закрыть'),
                 danger: false,
             });
             return false;

@@ -33,6 +33,7 @@ use crate::{
         password_policy_error, rate_allow, rate_bucket_ip, verify_password, AuthenticatedUser,
     },
     mail_templates,
+    lang::Lang,
     mailer::OutgoingMail,
     AppState,
 };
@@ -444,6 +445,7 @@ pub(crate) struct StartLinkPayload {
 pub(crate) async fn start_email_link(
     State(state): State<Arc<AppState>>,
     AuthenticatedUser(username): AuthenticatedUser,
+    lang: Lang,
     Json(payload): Json<StartLinkPayload>,
 ) -> Response {
     if !state.mailer.enabled() {
@@ -499,10 +501,10 @@ pub(crate) async fn start_email_link(
             return internal();
         }
     }
-    send_link_code(&state, &username, &email).await
+    send_link_code(&state, &username, &email, lang).await
 }
 
-async fn send_link_code(state: &Arc<AppState>, username: &str, email: &str) -> Response {
+async fn send_link_code(state: &Arc<AppState>, username: &str, email: &str, lang: Lang) -> Response {
     let account_key = format!("acct:{PURPOSE_LINK}:{}", username.to_lowercase());
     let address_key = format!("to:{email}");
     match within_hourly_budget(
@@ -525,7 +527,7 @@ async fn send_link_code(state: &Arc<AppState>, username: &str, email: &str) -> R
             return internal();
         }
     };
-    let mail = OutgoingMail::new(email, "email_link_code", mail_templates::link_code(username, &code, CODE_TTL_SECS as u64));
+    let mail = OutgoingMail::new(email, "email_link_code", mail_templates::link_code(lang, username, &code, CODE_TTL_SECS as u64));
     if !state.mailer.enqueue(mail) {
         delete_challenge(state, username, PURPOSE_LINK).await;
         return text(StatusCode::SERVICE_UNAVAILABLE, "Не удалось поставить письмо в очередь. Попробуйте ещё раз.");
@@ -542,6 +544,7 @@ async fn send_link_code(state: &Arc<AppState>, username: &str, email: &str) -> R
 pub(crate) async fn resend_email_link(
     State(state): State<Arc<AppState>>,
     AuthenticatedUser(username): AuthenticatedUser,
+    lang: Lang,
 ) -> Response {
     if !state.mailer.enabled() {
         return mail_disabled();
@@ -558,7 +561,7 @@ pub(crate) async fn resend_email_link(
     if wait > 0 {
         return too_many(&format!("Повторить можно через {wait} с."));
     }
-    send_link_code(&state, &username, &challenge.email).await
+    send_link_code(&state, &username, &challenge.email, lang).await
 }
 
 #[derive(Deserialize)]
@@ -571,6 +574,7 @@ pub(crate) async fn confirm_email_link(
     State(state): State<Arc<AppState>>,
     AuthenticatedUser(username): AuthenticatedUser,
     ConnectInfo(remote_addr): ConnectInfo<SocketAddr>,
+    lang: Lang,
     headers: HeaderMap,
     Json(payload): Json<CodePayload>,
 ) -> Response {
@@ -641,7 +645,7 @@ pub(crate) async fn confirm_email_link(
     // Коды сброса, ушедшие на прежний адрес, больше не должны открывать аккаунт.
     delete_challenge(&state, &username, PURPOSE_RESET).await;
     if let Some(old) = previous.filter(|old| *old != challenge.email) {
-        let notice = OutgoingMail::new(&old, "email_changed_notice", mail_templates::email_changed_notice(&username, &challenge.email));
+        let notice = OutgoingMail::new(&old, "email_changed_notice", mail_templates::email_changed_notice(lang, &username, &challenge.email));
         state.mailer.enqueue(notice);
     }
     info!("Почта подтверждена: {} → {}", username, mail_templates::mask_email(&challenge.email));
@@ -688,6 +692,7 @@ pub(crate) struct ResetStartPayload {
 pub(crate) async fn start_password_reset(
     State(state): State<Arc<AppState>>,
     ConnectInfo(remote_addr): ConnectInfo<SocketAddr>,
+    lang: Lang,
     headers: HeaderMap,
     Json(payload): Json<ResetStartPayload>,
 ) -> Response {
@@ -713,7 +718,7 @@ pub(crate) async fn start_password_reset(
     // времени выдавать, есть ли такой аккаунт и привязана ли к нему почта.
     let worker = Arc::clone(&state);
     tokio::spawn(async move {
-        if let Err(e) = send_reset_code(&worker, &login).await {
+        if let Err(e) = send_reset_code(&worker, &login, lang).await {
             error!("Сброс пароля: {}", e);
         }
     });
@@ -727,7 +732,7 @@ pub(crate) async fn start_password_reset(
         .into_response()
 }
 
-async fn send_reset_code(state: &Arc<AppState>, login: &str) -> Result<(), sqlx::Error> {
+async fn send_reset_code(state: &Arc<AppState>, login: &str, lang: Lang) -> Result<(), sqlx::Error> {
     let Some((username, Some(email))) = find_account(state, login).await? else {
         return Ok(());
     };
@@ -748,7 +753,7 @@ async fn send_reset_code(state: &Arc<AppState>, login: &str) -> Result<(), sqlx:
         return Ok(());
     }
     let code = issue_challenge(state, &username, PURPOSE_RESET, &email).await?;
-    let mail = OutgoingMail::new(&email, "password_reset_code", mail_templates::reset_code(&username, &code, CODE_TTL_SECS as u64));
+    let mail = OutgoingMail::new(&email, "password_reset_code", mail_templates::reset_code(lang, &username, &code, CODE_TTL_SECS as u64));
     if state.mailer.enqueue(mail) {
         record_send(state, &[&account_key, &address_key]).await;
         info!("Код сброса пароля отправлен: {} → {}", username, mail_templates::mask_email(&email));
@@ -866,6 +871,7 @@ pub(crate) struct ResetCompletePayload {
 pub(crate) async fn complete_password_reset(
     State(state): State<Arc<AppState>>,
     ConnectInfo(remote_addr): ConnectInfo<SocketAddr>,
+    lang: Lang,
     headers: HeaderMap,
     Json(payload): Json<ResetCompletePayload>,
 ) -> Response {
@@ -998,7 +1004,7 @@ pub(crate) async fn complete_password_reset(
     crate::disconnect_user_sockets(&state, &username);
     // Неудачные входы этого аккаунта больше не о чем считать.
     state.login_attempts.remove(&crate::auth::failed_login_user_rate_key(&username));
-    let notice = OutgoingMail::new(&email, "password_reset_notice", mail_templates::password_reset_notice(&username));
+    let notice = OutgoingMail::new(&email, "password_reset_notice", mail_templates::password_reset_notice(lang, &username));
     state.mailer.enqueue(notice);
     info!("Пароль сброшен по почте: {}", username);
 

@@ -28,7 +28,7 @@
 
     async function inflateRaw(bytes, expected) {
         if (typeof DecompressionStream !== 'function') {
-            fail('Этот движок не умеет распаковывать ZIP. Обновите приложение или упакуйте архив без сжатия.');
+            fail(zt('Этот движок не умеет распаковывать ZIP. Обновите приложение или упакуйте архив без сжатия.'));
         }
         const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
         const reader = stream.getReader();
@@ -39,17 +39,17 @@
             try {
                 step = await reader.read();
             } catch (e) {
-                fail('Архив повреждён: не удалось распаковать файл.');
+                fail(zt('Архив повреждён: не удалось распаковать файл.'));
             }
             if (step.done) break;
             total += step.value.length;
             if (total > expected) {
                 try { await reader.cancel(); } catch (e) { /* уже закрыт */ }
-                fail('Архив повреждён: размер файла больше заявленного.');
+                fail(zt('Архив повреждён: размер файла больше заявленного.'));
             }
             chunks.push(step.value);
         }
-        if (total !== expected) fail('Архив повреждён: размер файла не совпал с каталогом.');
+        if (total !== expected) fail(zt('Архив повреждён: размер файла не совпал с каталогом.'));
         const out = new Uint8Array(total);
         let offset = 0;
         for (const chunk of chunks) { out.set(chunk, offset); offset += chunk.length; }
@@ -63,28 +63,28 @@
     async function read(input) {
         const bytes = input instanceof Uint8Array ? input : new Uint8Array(input);
         const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-        if (bytes.length < 22) fail('Это не ZIP-архив.');
+        if (bytes.length < 22) fail(zt('Это не ZIP-архив.'));
 
         let eocd = -1;
         const lowest = Math.max(0, bytes.length - 22 - 0xffff);
         for (let i = bytes.length - 22; i >= lowest; i -= 1) {
             if (view.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
         }
-        if (eocd < 0) fail('Это не ZIP-архив: не найден каталог.');
+        if (eocd < 0) fail(zt('Это не ZIP-архив: не найден каталог.'));
 
         const count = view.getUint16(eocd + 10, true);
         const cdOffset = view.getUint32(eocd + 16, true);
         if (count === 0xffff || cdOffset === 0xffffffff || view.getUint32(eocd + 12, true) === 0xffffffff) {
-            fail('ZIP64 не поддерживается: архив слишком большой для аддона.');
+            fail(zt('ZIP64 не поддерживается: архив слишком большой для аддона.'));
         }
-        if (count > LIMITS.entries) fail(`В архиве больше ${LIMITS.entries} записей.`);
+        if (count > LIMITS.entries) fail(zt`В архиве больше ${LIMITS.entries} записей.`);
 
         const files = [];
         let totalBytes = 0;
         let cursor = cdOffset;
         for (let n = 0; n < count; n += 1) {
             if (cursor + 46 > bytes.length || view.getUint32(cursor, true) !== 0x02014b50) {
-                fail('Архив повреждён: каталог записей не читается.');
+                fail(zt('Архив повреждён: каталог записей не читается.'));
             }
             const flags = view.getUint16(cursor + 8, true);
             const method = view.getUint16(cursor + 10, true);
@@ -99,21 +99,21 @@
 
             const name = decoder.decode(rawName).replace(/\\/g, '/');
             if (name.endsWith('/')) continue;
-            if (flags & 1) fail('Архив защищён паролем — снимите пароль и упакуйте заново.');
-            if (method !== 0 && method !== 8) fail(`Метод сжатия ${method} не поддерживается (файл «${name}»).`);
-            if (size > LIMITS.fileBytes) fail(`Файл «${name}» больше 32 МБ.`);
+            if (flags & 1) fail(zt('Архив защищён паролем — снимите пароль и упакуйте заново.'));
+            if (method !== 0 && method !== 8) fail(zt`Метод сжатия ${method} не поддерживается (файл «${name}»).`);
+            if (size > LIMITS.fileBytes) fail(zt`Файл «${name}» больше 32 МБ.`);
             totalBytes += size;
-            if (totalBytes > LIMITS.totalBytes) fail('Распакованный архив больше 64 МБ.');
+            if (totalBytes > LIMITS.totalBytes) fail(zt('Распакованный архив больше 64 МБ.'));
 
             if (localOffset + 30 > bytes.length || view.getUint32(localOffset, true) !== 0x04034b50) {
-                fail('Архив повреждён: локальный заголовок не найден.');
+                fail(zt('Архив повреждён: локальный заголовок не найден.'));
             }
             const start = localOffset + 30 + view.getUint16(localOffset + 26, true) + view.getUint16(localOffset + 28, true);
-            if (start + compressed > bytes.length) fail('Архив повреждён: данные обрезаны.');
+            if (start + compressed > bytes.length) fail(zt('Архив повреждён: данные обрезаны.'));
             const raw = bytes.subarray(start, start + compressed);
             let data;
             if (method === 0) {
-                if (raw.length !== size) fail(`Архив повреждён: размер файла «${name}» не совпал.`);
+                if (raw.length !== size) fail(zt`Архив повреждён: размер файла «${name}» не совпал.`);
                 data = raw.slice();
             } else {
                 data = await inflateRaw(raw, size);

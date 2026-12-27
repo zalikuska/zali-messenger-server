@@ -18,6 +18,8 @@
 
 const BRAND: &str = "ZaliMessenger";
 
+use crate::lang::Lang;
+
 pub(crate) struct Rendered {
     pub subject: String,
     pub text: String,
@@ -53,18 +55,23 @@ pub(crate) fn mask_email(email: &str) -> String {
     }
 }
 
-fn utc_stamp() -> String {
+fn utc_stamp(lang: Lang) -> String {
     // «19 ноября 2026, 14:03 UTC» — без локали ОС и без зависимости от неё.
+    const MONTHS_EN: [&str; 12] = [
+        "January", "February", "March", "April", "May", "June", "July", "August", "September",
+        "October", "November", "December",
+    ];
     const MONTHS: [&str; 12] = [
         "января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября",
         "октября", "ноября", "декабря",
     ];
     use chrono::{Datelike, Timelike};
     let now = chrono::Utc::now();
+    let months = lang.pick(MONTHS, MONTHS_EN);
     format!(
         "{} {} {}, {:02}:{:02} UTC",
         now.day(),
-        MONTHS[(now.month0() as usize).min(11)],
+        months[(now.month0() as usize).min(11)],
         now.year(),
         now.hour(),
         now.minute()
@@ -78,6 +85,7 @@ enum Hero<'a> {
 }
 
 struct Letter<'a> {
+    lang: Lang,
     subject: String,
     preheader: String,
     title: &'a str,
@@ -91,7 +99,8 @@ struct Letter<'a> {
 }
 
 fn render(letter: Letter<'_>) -> Rendered {
-    let stamp = utc_stamp();
+    let lang = letter.lang;
+    let stamp = utc_stamp(lang);
     let hero_html = match &letter.hero {
         Hero::Code { code, caption } => format!(
             r##"<tr><td style="padding:26px 0 0 0;">
@@ -143,7 +152,7 @@ fn render(letter: Letter<'_>) -> Rendered {
 
     let html = format!(
         r##"<!DOCTYPE html>
-<html lang="ru" xmlns="http://www.w3.org/1999/xhtml">
+<html lang="{html_lang}" xmlns="http://www.w3.org/1999/xhtml">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -198,14 +207,18 @@ fn render(letter: Letter<'_>) -> Rendered {
         </table>
       </td></tr>
       <tr><td align="center" class="zm-muted" style="padding:20px 24px 0 24px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:18px;color:#8a8e95;">
-        Аккаунт <strong style="font-weight:700;">{username}</strong> · {stamp}<br>
-        Письмо отправлено автоматически сервером {brand} — отвечать на него не нужно.
+        {account_word} <strong style="font-weight:700;">{username}</strong> · {stamp}<br>
+        {auto_before} {brand} {auto_after}
       </td></tr>
     </table>
   </td></tr>
 </table>
 </body>
 </html>"##,
+        html_lang = lang.pick("ru", "en"),
+        account_word = lang.pick("Аккаунт", "Account"),
+        auto_before = lang.pick("Письмо отправлено автоматически сервером", "This email was sent automatically by the"),
+        auto_after = lang.pick("— отвечать на него не нужно.", "server. No need to reply."),
         title = esc(letter.title),
         preheader = esc(&letter.preheader),
         brand = BRAND,
@@ -235,8 +248,13 @@ fn render(letter: Letter<'_>) -> Rendered {
         text.push('\n');
     }
     text.push_str(&format!(
-        "\nАккаунт {} · {}\nПисьмо отправлено автоматически сервером {} — отвечать на него не нужно.\n",
-        letter.username, stamp, BRAND
+        "\n{} {} · {}\n{} {} {}\n",
+        lang.pick("Аккаунт", "Account"),
+        letter.username,
+        stamp,
+        lang.pick("Письмо отправлено автоматически сервером", "This email was sent automatically by the"),
+        BRAND,
+        lang.pick("— отвечать на него не нужно.", "server. No need to reply."),
     ));
 
     Rendered {
@@ -246,115 +264,145 @@ fn render(letter: Letter<'_>) -> Rendered {
     }
 }
 
-fn ttl_caption(ttl_secs: u64) -> String {
+fn ttl_caption(lang: Lang, ttl_secs: u64) -> String {
     let minutes = (ttl_secs / 60).max(1);
-    format!("Код действует {minutes} минут")
+    match lang {
+        Lang::Ru => format!("Код действует {minutes} минут"),
+        Lang::En => format!("The code is valid for {minutes} min"),
+    }
+}
+
+/// Одна и та же заметка для HTML и текстовой части.
+fn note(line: &str) -> (String, String) {
+    (line.to_string(), line.to_string())
 }
 
 /// Код подтверждения: привязка почты к аккаунту (регистрация или смена).
-pub(crate) fn link_code(username: &str, code: &str, ttl_secs: u64) -> Rendered {
+pub(crate) fn link_code(lang: Lang, username: &str, code: &str, ttl_secs: u64) -> Rendered {
+    let lead = |name: &str| match lang {
+        Lang::Ru => format!("Введите этот код в приложении, чтобы привязать почту к аккаунту {name}. С ней вы сможете восстановить доступ, если забудете пароль."),
+        Lang::En => format!("Enter this code in the app to link this email to the account {name}. It lets you get back in if you forget your password."),
+    };
     render(Letter {
-        subject: format!("{code} — код подтверждения почты {BRAND}"),
-        preheader: format!("Ваш код: {code}. Введите его в приложении, чтобы привязать почту."),
-        title: "Подтвердите почту",
-        lead_html: format!(
-            "Введите этот код в приложении, чтобы привязать почту к аккаунту <strong class=\"zm-ink\" style=\"color:#15171a;font-weight:700;\">{}</strong>. С ней вы сможете восстановить доступ, если забудете пароль.",
-            esc(username)
+        lang,
+        subject: lang.pick(
+            format!("{code} — код подтверждения почты {BRAND}"),
+            format!("{code} is your {BRAND} email verification code"),
         ),
-        lead_text: format!(
-            "Введите этот код в приложении, чтобы привязать почту к аккаунту {username}. С ней вы сможете восстановить доступ, если забудете пароль."
+        preheader: lang.pick(
+            format!("Ваш код: {code}. Введите его в приложении, чтобы привязать почту."),
+            format!("Your code: {code}. Enter it in the app to link your email."),
         ),
-        hero: Hero::Code { code, caption: ttl_caption(ttl_secs) },
+        title: lang.pick("Подтвердите почту", "Confirm your email"),
+        lead_html: lead(&format!("<strong class=\"zm-ink\" style=\"color:#15171a;font-weight:700;\">{}</strong>", esc(username))),
+        lead_text: lead(username),
+        hero: Hero::Code { code, caption: ttl_caption(lang, ttl_secs) },
         notes: vec![
-            (
-                "Никому не сообщайте код — даже тому, кто представится поддержкой ZaliMessenger. Мы никогда его не спрашиваем.".to_string(),
-                "Никому не сообщайте код — даже тому, кто представится поддержкой ZaliMessenger. Мы никогда его не спрашиваем.".to_string(),
-            ),
-            (
-                "Не запрашивали код? Просто проигнорируйте письмо: без кода этот адрес к аккаунту не привязать.".to_string(),
-                "Не запрашивали код? Просто проигнорируйте письмо: без кода этот адрес к аккаунту не привязать.".to_string(),
-            ),
+            note(lang.pick(
+                "Никому не сообщайте код — даже тому, кто представится поддержкой ZaliMessenger. Мы никогда его не спрашиваем.",
+                "Don't share the code with anyone, even someone claiming to be ZaliMessenger support. We never ask for it.",
+            )),
+            note(lang.pick(
+                "Не запрашивали код? Просто проигнорируйте письмо: без кода этот адрес к аккаунту не привязать.",
+                "Didn't request a code? Just ignore this email: the address can't be linked without it.",
+            )),
         ],
         username,
     })
 }
 
 /// Код сброса пароля.
-pub(crate) fn reset_code(username: &str, code: &str, ttl_secs: u64) -> Rendered {
+pub(crate) fn reset_code(lang: Lang, username: &str, code: &str, ttl_secs: u64) -> Rendered {
+    let lead = |name: &str| match lang {
+        Lang::Ru => format!("Для аккаунта {name} запросили сброс пароля. Введите код на экране входа, чтобы задать новый."),
+        Lang::En => format!("A password reset was requested for the account {name}. Enter the code on the sign-in screen to set a new one."),
+    };
     render(Letter {
-        subject: format!("{code} — код для сброса пароля {BRAND}"),
-        preheader: format!("Код для сброса пароля: {code}. Если это были не вы — просто проигнорируйте письмо."),
-        title: "Сброс пароля",
-        lead_html: format!(
-            "Для аккаунта <strong class=\"zm-ink\" style=\"color:#15171a;font-weight:700;\">{}</strong> запросили сброс пароля. Введите код на экране входа, чтобы задать новый.",
-            esc(username)
+        lang,
+        subject: lang.pick(
+            format!("{code} — код для сброса пароля {BRAND}"),
+            format!("{code} is your {BRAND} password reset code"),
         ),
-        lead_text: format!(
-            "Для аккаунта {username} запросили сброс пароля. Введите код на экране входа, чтобы задать новый."
+        preheader: lang.pick(
+            format!("Код для сброса пароля: {code}. Если это были не вы — просто проигнорируйте письмо."),
+            format!("Password reset code: {code}. If this wasn't you, just ignore this email."),
         ),
-        hero: Hero::Code { code, caption: ttl_caption(ttl_secs) },
+        title: lang.pick("Сброс пароля", "Password reset"),
+        lead_html: lead(&format!("<strong class=\"zm-ink\" style=\"color:#15171a;font-weight:700;\">{}</strong>", esc(username))),
+        lead_text: lead(username),
+        hero: Hero::Code { code, caption: ttl_caption(lang, ttl_secs) },
         notes: vec![
-            (
-                "Не запрашивали сброс? Ничего не делайте: пароль останется прежним, а код перестанет действовать сам.".to_string(),
-                "Не запрашивали сброс? Ничего не делайте: пароль останется прежним, а код перестанет действовать сам.".to_string(),
-            ),
-            (
-                "Никому не сообщайте код. С ним можно сменить пароль и войти в аккаунт.".to_string(),
-                "Никому не сообщайте код. С ним можно сменить пароль и войти в аккаунт.".to_string(),
-            ),
+            note(lang.pick(
+                "Не запрашивали сброс? Ничего не делайте: пароль останется прежним, а код перестанет действовать сам.",
+                "Didn't ask for a reset? Do nothing: your password stays the same and the code expires on its own.",
+            )),
+            note(lang.pick(
+                "Никому не сообщайте код. С ним можно сменить пароль и войти в аккаунт.",
+                "Don't share the code. It can be used to change your password and sign in.",
+            )),
         ],
         username,
     })
 }
 
 /// Уведомление на прежний адрес: к аккаунту привязали другую почту.
-pub(crate) fn email_changed_notice(username: &str, new_email: &str) -> Rendered {
+pub(crate) fn email_changed_notice(lang: Lang, username: &str, new_email: &str) -> Rendered {
     let masked = mask_email(new_email);
+    let lead = |name: &str| match lang {
+        Lang::Ru => format!("К аккаунту {name} привязана новая почта. Коды для восстановления пароля больше не будут приходить на этот адрес."),
+        Lang::En => format!("A new email was linked to the account {name}. Password recovery codes will no longer be sent to this address."),
+    };
     render(Letter {
-        subject: format!("Почта аккаунта {BRAND} изменена"),
-        preheader: format!("К аккаунту {username} привязана новая почта {masked}."),
-        title: "Почта изменена",
-        lead_html: format!(
-            "К аккаунту <strong class=\"zm-ink\" style=\"color:#15171a;font-weight:700;\">{}</strong> привязана новая почта. Коды для восстановления пароля больше не будут приходить на этот адрес.",
-            esc(username)
+        lang,
+        subject: lang.pick(
+            format!("Почта аккаунта {BRAND} изменена"),
+            format!("Your {BRAND} account email was changed"),
         ),
-        lead_text: format!(
-            "К аккаунту {username} привязана новая почта. Коды для восстановления пароля больше не будут приходить на этот адрес."
+        preheader: lang.pick(
+            format!("К аккаунту {username} привязана новая почта {masked}."),
+            format!("The email {masked} was linked to the account {username}."),
         ),
-        hero: Hero::Status { label: "Новая почта", value: masked },
-        notes: vec![
-            (
-                "Если это сделали не вы — войдите и смените пароль: почту меняют только с текущим паролем, значит он мог стать известен постороннему.".to_string(),
-                "Если это сделали не вы — войдите и смените пароль: почту меняют только с текущим паролем, значит он мог стать известен постороннему.".to_string(),
-            ),
-        ],
+        title: lang.pick("Почта изменена", "Email changed"),
+        lead_html: lead(&format!("<strong class=\"zm-ink\" style=\"color:#15171a;font-weight:700;\">{}</strong>", esc(username))),
+        lead_text: lead(username),
+        hero: Hero::Status { label: lang.pick("Новая почта", "New email"), value: masked },
+        notes: vec![note(lang.pick(
+            "Если это сделали не вы — войдите и смените пароль: почту меняют только с текущим паролем, значит он мог стать известен постороннему.",
+            "If this wasn't you, sign in and change your password: the email can only be changed with the current password, so someone may know it.",
+        ))],
         username,
     })
 }
 
 /// Уведомление: пароль сброшен по коду из письма.
-pub(crate) fn password_reset_notice(username: &str) -> Rendered {
+pub(crate) fn password_reset_notice(lang: Lang, username: &str) -> Rendered {
+    let lead = |name: &str| match lang {
+        Lang::Ru => format!("Пароль аккаунта {name} сброшен по коду из письма. Все устройства вышли из аккаунта — войдите на них с новым паролем."),
+        Lang::En => format!("The password of the account {name} was reset with an emailed code. All devices have been signed out: sign in on them with the new password."),
+    };
     render(Letter {
-        subject: format!("Пароль {BRAND} изменён"),
-        preheader: format!("Пароль аккаунта {username} сброшен по коду из письма."),
-        title: "Пароль изменён",
-        lead_html: format!(
-            "Пароль аккаунта <strong class=\"zm-ink\" style=\"color:#15171a;font-weight:700;\">{}</strong> сброшен по коду из письма. Все устройства вышли из аккаунта — войдите на них с новым паролем.",
-            esc(username)
+        lang,
+        subject: lang.pick(format!("Пароль {BRAND} изменён"), format!("Your {BRAND} password was changed")),
+        preheader: lang.pick(
+            format!("Пароль аккаунта {username} сброшен по коду из письма."),
+            format!("The password of the account {username} was reset with an emailed code."),
         ),
-        lead_text: format!(
-            "Пароль аккаунта {username} сброшен по коду из письма. Все устройства вышли из аккаунта — войдите на них с новым паролем."
-        ),
-        hero: Hero::Status { label: "Сеансы", value: "Завершены на всех устройствах".to_string() },
+        title: lang.pick("Пароль изменён", "Password changed"),
+        lead_html: lead(&format!("<strong class=\"zm-ink\" style=\"color:#15171a;font-weight:700;\">{}</strong>", esc(username))),
+        lead_text: lead(username),
+        hero: Hero::Status {
+            label: lang.pick("Сеансы", "Sessions"),
+            value: lang.pick("Завершены на всех устройствах", "Signed out on all devices").to_string(),
+        },
         notes: vec![
-            (
-                "Если это были не вы — сразу сбросьте пароль ещё раз через «Забыли пароль?» на экране входа и смените пароль от этой почты.".to_string(),
-                "Если это были не вы — сразу сбросьте пароль ещё раз через «Забыли пароль?» на экране входа и смените пароль от этой почты.".to_string(),
-            ),
-            (
-                "Переписки, ключи от которых были только в облаке, можно вернуть: в списке чатов нажмите правой кнопкой на собеседника и выберите «Восстановить переписку».".to_string(),
-                "Переписки, ключи от которых были только в облаке, можно вернуть: в списке чатов нажмите правой кнопкой на собеседника и выберите «Восстановить переписку».".to_string(),
-            ),
+            note(lang.pick(
+                "Если это были не вы — сразу сбросьте пароль ещё раз через «Забыли пароль?» на экране входа и смените пароль от этой почты.",
+                "If this wasn't you, reset the password again right away with “Forgot your password?” on the sign-in screen, and change your email password.",
+            )),
+            note(lang.pick(
+                "Переписки, ключи от которых были только в облаке, можно вернуть: в списке чатов нажмите правой кнопкой на собеседника и выберите «Восстановить переписку».",
+                "Chats whose keys were only in the cloud can be restored: right-click the person in the chat list and choose “Restore chat”.",
+            )),
         ],
         username,
     })
@@ -362,17 +410,16 @@ pub(crate) fn password_reset_notice(username: &str) -> Rendered {
 
 /// Проверочное письмо `zali_server mail test`.
 pub(crate) fn test_letter(code: &str) -> Rendered {
+    let body = "Это проверочное письмо почтового сервера ZaliMessenger. Если оно дошло во «Входящие», а не в «Спам», — DNS-записи SPF, DKIM и DMARC настроены верно.";
     render(Letter {
+        lang: Lang::Ru,
         subject: format!("Проверка почты {BRAND}"),
         preheader: "Если вы видите это письмо — почтовый сервер настроен.".to_string(),
         title: "Почта работает",
-        lead_html: "Это проверочное письмо почтового сервера ZaliMessenger. Если оно дошло во «Входящие», а не в «Спам», — DNS-записи SPF, DKIM и DMARC настроены верно.".to_string(),
-        lead_text: "Это проверочное письмо почтового сервера ZaliMessenger. Если оно дошло во «Входящие», а не в «Спам», — DNS-записи SPF, DKIM и DMARC настроены верно.".to_string(),
+        lead_html: body.to_string(),
+        lead_text: body.to_string(),
         hero: Hero::Code { code, caption: "Так выглядит код в настоящих письмах".to_string() },
-        notes: vec![(
-            "Откройте заголовки письма: в Authentication-Results должны стоять spf=pass и dkim=pass.".to_string(),
-            "Откройте заголовки письма: в Authentication-Results должны стоять spf=pass и dkim=pass.".to_string(),
-        )],
+        notes: vec![note("Откройте заголовки письма: в Authentication-Results должны стоять spf=pass и dkim=pass.")],
         username: "проверка",
     })
 }
@@ -383,14 +430,14 @@ mod tests {
 
     #[test]
     fn username_is_escaped_in_html() {
-        let letter = link_code("<b>x</b>", "123456", 900);
+        let letter = link_code(Lang::Ru, "<b>x</b>", "123456", 900);
         assert!(!letter.html.contains("<b>x</b>"));
         assert!(letter.html.contains("&lt;b&gt;x&lt;/b&gt;"));
     }
 
     #[test]
     fn code_is_in_subject_text_and_html_once_in_body() {
-        let letter = reset_code("alice", "042137", 900);
+        let letter = reset_code(Lang::Ru, "alice", "042137", 900);
         assert!(letter.subject.starts_with("042137"));
         assert!(letter.text.contains("042137"));
         assert!(letter.html.contains(">042137<"));
@@ -401,7 +448,7 @@ mod tests {
     fn masked_email_hides_the_local_part() {
         assert_eq!(mask_email("alexander@example.com"), "al•••@example.com");
         assert_eq!(mask_email("bob@example.com"), "b•••@example.com");
-        let notice = email_changed_notice("alice", "alexander@example.com");
+        let notice = email_changed_notice(Lang::Ru, "alice", "alexander@example.com");
         assert!(!notice.html.contains("alexander@"));
         assert!(!notice.text.contains("alexander@"));
     }
@@ -409,10 +456,10 @@ mod tests {
     #[test]
     fn letters_carry_no_links() {
         for letter in [
-            link_code("a", "111111", 900),
-            reset_code("a", "111111", 900),
-            email_changed_notice("a", "x@y.zz"),
-            password_reset_notice("a"),
+            link_code(Lang::En, "a", "111111", 900),
+            reset_code(Lang::Ru, "a", "111111", 900),
+            email_changed_notice(Lang::En, "a", "x@y.zz"),
+            password_reset_notice(Lang::Ru, "a"),
         ] {
             assert!(!letter.html.contains("href="), "{}", letter.subject);
             assert!(!letter.html.contains("<img"), "{}", letter.subject);

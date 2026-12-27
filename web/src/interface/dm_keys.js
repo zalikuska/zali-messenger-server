@@ -167,13 +167,13 @@ ZaliMixin(ZaliInterface, class {
     dmKeyBlockText(reason, peer = '') {
         switch (reason) {
             case 'peer-legacy':
-                return 'Собеседнику нужно обновить приложение — до этого сообщения не отправляются';
+                return zt('Собеседнику нужно обновить приложение — до этого сообщения не отправляются');
             case 'own-key-missing':
-                return 'Ключи аккаунта не открыты на этом устройстве — откройте их в настройках';
+                return zt('Ключи аккаунта не открыты на этом устройстве — откройте их в настройках');
             case 'network':
-                return 'Не удалось получить ключ собеседника — проверьте соединение';
+                return zt('Не удалось получить ключ собеседника — проверьте соединение');
             default:
-                return 'Ключ переписки недоступен';
+                return zt('Ключ переписки недоступен');
         }
     }
 
@@ -289,7 +289,7 @@ ZaliMixin(ZaliInterface, class {
                     // Не та версия (ключ сменили только что) или чужие байты на этой паре
                     // версий — обновить ключи и не долбить сервер.
                     this.invalidateAccountKeysCache?.(recipient);
-                    this.addLogEntry({ type: 'WARN', msg: `Ключи: сервер отверг шифротекст для ${recipient} (v${senderVersion}/v${recipientVersion})`, ts: new Date().toLocaleTimeString() });
+                    this.addLogEntry({ type: 'WARN', msg: zt`Ключи: сервер отверг шифротекст для ${recipient} (v${senderVersion}/v${recipientVersion})`, ts: new Date().toLocaleTimeString() });
                 }
                 return false;
             } catch (e) {

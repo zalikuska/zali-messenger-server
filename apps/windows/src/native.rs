@@ -36,6 +36,8 @@ pub(crate) mod media;
 /// Управление из терминала по токену (CONTROL_REQUEST, scripts/zali_ctl.py).
 pub(crate) mod control;
 mod history_delta;
+// Язык трея, диалогов и уведомлений (SET_LANGUAGE).
+pub(crate) mod l10n;
 mod messages;
 pub(crate) mod playback;
 pub(crate) use messages::*;
@@ -103,7 +105,7 @@ const BRIDGE_PROTOCOL_JSON: &str = include_str!("../../../web/bridge_protocol.js
 // `version`, which must stay strict SemVer for Cargo itself and no longer tracks
 // this value 1:1. Bump this — and the mirror in scripts/build_app.sh's
 // APP_VERSION — on every release published via POST /api/version.
-const APP_DISPLAY_VERSION: &str = "0.2b133";
+const APP_DISPLAY_VERSION: &str = "0.2b134";
 
 include!(concat!(env!("OUT_DIR"), "/bridge_protocol.rs"));
 
@@ -1185,6 +1187,12 @@ impl NativeState {
         if let Ok(json) = serde_json::to_string(&self.native_capabilities()) {
             script.push_str(&format!("window.__ZALI_NATIVE_CAPS__ = {};\n", json));
         }
+        // Язык системы для веб-интерфейса — тот же, по которому выбирает оболочка.
+        script.push_str(&format!(
+            "window.__ZALI_SYSTEM_LANG = \"{}\"; window.__ZALI_LANG_PREF = \"{}\";\n",
+            l10n::system(),
+            l10n::preference()
+        ));
         if let Ok(version_json) = serde_json::to_string(APP_DISPLAY_VERSION) {
             script.push_str(&format!(
                 "window.__ZALI_NATIVE_APP_VERSION = {}; window.__ZALI_NATIVE_PLATFORM = \"windows\";\n",
@@ -1395,6 +1403,9 @@ pub fn handle_ipc_message(
                     _ => tracing::info!(target: "web", "{}", text),
                 }
             }
+        }
+        BridgeProtocolMessageType::SetLanguage => {
+            l10n::set_preference(payload.get("preference").and_then(Value::as_str).unwrap_or("auto"));
         }
         BridgeProtocolMessageType::SetAppearance => {
             if let Some(rgb) = payload

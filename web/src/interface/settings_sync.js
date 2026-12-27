@@ -244,7 +244,7 @@ ZaliMixin(ZaliInterface, class {
         const toggle = document.getElementById('inputSettingsSync');
         if (toggle) toggle.checked = this.settingsSyncEnabled();
         const el = document.getElementById('settingsSyncStatus');
-        if (el) el.textContent = this._settingsSyncStatus || (this.settingsSyncEnabled() ? 'Включено' : 'Выключено');
+        if (el) el.textContent = this._settingsSyncStatus || (this.settingsSyncEnabled() ? zt('Включено') : zt('Выключено'));
     }
 
     setSettingsSyncEnabled(enabled) {
@@ -267,10 +267,10 @@ ZaliMixin(ZaliInterface, class {
             const remote = (await res.json())?.entries || {};
             const outgoing = this.settingsSyncMerge(remote);
             if (Object.keys(outgoing).length) await this.putSettingsSync(outgoing);
-            this.setSettingsSyncStatus(`Синхронизировано в ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`);
+            this.setSettingsSyncStatus(zt`Синхронизировано в ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`);
         } catch (e) {
             this.trace?.(`settingsSync pull failed: ${e?.message || e}`);
-            this.setSettingsSyncStatus('Не удалось синхронизировать — повторим позже');
+            this.setSettingsSyncStatus(zt('Не удалось синхронизировать — повторим позже'));
         } finally {
             this._settingsSyncBusy = false;
             if (this._settingsSyncAgain) {

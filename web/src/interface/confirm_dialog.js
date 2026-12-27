@@ -12,7 +12,7 @@ ZaliMixin(ZaliInterface, class {
      *          cancelLabel?: string, danger?: boolean}} options
      * @returns {Promise<boolean>} true, если пользователь подтвердил.
      */
-    confirmAction({ title, message = '', confirmLabel = 'Подтвердить', cancelLabel = 'Отмена', danger = true } = {}) {
+    confirmAction({ title, message = '', confirmLabel = zt('Подтвердить'), cancelLabel = zt('Отмена'), danger = true } = {}) {
         // Развёрнутый аддон перекрывает .main (см. openAddonDialog): подтверждение,
         // которое он вызвал, показывается над его сценой.
         const stage = document.getElementById('addonStage');
@@ -84,7 +84,7 @@ ZaliMixin(ZaliInterface, class {
      * Диалог с полем ввода (пароль перед сменой ключей аккаунта — account_keys.js).
      * @returns {Promise<string|null>} введённое значение или null при отмене.
      */
-    promptAction({ title, message = '', placeholder = '', inputType = 'password', confirmLabel = 'Продолжить', cancelLabel = 'Отмена' } = {}) {
+    promptAction({ title, message = '', placeholder = '', inputType = 'password', confirmLabel = zt('Продолжить'), cancelLabel = zt('Отмена') } = {}) {
         const host = document.querySelector('.main') || document.body;
         if (!host) return Promise.resolve(null);
         if (this._confirmDialogDismiss) this._confirmDialogDismiss(false);
@@ -142,7 +142,7 @@ ZaliMixin(ZaliInterface, class {
      * Показать секрет один раз (ключ восстановления): крупно, с копированием.
      * @returns {Promise<void>} после «Я сохранил».
      */
-    showSecretDialog({ title, message = '', secret = '', doneLabel = 'Я сохранил' } = {}) {
+    showSecretDialog({ title, message = '', secret = '', doneLabel = zt('Я сохранил') } = {}) {
         const host = document.querySelector('.main') || document.body;
         if (!host) return Promise.resolve();
         if (this._confirmDialogDismiss) this._confirmDialogDismiss(false);
@@ -157,7 +157,7 @@ ZaliMixin(ZaliInterface, class {
                     <p class="confirm-dialog-text" data-secret-text></p>
                     <code class="secret-dialog-code" data-secret-code></code>
                     <div class="coin-transfer-actions">
-                        <button class="btn-flat" type="button" data-secret-copy>Скопировать</button>
+                        <button class="btn-flat" type="button" data-secret-copy>${zt`Скопировать`}</button>
                         <button class="auth-btn primary" type="button" data-secret-done></button>
                     </div>
                 </div>`;
@@ -180,9 +180,9 @@ ZaliMixin(ZaliInterface, class {
             copyBtn.addEventListener('click', async () => {
                 try {
                     await navigator.clipboard.writeText(secret);
-                    copyBtn.textContent = 'Скопировано';
+                    copyBtn.textContent = zt('Скопировано');
                 } catch (e) {
-                    copyBtn.textContent = 'Не удалось — перепишите вручную';
+                    copyBtn.textContent = zt('Не удалось — перепишите вручную');
                 }
             });
             doneBtn.addEventListener('click', finish);

@@ -846,6 +846,7 @@ async fn count_online_members(
 pub(crate) async fn create_server(
     axum::extract::State(state): axum::extract::State<Arc<AppState>>,
     AuthenticatedUser(owner): AuthenticatedUser,
+    lang: crate::lang::Lang,
     Json(payload): Json<ServerPayload>,
 ) -> impl IntoResponse {
     let ServerPayload {
@@ -968,8 +969,8 @@ pub(crate) async fn create_server(
             }
 
             let default_channels = [
-                ("general", "Общий чат", 0),
-                ("announcements", "Объявления", 1),
+                ("general", lang.pick("Общий чат", "General chat"), 0),
+                ("announcements", lang.pick("Объявления", "Announcements"), 1),
             ];
             for (channel_key, channel_name, position) in default_channels {
                 let channel_id = format!("{}-{}", server.id, channel_key);

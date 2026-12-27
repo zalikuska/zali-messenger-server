@@ -365,7 +365,7 @@ ZaliMixin(ZaliInterface, class {
         if (!this.S.session?.token) return '';
         const res = await this.apiFetch(this.apiRoutes.auth.wsTicket, { method: 'POST' });
         if (!res.ok) {
-            throw new Error(await res.text().catch(() => 'Не удалось получить ws-ticket'));
+            throw new Error(await res.text().catch(() => zt('Не удалось получить ws-ticket')));
         }
         const data = await res.json().catch(() => null);
         return String(data?.ticket || '').trim();
@@ -403,7 +403,7 @@ ZaliMixin(ZaliInterface, class {
         try {
             url = new URL(this.getWsBaseUrl());
         } catch (error) {
-            this.addLogEntry({ type: 'ERROR', msg: `Неверный WS URL: ${error?.message || error}`, ts: new Date().toLocaleTimeString() });
+            this.addLogEntry({ type: 'ERROR', msg: zt`Неверный WS URL: ${error?.message || error}`, ts: new Date().toLocaleTimeString() });
             return;
         }
 
@@ -411,12 +411,12 @@ ZaliMixin(ZaliInterface, class {
         try {
             ticket = await this.fetchBrowserVoiceSocketTicket();
         } catch (error) {
-            this.addLogEntry({ type: 'ERROR', msg: `Не удалось получить ws-ticket: ${error?.message || error}`, ts: new Date().toLocaleTimeString() });
+            this.addLogEntry({ type: 'ERROR', msg: zt`Не удалось получить ws-ticket: ${error?.message || error}`, ts: new Date().toLocaleTimeString() });
             this.scheduleBrowserVoiceSocketReconnect(generation, 'ticket-fetch-error');
             return;
         }
         if (!ticket) {
-            this.addLogEntry({ type: 'ERROR', msg: 'Не удалось получить ws-ticket для voice socket', ts: new Date().toLocaleTimeString() });
+            this.addLogEntry({ type: 'ERROR', msg: zt('Не удалось получить ws-ticket для voice socket'), ts: new Date().toLocaleTimeString() });
             this.scheduleBrowserVoiceSocketReconnect(generation, 'ticket-missing');
             return;
         }
@@ -622,16 +622,16 @@ ZaliMixin(ZaliInterface, class {
                 this.voiceTrace('socket-error', { generation, url: url.toString() }, 'WARN');
             };
         } catch (error) {
-            this.addLogEntry({ type: 'ERROR', msg: `Не удалось подключить browser voice socket: ${error?.message || error}`, ts: new Date().toLocaleTimeString() });
+            this.addLogEntry({ type: 'ERROR', msg: zt`Не удалось подключить browser voice socket: ${error?.message || error}`, ts: new Date().toLocaleTimeString() });
         }
     }
 
     voiceRoomSummary() {
         const roomLabel = this.voice.roomType === 'channel'
-            ? (this.currentChannel() ? `#${this.currentChannel().name}` : 'Голосовой канал')
+            ? (this.currentChannel() ? `#${this.currentChannel().name}` : zt('Голосовой канал'))
             : this.voice.roomType === 'dm'
-                ? `Звонок с ${this.voice.targetUser || this.voice.inviter || ''}`.trim()
-                : 'Голос';
+                ? zt`Звонок с ${this.voice.targetUser || this.voice.inviter || ''}`.trim()
+                : zt('Голос');
         return roomLabel;
     }
 

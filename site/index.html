@@ -119,6 +119,8 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
 .nav-links a { padding: 7px 11px; border-radius: 10px; font-size: 14px; font-weight: 600; color: var(--text2); }
 .nav-links a:hover, .nav-links a[aria-current="true"] { background: var(--f-fill); color: var(--text); }
 .nav-cta { display: flex; gap: 8px; margin-left: auto; }
+.nav-lang { min-width: 44px; border: 0; background: var(--f-fill); color: var(--text); font-family: inherit; cursor: pointer; }
+.nav-lang:hover { background: var(--f-fill-hover); }
 
 /* ── Первый экран ─────────────────────────────────────────────────────── */
 .hero { padding: 64px 0 96px; }
@@ -649,6 +651,7 @@ footer { padding: 40px 0 44px; }
       <a href="#faq">Вопросы</a>
     </nav>
     <div class="nav-cta">
+      <button class="btn btn-sm nav-lang" id="langBtn" type="button">EN</button>
       <a class="btn btn-ghost btn-sm" href="/web/">Открыть в браузере<svg class="go"><use href="#i-out"/></svg></a>
       <a class="btn btn-primary btn-sm" href="#download"><svg><use href="#i-dl"/></svg>Скачать</a>
     </div>
@@ -1069,9 +1072,11 @@ footer { padding: 40px 0 44px; }
   </div>
 </footer>
 
+<script src="i18n.js"></script>
 <script>
 (() => {
   "use strict";
+  const { t, locale } = window.ZaliSite;
   // Сервер обновлений. ?api=… — для локальной проверки; по умолчанию прод.
   const params = new URLSearchParams(location.search);
   const API = (params.get("api") || "https://msgs.zalikus.org").replace(/\/+$/, "");
@@ -1154,7 +1159,7 @@ footer { padding: 40px 0 44px; }
   function addMsg(m) {
     const el = document.createElement("div");
     el.className = `m ${m.side} pop`;
-    el.innerHTML = `<div class="bub">${esc(m.text)}<time>${clock()}</time></div>`;
+    el.innerHTML = `<div class="bub">${esc(t(m.text))}<time>${clock()}</time></div>`;
     msgs.appendChild(el);
     const all = $$(".m, .typing, .day", msgs);
     if (all.length > 6) all[0].remove();
@@ -1182,28 +1187,28 @@ footer { padding: 40px 0 44px; }
   async function typeDraft(text) {
     for (let i = 1; i <= text.length; i++) { draft.textContent = text.slice(0, i); draft.style.opacity = 1; fitDraft(); await wait(26 + Math.random() * 30); }
     await wait(250);
-    draft.textContent = "Сообщение"; draft.style.opacity = ""; fitDraft();
+    draft.textContent = t("Сообщение"); draft.style.opacity = ""; fitDraft();
   }
   let chatVisible = true;
   async function runChat() {
     for (;;) {
       $$(".m, .day", msgs).forEach((el, i) => setTimeout(() => el.classList.add("leave"), i * 50));
       await wait(600);
-      msgs.innerHTML = '<div class="day">Сегодня</div>';
+      msgs.innerHTML = `<div class="day">${t("Сегодня")}</div>`;
       for (const m of SCRIPT) {
         while (!chatVisible || document.hidden) await wait(400);
         if (m.side === "in") {
           const ty = document.createElement("div"); ty.className = "typing"; ty.innerHTML = "<i></i><i></i><i></i>";
           msgs.appendChild(ty);
-          await wait(900 + m.text.length * 16);
+          await wait(900 + t(m.text).length * 16);
           ty.remove();
           const el = addMsg(m);
-          sidePreview.textContent = m.text;
+          sidePreview.textContent = t(m.text);
           if (m.react) setTimeout(() => { const r = document.createElement("span"); r.className = "react pop"; r.textContent = `${m.react} 1`; el.appendChild(r); }, 1300);
         } else {
-          await typeDraft(m.text);
+          await typeDraft(t(m.text));
           addMsg(m);
-          sidePreview.textContent = "Вы: " + m.text;
+          sidePreview.textContent = t("Вы: {0}", t(m.text));
         }
         await wait(900);
       }
@@ -1236,23 +1241,23 @@ footer { padding: 40px 0 44px; }
   }
   const PLATFORM = detectPlatform();
   const NAMES = { macos: "macOS", windows: "Windows", android: "Android" };
-  const REQS = { macos: "macOS 13 и новее", windows: "Windows 10 и 11, 64-бит", android: "Android 8.0 и новее" };
+  const REQS = { macos: t("macOS 13 и новее"), windows: t("Windows 10 и 11, 64-бит"), android: t("Android 8.0 и новее") };
   const REQS_SHORT = { macos: "macOS 13+", windows: "Windows 10/11", android: "Android 8+" };
   const native = !!NAMES[PLATFORM];
   const mine = $(`.plat[data-plat="${native ? PLATFORM : "web"}"]`);
   if (mine) mine.classList.add("is-mine");
   const heroDl = $("#heroDl"), finalDl = $("#finalDl");
   if (native) {
-    $("#heroDlLabel").textContent = `Скачать для ${NAMES[PLATFORM]}`;
-    $("#finalDlLabel").textContent = `Скачать для ${NAMES[PLATFORM]}`;
+    $("#heroDlLabel").textContent = t("Скачать для {0}", NAMES[PLATFORM]);
+    $("#finalDlLabel").textContent = t("Скачать для {0}", NAMES[PLATFORM]);
     $("#heroDlSub").textContent = REQS[PLATFORM];
     const own = $(`#also a[href="#dl-${PLATFORM}"]`);
     if (own) { own.nextElementSibling?.remove(); own.remove(); }
   } else {
     // iPhone, iPad, Linux — нативной сборки нет: главная кнопка открывает веб-версию.
-    $("#heroDlLabel").textContent = "Открыть Zali";
-    $("#heroDlSub").textContent = PLATFORM === "ios" ? "Веб-версия · можно «На экран Домой»" : "Веб-версия в браузере";
-    $("#finalDlLabel").textContent = "Открыть Zali";
+    $("#heroDlLabel").textContent = t("Открыть Zali");
+    $("#heroDlSub").textContent = t(PLATFORM === "ios" ? "Веб-версия · можно «На экран Домой»" : "Веб-версия в браузере");
+    $("#finalDlLabel").textContent = t("Открыть Zali");
     for (const a of [heroDl, finalDl]) { a.href = WEB; a.querySelector("use").setAttribute("href", "#i-out"); }
     $("#heroWeb").style.display = "none";
     finalDl.previousElementSibling.style.display = "none";
@@ -1264,7 +1269,7 @@ footer { padding: 40px 0 44px; }
   const WIN_INSTALLER = ""; // @win-installer
   const fmtDate = (ts) => {
     if (!ts) return "";
-    try { return new Date(ts > 1e12 ? ts : ts * 1000).toLocaleDateString("ru-RU", { day: "numeric", month: "long" }); } catch (_) { return ""; }
+    try { return new Date(ts > 1e12 ? ts : ts * 1000).toLocaleDateString(locale, { day: "numeric", month: "long" }); } catch (_) { return ""; }
   };
   const extOf = (url) => ((url.split(/[?#]/)[0].match(/\.([a-z0-9]{2,4})$/i) || [])[1] || "").toLowerCase();
   function applyRelease(platform, rel) {
@@ -1282,11 +1287,11 @@ footer { padding: 40px 0 44px; }
       const btn = card.querySelector(`[data-dl="${platform}"]`);
       btn.href = url; btn.setAttribute("download", "");
       const ext = extOf(url), date = fmtDate(rel.publishedAt);
-      card.querySelector("[data-meta]").textContent = [`Версия ${rel.version}`, installer ? "установщик .exe" : ext && "." + ext, date].filter(Boolean).join(" · ");
+      card.querySelector("[data-meta]").textContent = [t("Версия {0}", rel.version), installer ? t("установщик .exe") : ext && "." + ext, date].filter(Boolean).join(" · ");
     }
     if (platform === PLATFORM) {
       for (const a of [heroDl, finalDl]) { a.href = url; a.setAttribute("download", ""); }
-      $("#heroDlSub").textContent = `Версия ${rel.version} · ${REQS_SHORT[PLATFORM]}`;
+      $("#heroDlSub").textContent = `${t("Версия {0}", rel.version)} · ${REQS_SHORT[PLATFORM]}`;
     }
     // Плашка версии и «Что нового» — по своей платформе, иначе по самой свежей сборке.
     const pick = releases[PLATFORM] || Object.values(releases).sort((a, b) => (b.publishedAt || 0) - (a.publishedAt || 0))[0];
@@ -1294,13 +1299,13 @@ footer { padding: 40px 0 44px; }
     $("#verPillNum").textContent = pick.version;
     const text = String(pick.notes || "").trim();
     if (text) {
-      $("#verPillText").textContent = "Что нового в этой версии";
+      $("#verPillText").textContent = t("Что нового в этой версии");
       $("#verPill").href = "#notes";
-      $("#notesTitle").textContent = `Что нового в ${pick.version}`;
+      $("#notesTitle").textContent = t("Что нового в {0}", pick.version);
       $("#notesText").textContent = text;
       $("#notes").hidden = false;
     } else {
-      $("#verPillText").textContent = "актуальная версия";
+      $("#verPillText").textContent = t("актуальная версия");
     }
     $("#verPill").hidden = false;
   }

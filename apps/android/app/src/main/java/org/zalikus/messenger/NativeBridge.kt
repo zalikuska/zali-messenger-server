@@ -407,6 +407,8 @@ class NativeBridge(private val context: Context, private val webView: WebView) {
           // Платформа и версия сборки: по ним веб спрашивает /api/version?platform=android
           // (updates.js) и подписывает диагностику. Раньше Android их не задавал вовсе.
           window.__ZALI_NATIVE_PLATFORM = "android";
+          window.__ZALI_SYSTEM_LANG = "${L10n.system()}";
+          window.__ZALI_LANG_PREF = "${L10n.preference}";
           window.__ZALI_NATIVE_APP_VERSION = ${JSONObject.quote(installedVersionName())};
           window.__ZALI_NATIVE_CAPS__ = {
             apiRequest: true,
@@ -564,6 +566,8 @@ class NativeBridge(private val context: Context, private val webView: WebView) {
                     if (wsAuthToken.isNotEmpty()) connectWebSocket()
                 }
             }
+            // Язык уведомлений и названий каналов — за выбором в настройках веба.
+            "SET_LANGUAGE" -> L10n.set(context, dict.optString("preference", "auto"))
             "SET_APPEARANCE" -> {
                 // Значки статус-бара/навигации, фон под вебвью и нативная панель
                 // вкладок — за темой веба (styler.js). Иначе в светлой теме часы и

@@ -89,38 +89,38 @@ ZaliMixin(ZaliInterface, class {
         root.tabIndex = -1;
         root.setAttribute('role', 'dialog');
         root.setAttribute('aria-modal', 'true');
-        root.setAttribute('aria-label', 'Просмотр медиа');
+        root.setAttribute('aria-label', zt('Просмотр медиа'));
         root.innerHTML = `<div class="mv-backdrop"></div>
             <div class="mv-surface">
                 <div class="mv-fitbox"></div>
                 <img class="mv-img" alt="" draggable="false">
             </div>
             <video class="mv-video" playsinline preload="metadata" hidden></video>
-            <button type="button" class="mv-big" data-mv="play" aria-label="Воспроизвести" hidden>${icon('play', 34)}</button>
+            <button type="button" class="mv-big" data-mv="play" aria-label="${zt`Воспроизвести`}" hidden>${icon('play', 34)}</button>
             <div class="mv-top">
                 <div class="mv-title"><span class="mv-name"></span><span class="mv-meta"></span></div>
                 <div class="mv-actions">
-                    <button type="button" class="mv-btn" data-mv="download" aria-label="Скачать" title="Скачать">${icon('download')}</button>
-                    <button type="button" class="mv-btn" data-mv="close" aria-label="Закрыть" title="Закрыть (Esc)">${icon('close')}</button>
+                    <button type="button" class="mv-btn" data-mv="download" aria-label="${zt`Скачать`}" title="${zt`Скачать`}">${icon('download')}</button>
+                    <button type="button" class="mv-btn" data-mv="close" aria-label="${zt`Закрыть`}" title="${zt`Закрыть (Esc)`}">${icon('close')}</button>
                 </div>
             </div>
-            <button type="button" class="mv-nav mv-prev" data-mv="prev" aria-label="Предыдущее" title="Предыдущее (←)">${icon('prev')}</button>
-            <button type="button" class="mv-nav mv-next" data-mv="next" aria-label="Следующее" title="Следующее (→)">${icon('next')}</button>
-            <div class="mv-dock mv-dock--zoom" role="toolbar" aria-label="Масштаб">
-                <button type="button" class="mv-btn" data-mv="zoom-out" aria-label="Отдалить" title="Отдалить (−)">${icon('zoomOut')}</button>
-                <button type="button" class="mv-zoom" data-mv="zoom-toggle" aria-label="Масштаб" title="Вписать / 100 %">100%</button>
-                <button type="button" class="mv-btn" data-mv="zoom-in" aria-label="Приблизить" title="Приблизить (+)">${icon('zoomIn')}</button>
+            <button type="button" class="mv-nav mv-prev" data-mv="prev" aria-label="${zt`Предыдущее`}" title="${zt`Предыдущее (←)`}">${icon('prev')}</button>
+            <button type="button" class="mv-nav mv-next" data-mv="next" aria-label="${zt`Следующее`}" title="${zt`Следующее (→)`}">${icon('next')}</button>
+            <div class="mv-dock mv-dock--zoom" role="toolbar" aria-label="${zt`Масштаб`}">
+                <button type="button" class="mv-btn" data-mv="zoom-out" aria-label="${zt`Отдалить`}" title="${zt`Отдалить (−)`}">${icon('zoomOut')}</button>
+                <button type="button" class="mv-zoom" data-mv="zoom-toggle" aria-label="${zt`Масштаб`}" title="${zt`Вписать / 100 %`}">100%</button>
+                <button type="button" class="mv-btn" data-mv="zoom-in" aria-label="${zt`Приблизить`}" title="${zt`Приблизить (+)`}">${icon('zoomIn')}</button>
                 <span class="mv-sep" aria-hidden="true"></span>
-                <button type="button" class="mv-btn" data-mv="rotate" aria-label="Повернуть" title="Повернуть (R)">${icon('rotate')}</button>
+                <button type="button" class="mv-btn" data-mv="rotate" aria-label="${zt`Повернуть`}" title="${zt`Повернуть (R)`}">${icon('rotate')}</button>
             </div>
-            <div class="mv-dock mv-dock--player" role="toolbar" aria-label="Плеер">
-                <button type="button" class="mv-btn" data-mv="play" aria-label="Воспроизвести" title="Воспроизвести (пробел)"><span class="mv-ic-play">${icon('play')}</span><span class="mv-ic-pause">${icon('pause')}</span></button>
+            <div class="mv-dock mv-dock--player" role="toolbar" aria-label="${zt`Плеер`}">
+                <button type="button" class="mv-btn" data-mv="play" aria-label="${zt`Воспроизвести`}" title="${zt`Воспроизвести (пробел)`}"><span class="mv-ic-play">${icon('play')}</span><span class="mv-ic-pause">${icon('pause')}</span></button>
                 <span class="mv-time mv-time-cur">0:00</span>
-                <input type="range" class="mv-range mv-seek" min="0" max="1000" step="1" value="0" aria-label="Перемотка">
+                <input type="range" class="mv-range mv-seek" min="0" max="1000" step="1" value="0" aria-label="${zt`Перемотка`}">
                 <span class="mv-time mv-time-dur">0:00</span>
                 <span class="mv-sep mv-sep-vol" aria-hidden="true"></span>
-                <button type="button" class="mv-btn" data-mv="mute" aria-label="Выключить звук" title="Звук (M)"><span class="mv-ic-vol">${icon('volume')}</span><span class="mv-ic-muted">${icon('muted')}</span></button>
-                <input type="range" class="mv-range mv-vol" min="0" max="100" step="1" value="100" aria-label="Громкость">
+                <button type="button" class="mv-btn" data-mv="mute" aria-label="${zt`Выключить звук`}" title="${zt`Звук (M)`}"><span class="mv-ic-vol">${icon('volume')}</span><span class="mv-ic-muted">${icon('muted')}</span></button>
+                <input type="range" class="mv-range mv-vol" min="0" max="100" step="1" value="100" aria-label="${zt`Громкость`}">
             </div>`;
 
         const surface = root.querySelector('.mv-surface');
@@ -268,16 +268,16 @@ ZaliMixin(ZaliInterface, class {
         const paintPlay = () => {
             const paused = player.paused;
             root.classList.toggle('is-paused', paused);
-            const label = paused ? 'Воспроизвести' : 'Пауза';
+            const label = paused ? zt('Воспроизвести') : zt('Пауза');
             playBtn.setAttribute('aria-label', label);
-            playBtn.title = `${label} (пробел)`;
+            playBtn.title = zt`${label} (пробел)`;
             bigBtn.setAttribute('aria-label', label);
             if (!paused) wake();
         };
         const paintVolume = () => {
             const off = player.muted || player.volume === 0;
             root.classList.toggle('is-muted', off);
-            muteBtn.setAttribute('aria-label', off ? 'Включить звук' : 'Выключить звук');
+            muteBtn.setAttribute('aria-label', off ? zt('Включить звук') : zt('Выключить звук'));
             vol.value = String(Math.round((player.muted ? 0 : player.volume) * 100));
             fillRange(vol);
         };
@@ -323,7 +323,7 @@ ZaliMixin(ZaliInterface, class {
         };
         const updateMeta = () => {
             const parts = [];
-            if (items.length > 1) parts.push(`${index + 1} из ${items.length}`);
+            if (items.length > 1) parts.push(zt`${index + 1} из ${items.length}`);
             if (isVideo()) {
                 if (player.videoWidth && player.videoHeight) parts.push(`${player.videoWidth}×${player.videoHeight}`);
             } else if (nw && nh) parts.push(`${nw}×${nh}`);

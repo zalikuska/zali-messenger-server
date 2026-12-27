@@ -133,7 +133,7 @@ ZaliMixin(ZaliInterface, class {
 
     /** Можно ли этому запущенному аддону принимать монеты (подписан, автор совпал с реестром). */
     addonCoinsTrust(instance) {
-        return this.addonSignedTrust(instance, { what: 'принимать ZaliCoin', thing: 'перевод' });
+        return this.addonSignedTrust(instance, { what: zt('принимать ZaliCoin'), thing: zt('перевод') });
     }
 
     /**
@@ -142,26 +142,26 @@ ZaliMixin(ZaliInterface, class {
      * `{ ok, kind, owner, fingerprint, official, reason, code }`.
      * @param {{what?: string, thing?: string}} wording что именно закрыто без подписи
      */
-    async addonSignedTrust(instance, { what = 'принимать ZaliCoin', thing = 'перевод' } = {}) {
+    async addonSignedTrust(instance, { what = zt('принимать ZaliCoin'), thing = zt('перевод') } = {}) {
         const signature = instance.signature || { state: 'none' };
         const none = (code, reason) => ({ ok: false, kind: signature.state, owner: signature.owner || '', reason, code });
-        if (signature.state === 'none') return none('not_signed', `Аддон не подписан — он не может ${what}.`);
-        if (signature.state === 'invalid') return none('not_signed', 'Подпись аддона повреждена или файл изменён после подписания.');
-        if (signature.state === 'unverified') return none('not_signed', 'Подпись аддона не удалось проверить.');
+        if (signature.state === 'none') return none('not_signed', zt`Аддон не подписан — он не может ${what}.`);
+        if (signature.state === 'invalid') return none('not_signed', zt('Подпись аддона повреждена или файл изменён после подписания.'));
+        if (signature.state === 'unverified') return none('not_signed', zt('Подпись аддона не удалось проверить.'));
         let registry = await this.addonRegistryLookup(instance.id);
         if (signature.state === 'official' && (!registry || !registry.registered || registry.kind !== 'official')) {
             if (await this.addonRegisterOfficial(instance.id)) registry = await this.addonRegistryLookup(instance.id, { force: true });
         }
-        if (!registry) return none('offline', `Не удалось связаться с сервером — ${thing} сейчас недоступен.`);
-        if (!registry.registered) return none('not_signed', `Этого аддона нет в реестре автора — ${thing} недоступен.`);
+        if (!registry) return none('offline', zt`Не удалось связаться с сервером — ${thing} сейчас недоступен.`);
+        if (!registry.registered) return none('not_signed', zt`Этого аддона нет в реестре автора — ${thing} недоступен.`);
         if (Array.isArray(registry.revoked) && signature.digest && registry.revoked.includes(signature.digest)) {
-            return none('revoked', 'Эта версия аддона отозвана оператором сервера — обновите или удалите аддон.');
+            return none('revoked', zt('Эта версия аддона отозвана оператором сервера — обновите или удалите аддон.'));
         }
         if (registry.kind !== signature.kind || registry.owner !== signature.owner) {
-            return none('not_signed', 'Подпись в файле не совпадает с записью об авторе на сервере — файл мог быть подделан.');
+            return none('not_signed', zt('Подпись в файле не совпадает с записью об авторе на сервере — файл мог быть подделан.'));
         }
         const sameKey = !registry.keyFingerprint || registry.keyFingerprint === signature.fingerprint;
-        if (!sameKey) return none('not_signed', 'Ключ подписи не совпадает с ключом автора на сервере.');
+        if (!sameKey) return none('not_signed', zt('Ключ подписи не совпадает с ключом автора на сервере.'));
         return {
             ok: true,
             kind: signature.state,
@@ -186,7 +186,7 @@ ZaliMixin(ZaliInterface, class {
     addonCoinsAmount(params) {
         const amount = Number(params?.amount);
         if (!Number.isSafeInteger(amount) || amount <= 0) {
-            throw this.addonError('bad_params', 'Сумма — целое число ZaliCoin больше нуля');
+            throw this.addonError('bad_params', zt('Сумма — целое число ZaliCoin больше нуля'));
         }
         return amount;
     }
@@ -194,7 +194,7 @@ ZaliMixin(ZaliInterface, class {
     addonCoinsRateLimit(instance, what) {
         const now = Date.now();
         if (now - Number(instance.lastCoinOpAt || 0) < ZALI_ADDON_COIN_INTERVAL_MS) {
-            throw this.addonError('rate_limited', `${what} — не чаще раза в 3 секунды`);
+            throw this.addonError('rate_limited', zt`${what} — не чаще раза в 3 секунды`);
         }
         instance.lastCoinOpAt = now;
     }
@@ -204,13 +204,13 @@ ZaliMixin(ZaliInterface, class {
         try {
             res = await this.apiFetch(path, { interactive: true, ...this.addonDigestOptions(instance, options) });
         } catch (error) {
-            throw this.addonError('offline', 'Не удалось связаться с сервером');
+            throw this.addonError('offline', zt('Не удалось связаться с сервером'));
         }
         let body = null;
         try { body = await res.json(); } catch (e) { /* пустой ответ */ }
         if (!res.ok) {
             const code = String(body?.code || (res.status === 404 ? 'not_found' : res.status === 403 ? 'forbidden' : 'failed'));
-            throw Object.assign(this.addonError(code, String(body?.message || `Ошибка ${res.status}`)), { treasury: body?.treasury });
+            throw Object.assign(this.addonError(code, String(body?.message || zt`Ошибка ${res.status}`)), { treasury: body?.treasury });
         }
         return body;
     }
@@ -252,17 +252,17 @@ ZaliMixin(ZaliInterface, class {
 
     async addonCoinsDeposit(instance, params) {
         const amount = this.addonCoinsAmount(params);
-        this.addonRequireVisible(instance, 'Перевод ZaliCoin');
+        this.addonRequireVisible(instance, zt('Перевод ZaliCoin'));
         const trust = await this.addonCoinsTrust(instance);
         if (!trust.ok) throw this.addonError(trust.code || 'not_signed', trust.reason);
-        this.addonCoinsRateLimit(instance, 'Перевод');
+        this.addonCoinsRateLimit(instance, zt('Перевод'));
         const note = Array.from(String(params?.note ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim()).slice(0, 140).join('');
         const balance = (await this.addonCoinsBalance()).balance;
         if (amount > balance) {
-            throw this.addonError('insufficient_funds', `На вашем балансе ${balance.toLocaleString('ru-RU')} ZaliCoin — этого не хватает`);
+            throw this.addonError('insufficient_funds', zt`На вашем балансе ${balance.toLocaleString(ZaliI18n.locale)} ZaliCoin — этого не хватает`);
         }
         const confirmed = await this.showAddonDepositDialog({ instance, trust, amount, note, balance });
-        if (!confirmed) throw this.addonError('cancelled', 'Перевод отменён');
+        if (!confirmed) throw this.addonError('cancelled', zt('Перевод отменён'));
         const result = await this.addonCoinsApi(`/api/addons/${encodeURIComponent(instance.id)}/deposit`, {
             method: 'POST',
             body: JSON.stringify({ amount, note, idempotencyKey: this.zaliCoinNewIdempotencyKey() }),
@@ -273,7 +273,7 @@ ZaliMixin(ZaliInterface, class {
     }
 
     addonCoinsFormat(amount) {
-        return `${Number(amount || 0).toLocaleString('ru-RU')} ZaliCoin`;
+        return `${Number(amount || 0).toLocaleString(ZaliI18n.locale)} ZaliCoin`;
     }
 
     /** Картинка диалога: монета с «Z» уходит стрелкой в значок аддона. */
@@ -303,22 +303,22 @@ ZaliMixin(ZaliInterface, class {
     showAddonDepositDialog({ instance, trust, amount, note, balance }) {
         const m = instance.manifest;
         const meta = { manifest: m, iconDataUrl: instance.iconDataUrl || '' };
-        const owner = trust.owner ? `@${this.esc(trust.owner)}` : 'автор неизвестен';
+        const owner = trust.owner ? `@${this.esc(trust.owner)}` : zt('автор неизвестен');
         const warning = trust.official
-            ? `<p class="addon-coin-note is-official" role="note">Вы перечисляете свои ZaliCoin на баланс приложения «${this.esc(m.name)}» — официального аддона ZaliMessenger.</p>`
+            ? `<p class="addon-coin-note is-official" role="note">${zt`Вы перечисляете свои ZaliCoin на баланс приложения «${this.esc(m.name)}» — официального аддона ZaliMessenger.`}</p>`
             : `<div class="addon-coin-note is-warning" role="alert">
-                    <p><strong>Аддон не подписан сертификатом ZaliMessenger.</strong> Отправляя деньги, вы не можете быть уверены, что вас не обманут: приложение за аддон не отвечает. Автор — ${owner}.</p>
-                    <label class="addon-coin-ack"><input type="checkbox" data-coin-ack> Понимаю риск</label>
+                    <p><strong>${zt`Аддон не подписан сертификатом ZaliMessenger.`}</strong> ${zt`Отправляя деньги, вы не можете быть уверены, что вас не обманут: приложение за аддон не отвечает. Автор — ${owner}.`}</p>
+                    <label class="addon-coin-ack"><input type="checkbox" data-coin-ack> ${zt`Понимаю риск`}</label>
                </div>`;
         const html = `
             ${this.addonCoinsArtHtml(meta)}
-            <h2 id="addonDialogTitle" class="addon-coin-title">Перевести ${this.esc(this.addonCoinsFormat(amount))}</h2>
-            <p class="addon-coin-sub">аддону «${this.esc(m.name)}» · на балансе станет ${this.esc(this.addonCoinsFormat(balance - amount))}</p>
+            <h2 id="addonDialogTitle" class="addon-coin-title">${zt`Перевести ${this.esc(this.addonCoinsFormat(amount))}`}</h2>
+            <p class="addon-coin-sub">${zt`аддону «${this.esc(m.name)}» · на балансе станет ${this.esc(this.addonCoinsFormat(balance - amount))}`}</p>
             ${note ? `<p class="addon-coin-note-text">«${this.esc(note)}»</p>` : ''}
             ${warning}
             <div class="coin-transfer-actions">
-                <button class="btn-flat" type="button" data-dialog-action="cancel">Отмена</button>
-                <button class="auth-btn primary" type="button" data-dialog-action="ok"${trust.official ? '' : ' disabled data-needs-ack'}>Перевести</button>
+                <button class="btn-flat" type="button" data-dialog-action="cancel">${zt`Отмена`}</button>
+                <button class="auth-btn primary" type="button" data-dialog-action="ok"${trust.official ? '' : ' disabled data-needs-ack'}>${zt`Перевести`}</button>
             </div>`;
         const promise = this.openAddonDialog(html).then(action => action === 'ok');
         // Строгое предупреждение: кнопка «Перевести» оживает только после галочки.
@@ -341,10 +341,10 @@ ZaliMixin(ZaliInterface, class {
      */
     async addonCoinsWithdraw(instance, params) {
         const amount = this.addonCoinsAmount(params);
-        this.addonRequireVisible(instance, 'Вывод ZaliCoin');
+        this.addonRequireVisible(instance, zt('Вывод ZaliCoin'));
         const trust = await this.addonCoinsTrust(instance);
         if (!trust.ok) throw this.addonError(trust.code || 'not_signed', trust.reason);
-        this.addonCoinsRateLimit(instance, 'Вывод');
+        this.addonCoinsRateLimit(instance, zt('Вывод'));
         const result = await this.addonCoinsApi(`/api/addons/${encodeURIComponent(instance.id)}/payout`, {
             method: 'POST',
             body: JSON.stringify({ amount, idempotencyKey: this.zaliCoinNewIdempotencyKey() }),

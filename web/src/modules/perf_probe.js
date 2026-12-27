@@ -274,7 +274,7 @@
         }
 
         if (inp) {
-            const sample = 'проверка скорости набора текста в поле ввода ';
+            const sample = zt('проверка скорости набора текста в поле ввода ');
             await measure('typing', 3000, (frame) => {
                 if (frame % 2) return;
                 inp.value = startDraft + sample.slice(0, (frame / 2) % sample.length);

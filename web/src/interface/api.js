@@ -165,7 +165,7 @@ ZaliMixin(ZaliInterface, class {
         let tokenUsed = '';
         try {
             tokenUsed = String(this.S.session?.token || options.headers?.Authorization || '').replace(/^Bearer\s+/i, '').trim();
-            res = await this._apiFetchImpl(path, { ...options, deferUnauthorized: !!options.allowSessionInvalidation });
+            res = await this._apiFetchImpl(this.withRequestLanguage(path, options), { ...options, deferUnauthorized: !!options.allowSessionInvalidation });
         } finally {
             this._releaseApiSlot();
         }
@@ -181,7 +181,77 @@ ZaliMixin(ZaliInterface, class {
             }
             this.handleUnauthorizedApiResponse(res, { Authorization: `Bearer ${tokenUsed}` }, { allowSessionInvalidation: true });
         }
-        return res;
+        return this.localizeErrorResponse(res);
+    }
+
+    // Письма и имена каналов по умолчанию пишет сам сервер — ему надо знать язык клиента.
+    withRequestLanguage(path, options = {}) {
+        const method = String(options.method || 'GET').toUpperCase();
+        const target = String(path || '');
+        const needed = /\/api\/auth\/(email|password-reset)(\/|$)/.test(target)
+            || (method === 'POST' && /\/api\/(servers|spaces)$/.test(target));
+        if (!needed || method === 'GET') return path;
+        return `${target}${target.includes('?') ? '&' : '?'}lang=${ZaliI18n.lang}`;
+    }
+
+    // Отказы сервер пишет по-русски, а клиенты показывают их как есть — переводим
+    // в единственной точке HTTP. Успешные ответы не трогаются.
+    localizeErrorResponse(res) {
+        if (!res || res.ok || ZaliI18n.lang === 'ru' || typeof res.text !== 'function') return res;
+        const text = res.text.bind(res);
+        const json = res.json?.bind(res);
+        const localize = (value) => {
+            if (!value || typeof value !== 'object') return value;
+            for (const key of ['error', 'message', 'reason']) {
+                if (typeof value[key] === 'string') value[key] = ZaliI18n.server(value[key]);
+            }
+            return value;
+        };
+        return {
+            ok: res.ok,
+            status: res.status,
+            headers: res.headers,
+            text: async () => ZaliI18n.server(await text()),
+            json: async () => localize(await json()),
+            arrayBuffer: res.arrayBuffer?.bind(res),
+            blob: res.blob?.bind(res),
+        };
+    }
+
+    // Тексты ошибок и подписи, придуманные оболочкой (и её пересказ ответов сервера),
+    // тоже приходят по-русски — переводим на входе с шины.
+    localizeNativePayload(payload) {
+        if (ZaliI18n.lang === 'ru' || !payload || typeof payload !== 'object') return payload;
+        const localize = (source, keys) => {
+            const copy = { ...source };
+            for (const key of keys) {
+                if (typeof copy[key] === 'string') copy[key] = ZaliI18n.server(copy[key]);
+            }
+            return copy;
+        };
+        const result = localize(payload, ['error', 'message', 'errorMessage', 'sfuError']);
+        if (result.data && typeof result.data === 'object') result.data = localize(result.data, ['message', 'error']);
+        if (Array.isArray(result.sources)) result.sources = result.sources.map((source) => localize(source, ['label', 'title']));
+        return result;
+    }
+
+    // Подписи, которые сервер кладёт внутрь обычных ответов (модерация): переводятся
+    // только названные поля и только известные фразы — переписку это не задевает.
+    localizeServerLabels(value) {
+        if (ZaliI18n.lang === 'ru') return value;
+        const keys = new Set(['title', 'tierTitle', 'statusLabel', 'effect', 'placeLabel', 'reason']);
+        const walk = (node) => {
+            if (Array.isArray(node)) return node.map(walk);
+            if (!node || typeof node !== 'object') return node;
+            const copy = {};
+            for (const [key, item] of Object.entries(node)) {
+                if (typeof item === 'string') copy[key] = keys.has(key) ? ZaliI18n.server(item) : item;
+                else if (key === 'restrictions' && Array.isArray(item)) copy[key] = item.map((line) => (typeof line === 'string' ? ZaliI18n.server(line) : walk(line)));
+                else copy[key] = walk(item);
+            }
+            return copy;
+        };
+        return walk(value);
     }
 
     /**
@@ -426,7 +496,7 @@ ZaliMixin(ZaliInterface, class {
         this.forgetRecentAccountEntry(this.S.session?.username, currentToken);
         this.clearStoredSession();
         this.S.auth.dismissed = false;
-        this.S.auth.error = 'Сессия истекла. Войдите заново.';
+        this.S.auth.error = zt('Сессия истекла. Войдите заново.');
         this.applySession({ username: '', token: null, guest: true }, {
             persist: false,
             syncNative: true,
@@ -434,7 +504,7 @@ ZaliMixin(ZaliInterface, class {
         });
         this.addLogEntry({
             type: 'WARN',
-            msg: 'Сессия истекла или токен стал недействительным. Выполните вход заново.',
+            msg: zt('Сессия истекла или токен стал недействительным. Выполните вход заново.'),
             ts: new Date().toLocaleTimeString()
         });
         setTimeout(() => {

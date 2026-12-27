@@ -235,9 +235,9 @@ ZaliMixin(ZaliInterface, class {
         }
         const btn = document.getElementById('meAvaBtn');
         const label = state === 'idle'
-            ? `неактивен ${this.formatMeIdle(this.meIdleMinutes())}`
-            : { on: 'в сети', off: 'нет соединения' }[state];
-        if (btn) btn.title = 'Аватар и настройки профиля' + (label ? ` · ${label}` : '');
+            ? zt`неактивен ${this.formatMeIdle(this.meIdleMinutes())}`
+            : { on: zt('в сети'), off: zt('нет соединения') }[state];
+        if (btn) btn.title = zt('Аватар и настройки профиля') + (label ? ` · ${label}` : '');
         // Своя строка в участниках сервера показывает то же (presence.js).
         this.updatePresenceSlots?.(document.getElementById('serverMembersList'));
     }
@@ -263,10 +263,10 @@ ZaliMixin(ZaliInterface, class {
 
     formatMeIdle(minutes) {
         if (!Number.isFinite(minutes)) return '';
-        if (minutes < 60) return `${Math.max(1, minutes)} мин`;
+        if (minutes < 60) return zt`${Math.max(1, minutes)} мин`;
         const hours = Math.floor(minutes / 60);
-        if (hours < 24) return `${hours} ч`;
-        return `${Math.floor(hours / 24)} д`;
+        if (hours < 24) return zt`${hours} ч`;
+        return zt`${Math.floor(hours / 24)} д`;
     }
 
     // Ввод засчитывается, только пока на окно смотрят: mousemove над фоновым окном

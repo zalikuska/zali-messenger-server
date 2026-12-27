@@ -2,6 +2,10 @@
 (function() {
     'use strict';
 
+    // Статическая разметка index.html переводится до того, как интерфейс начнёт
+    // в неё рисовать (дальше строки приходят из zt()).
+    window.ZaliI18n?.translateDom(document.body);
+
     // Секрет моста на этот запуск. Мост (window.ipc, ZaliAndroidBridge) виден
     // ЛЮБОМУ фрейму вебвью, в том числе песочнице аддона (interface/addons*.js),
     // поэтому Windows/WRY и Android принимают только сообщения с этим полем.
@@ -227,7 +231,7 @@
         loader.bus.send(`${'zali_interface'}:${window.ZaliBusEvents?.SET_CONNECTION_STATUS || 'set_connection_status'}`, false);
         loader.bus.send(`${'zali_interface'}:${window.ZaliBusEvents?.ADD_LOG_ENTRY || 'add_log_entry'}`, {
             type: 'WARN',
-            msg: 'Запущен браузерный режим без native bridge: доступен просмотр интерфейса',
+            msg: zt('Запущен браузерный режим без native bridge: доступен просмотр интерфейса'),
             ts: new Date().toLocaleTimeString()
         });
     }

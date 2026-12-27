@@ -36,14 +36,14 @@ ZaliMixin(ZaliInterface, class {
     addonCloudKey(params, field = 'key') {
         const key = String(params?.[field] ?? '');
         if (!key || new TextEncoder().encode(key).length > ZALI_ADDON_CLOUD_KEY_BYTES || /[\u0000-\u001f\u007f]/.test(key)) {
-            throw this.addonError('bad_params', 'Ключ — от 1 до 256 байт без управляющих символов');
+            throw this.addonError('bad_params', zt('Ключ — от 1 до 256 байт без управляющих символов'));
         }
         return key;
     }
 
     addonCloudScope(params) {
         const scope = String(params?.scope ?? 'user');
-        if (scope !== 'user' && scope !== 'shared') throw this.addonError('bad_params', 'scope — user или shared');
+        if (scope !== 'user' && scope !== 'shared') throw this.addonError('bad_params', zt('scope — user или shared'));
         return scope;
     }
 
@@ -51,8 +51,8 @@ ZaliMixin(ZaliInterface, class {
     async addonCloudRequireSigned(instance) {
         const cached = instance.cloudTrust;
         if (cached && Date.now() - cached.at < ZALI_ADDON_CLOUD_TRUST_TTL_MS) return cached.trust;
-        const trust = await this.addonSignedTrust(instance, { what: 'пользоваться облаком ZaliMessenger', thing: 'облако' });
-        if (!trust.ok) throw this.addonError(trust.code || 'not_signed', trust.reason || 'Облако — только подписанным аддонам');
+        const trust = await this.addonSignedTrust(instance, { what: zt('пользоваться облаком ZaliMessenger'), thing: zt('облако') });
+        if (!trust.ok) throw this.addonError(trust.code || 'not_signed', trust.reason || zt('Облако — только подписанным аддонам'));
         instance.cloudTrust = { at: Date.now(), trust };
         return trust;
     }
@@ -63,7 +63,7 @@ ZaliMixin(ZaliInterface, class {
         const log = (instance.cloudCalls || []).filter(at => now - at < ZALI_ADDON_CLOUD_WINDOW_MS);
         if (log.length >= ZALI_ADDON_CLOUD_MAX_CALLS) {
             instance.cloudCalls = log;
-            throw this.addonError('rate_limited', 'Облако: не больше 40 обращений за 10 секунд');
+            throw this.addonError('rate_limited', zt('Облако: не больше 40 обращений за 10 секунд'));
         }
         log.push(now);
         instance.cloudCalls = log;
@@ -71,7 +71,7 @@ ZaliMixin(ZaliInterface, class {
 
     async addonCloudApi(instance, path, options = {}) {
         if (!this.S.session?.token) {
-            throw this.addonError('unsupported', 'Облако доступно только после входа в аккаунт');
+            throw this.addonError('unsupported', zt('Облако доступно только после входа в аккаунт'));
         }
         await this.addonCloudRequireSigned(instance);
         this.addonCloudRateLimit(instance);
@@ -79,13 +79,13 @@ ZaliMixin(ZaliInterface, class {
         try {
             res = await this.apiFetch(path, { interactive: true, ...this.addonDigestOptions(instance, options) });
         } catch (error) {
-            throw this.addonError('offline', 'Не удалось связаться с сервером');
+            throw this.addonError('offline', zt('Не удалось связаться с сервером'));
         }
         let body = null;
         try { body = await res.json(); } catch (e) { /* пустой ответ */ }
         if (!res.ok) {
             const code = String(body?.code || (res.status === 404 ? 'not_found' : res.status === 413 ? 'quota' : res.status === 403 ? 'forbidden' : res.status === 429 ? 'rate_limited' : 'failed'));
-            throw this.addonError(code, String(body?.message || 'Облако ответило отказом'));
+            throw this.addonError(code, String(body?.message || zt('Облако ответило отказом')));
         }
         return body;
     }
@@ -103,8 +103,8 @@ ZaliMixin(ZaliInterface, class {
             const body = await this.addonCloudApi(instance, path);
             if (body?.kind !== kind) {
                 throw this.addonError('bad_params', kind === 'json'
-                    ? 'Под этим ключом лежат байты — читайте getBytes'
-                    : 'Под этим ключом лежит JSON — читайте get');
+                    ? zt('Под этим ключом лежат байты — читайте getBytes')
+                    : zt('Под этим ключом лежит JSON — читайте get'));
             }
             return body.value;
         } catch (error) {
@@ -140,10 +140,10 @@ ZaliMixin(ZaliInterface, class {
         const value = params?.value === undefined ? null : params.value;
         let size = 0;
         try { size = new TextEncoder().encode(JSON.stringify(value)).length; } catch (e) {
-            throw this.addonError('bad_params', 'Значение не сериализуется в JSON');
+            throw this.addonError('bad_params', zt('Значение не сериализуется в JSON'));
         }
         if (size > this.addonCloudSizeLimit(scope)) {
-            throw this.addonError('quota', scope === 'shared' ? 'Значение больше 10 МБ' : 'Значение больше доли человека — 1 МБ');
+            throw this.addonError('quota', scope === 'shared' ? zt('Значение больше 10 МБ') : zt('Значение больше доли человека — 1 МБ'));
         }
         return this.addonCloudApi(instance, this.addonCloudItemPath(instance, key, scope), {
             method: 'PUT',
@@ -156,9 +156,9 @@ ZaliMixin(ZaliInterface, class {
         const key = this.addonCloudKey(params);
         const scope = this.addonCloudScope(params);
         const data = params?.data;
-        if (!(data instanceof ArrayBuffer)) throw this.addonError('bad_params', 'Нужны байты');
+        if (!(data instanceof ArrayBuffer)) throw this.addonError('bad_params', zt('Нужны байты'));
         if (data.byteLength > this.addonCloudSizeLimit(scope)) {
-            throw this.addonError('quota', scope === 'shared' ? 'Значение больше 10 МБ' : 'Значение больше доли человека — 1 МБ');
+            throw this.addonError('quota', scope === 'shared' ? zt('Значение больше 10 МБ') : zt('Значение больше доли человека — 1 МБ'));
         }
         return this.addonCloudApi(instance, this.addonCloudItemPath(instance, key, scope), {
             method: 'PUT',
@@ -219,7 +219,7 @@ ZaliMixin(ZaliInterface, class {
 
     async addonCloudCollectGet(instance, params, kind) {
         const user = String(params?.user ?? '').trim();
-        if (!user || user.length > 64) throw this.addonError('bad_params', 'Нужно имя пользователя');
+        if (!user || user.length > 64) throw this.addonError('bad_params', zt('Нужно имя пользователя'));
         const key = this.addonCloudKey(params);
         const path = `${this.addonCloudBase(instance)}/collect/item?user=${encodeURIComponent(user)}&key=${encodeURIComponent(key)}`;
         const value = await this.addonCloudRead(instance, path, kind);

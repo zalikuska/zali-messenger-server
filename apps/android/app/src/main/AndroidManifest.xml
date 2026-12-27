@@ -58,6 +58,7 @@
         где сервер видит только зашифрованный конверт.
     -->
     <application
+        android:name=".ZaliApplication"
         android:allowBackup="false"
         android:fullBackupContent="false"
         android:dataExtractionRules="@xml/data_extraction_rules"

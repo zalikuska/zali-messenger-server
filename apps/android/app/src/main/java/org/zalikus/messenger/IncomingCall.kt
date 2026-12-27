@@ -115,8 +115,8 @@ object CallNotifier {
                 .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                 .build()
             manager.createNotificationChannel(
-                NotificationChannel(CHANNEL_ID, "Входящие звонки", NotificationManager.IMPORTANCE_HIGH).apply {
-                    description = "Звонок, пока приложение закрыто или свёрнуто"
+                NotificationChannel(CHANNEL_ID, L("Входящие звонки", "Incoming calls"), NotificationManager.IMPORTANCE_HIGH).apply {
+                    description = L("Звонок, пока приложение закрыто или свёрнуто", "Calls while the app is closed or in the background")
                     setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE), ringtone)
                     enableVibration(true)
                     vibrationPattern = longArrayOf(0, 800, 600, 800)
@@ -126,8 +126,8 @@ object CallNotifier {
         }
         if (manager.getNotificationChannel(MISSED_CHANNEL_ID) == null) {
             manager.createNotificationChannel(
-                NotificationChannel(MISSED_CHANNEL_ID, "Пропущенные звонки", NotificationManager.IMPORTANCE_DEFAULT)
-                    .apply { description = "Звонки, на которые не ответили" }
+                NotificationChannel(MISSED_CHANNEL_ID, L("Пропущенные звонки", "Missed calls"), NotificationManager.IMPORTANCE_DEFAULT)
+                    .apply { description = L("Звонки, на которые не ответили", "Calls that weren't answered") }
             )
         }
     }
@@ -176,7 +176,7 @@ object CallNotifier {
         val id = "zali-missed:$roomId".hashCode()
         val notification = NotificationCompat.Builder(appContext, MISSED_CHANNEL_ID)
             .setSmallIcon(android.R.drawable.sym_call_missed)
-            .setContentTitle("Пропущенный звонок")
+            .setContentTitle(L("Пропущенный звонок", "Missed call"))
             .setContentText(from.ifEmpty { "Zali Messenger" })
             .setCategory(NotificationCompat.CATEGORY_MISSED_CALL)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
@@ -228,7 +228,7 @@ object CallNotifier {
         return NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.sym_call_incoming)
             .setContentTitle(caller)
-            .setContentText("Входящий звонок")
+            .setContentText(L("Входящий звонок", "Incoming call"))
             .setCategory(NotificationCompat.CATEGORY_CALL)
             .setPriority(NotificationCompat.PRIORITY_MAX)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
@@ -255,8 +255,8 @@ object CallNotifier {
     fun buildPlain(context: Context, roomId: String, from: String, token: String): Notification {
         val answer = openIntent(context, roomId.hashCode() + 1, from, action = "accept", roomId = roomId)
         val notification = baseBuilder(context, roomId, from)
-            .addAction(0, colored("Отклонить", DECLINE_COLOR), declineIntent(context, roomId, token))
-            .addAction(0, colored("Принять", ANSWER_COLOR), answer)
+            .addAction(0, colored(L("Отклонить", "Decline"), DECLINE_COLOR), declineIntent(context, roomId, token))
+            .addAction(0, colored(L("Принять", "Accept"), ANSWER_COLOR), answer)
             .build()
         notification.flags = notification.flags or Notification.FLAG_INSISTENT
         return notification

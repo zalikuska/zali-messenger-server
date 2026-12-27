@@ -14,7 +14,7 @@
 //! служебные под собой ничего не прячут — под ними скрытое окно закрывается. Лишняя
 //! плашка безопаснее, чем окно, мелькнувшее сквозь прозрачный оверлей.
 
-use super::privacy::{self, mask_from_windows, FrameMask, LabelMask, Rect, Rounding, Style, TrackedWindow, PLATE_TEXT};
+use super::privacy::{self, mask_from_windows, FrameMask, LabelMask, Rect, Rounding, Style, TrackedWindow};
 use serde_json::{json, Value};
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -523,7 +523,7 @@ unsafe fn render_label(size: i32) -> Option<LabelMask> {
         ANTIALIASED_QUALITY, DEFAULT_PITCH.0 as u32, PCWSTR(face.as_ptr()),
     );
     let old_font = SelectObject(dc, font.into());
-    let mut text: Vec<u16> = PLATE_TEXT.encode_utf16().collect();
+    let mut text: Vec<u16> = privacy::plate_text().encode_utf16().collect();
     let mut measure = RECT::default();
     DrawTextW(dc, &mut text, &mut measure, DT_CALCRECT | DT_SINGLELINE | DT_NOPREFIX);
     let (w, h) = ((measure.right - measure.left).max(1) + 4, (measure.bottom - measure.top).max(1) + 2);

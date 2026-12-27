@@ -187,7 +187,12 @@ pub fn set_unread_badge(hwnd_raw: isize, count: u32) {
     let Some(hicon) = build_badge_icon(&label, size) else {
         return;
     };
-    let description: Vec<u16> = format!("{count} непрочитанных")
+    let description = if crate::native::l10n::english() {
+        format!("{count} unread")
+    } else {
+        format!("{count} непрочитанных")
+    };
+    let description: Vec<u16> = description
         .encode_utf16()
         .chain(Some(0))
         .collect();

@@ -60,11 +60,11 @@ ZaliMixin(ZaliInterface, class {
             const span = now - meter.windowStart;
             const fps = span > 0 ? Math.round(meter.frames * 1000 / span) : 0;
             valueEl.textContent = `${fps} fps`;
-            frameEl.textContent = `${Math.round(meter.worst)} мс`;
-            const freezeText = `фризы ${meter.freezes}${meter.freezes ? ` · макс ${Math.round(meter.worstFreeze)} мс` : ''}`;
+            frameEl.textContent = zt`${Math.round(meter.worst)} мс`;
+            const freezeText = zt`фризы ${meter.freezes}${meter.freezes ? zt` · макс ${Math.round(meter.worstFreeze)} мс` : ''}`;
             if (freezeText !== meter.lastFreeze) { meter.lastFreeze = freezeText; freezeEl.textContent = freezeText; }
             const tasksText = meter.observer
-                ? `долгих задач ${meter.longTasks}${meter.longTasks ? ` · ${Math.round(meter.worstTask)} мс` : ''}`
+                ? zt`долгих задач ${meter.longTasks}${meter.longTasks ? zt` · ${Math.round(meter.worstTask)} мс` : ''}`
                 : '';
             if (tasksText !== meter.lastTasks) { meter.lastTasks = tasksText; tasksEl.textContent = tasksText; }
             el.dataset.level = fps >= 55 ? 'ok' : (fps >= 40 ? 'warn' : 'bad');

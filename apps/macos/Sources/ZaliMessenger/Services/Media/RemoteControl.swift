@@ -93,13 +93,18 @@ final class RemoteControl {
     private static func askUser(peer: String) -> Bool {
         let alert = NSAlert()
         alert.alertStyle = .critical
-        alert.messageText = "Отдать управление этим компьютером «\(peer.isEmpty ? "собеседнику" : peer)»?"
-        alert.informativeText = "Пока идёт демонстрация экрана, он сможет делать на этом компьютере всё, что можете вы: открывать программы и файлы, "
-            + "печатать, нажимать любые кнопки — в том числе на экранах, которых не видит. Отдавайте только тому, кому доверяете. "
-            + "Забрать можно в любой момент: «Остановить» вверху окна ZaliMessenger, «Забрать управление» на демонстрации или конец демонстрации."
+        let who = peer.isEmpty ? L("собеседнику", "the other person") : peer
+        alert.messageText = L("Отдать управление этим компьютером «\(who)»?", "Give control of this computer to “\(who)”?")
+        alert.informativeText = L(
+            "Пока идёт демонстрация экрана, он сможет делать на этом компьютере всё, что можете вы: открывать программы и файлы, "
+                + "печатать, нажимать любые кнопки — в том числе на экранах, которых не видит. Отдавайте только тому, кому доверяете. "
+                + "Забрать можно в любой момент: «Остановить» вверху окна ZaliMessenger, «Забрать управление» на демонстрации или конец демонстрации.",
+            "While you're sharing your screen, they can do anything you can on this computer: open apps and files, "
+                + "type and press any buttons, including on screens they can't see. Only hand control to someone you trust. "
+                + "You can take it back at any time: “Stop” at the top of the ZaliMessenger window, “Take back control” on the screen share, or by ending the share.")
         // Первая кнопка — по Return: безопасный ответ по умолчанию.
-        alert.addButton(withTitle: "Отмена")
-        let allow = alert.addButton(withTitle: "Отдать управление")
+        alert.addButton(withTitle: L("Отмена", "Cancel"))
+        let allow = alert.addButton(withTitle: L("Отдать управление", "Give control"))
         // Диалог крадёт фокус посреди набора текста: с «Навигацией с клавиатуры» Tab+пробел
         // нажали бы «Отдать управление» случайно. Первые 1,5 с кнопка неактивна (как в браузерах).
         allow.isEnabled = false

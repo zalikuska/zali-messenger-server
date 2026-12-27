@@ -24,15 +24,15 @@
 const ZALI_SCREEN_PRIVACY_KEY = 'zali_screen_privacy_v1';
 const ZALI_HOTKEYS_KEY = 'zali_hotkeys_v1';
 const ZALI_HOTKEY_ACTIONS = [
-    { id: 'mic', label: 'Микрофон', note: 'Включить или выключить свой микрофон в звонке' },
-    { id: 'deafen', label: 'Звук собеседников', note: 'Наушники: заглушить или вернуть голоса звонка' },
-    { id: 'screen', label: 'Трансляция', note: 'Начать или остановить показ экрана' },
-    { id: 'hiding', label: 'Скрытие приложений', note: 'Включить или выключить скрытие в трансляции' },
+    { id: 'mic', label: zt('Микрофон'), note: zt('Включить или выключить свой микрофон в звонке') },
+    { id: 'deafen', label: zt('Звук собеседников'), note: zt('Наушники: заглушить или вернуть голоса звонка') },
+    { id: 'screen', label: zt('Трансляция'), note: zt('Начать или остановить показ экрана') },
+    { id: 'hiding', label: zt('Скрытие приложений'), note: zt('Включить или выключить скрытие в трансляции') },
 ];
 // Клавиши, которые умеют все оболочки (таблицы — HotkeyManager.swift и hotkey_codes.rs).
 const ZALI_HOTKEY_CODE_LABELS = (() => {
     const map = {
-        Space: 'Пробел', ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→',
+        Space: zt('Пробел'), ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→',
         Home: 'Home', End: 'End', PageUp: 'PgUp', PageDown: 'PgDn', Insert: 'Ins', Delete: 'Del',
         Minus: '-', Equal: '=', BracketLeft: '[', BracketRight: ']', Backslash: '\\',
         Semicolon: ';', Quote: "'", Comma: ',', Period: '.', Slash: '/', Backquote: '`',
@@ -212,7 +212,7 @@ ZaliMixin(ZaliInterface, class {
         this.postNativeMessage({
             type: NativeMessageTypes.MEDIA_REQUEST,
             op: 'overlay',
-            options: { id: 'privacy-warning', visible, text: 'Скрытие приложений выключено — зрители видят всё' },
+            options: { id: 'privacy-warning', visible, text: zt('Скрытие приложений выключено — зрители видят всё') },
         });
     }
 
@@ -222,24 +222,24 @@ ZaliMixin(ZaliInterface, class {
         this.voiceTrace?.('hotkey', { action });
         const inCall = !!this.voice?.roomId;
         if (action === 'mic') {
-            if (!this.voice?.localStream) return this.showNativeHud('Нет активного звонка');
+            if (!this.voice?.localStream) return this.showNativeHud(zt('Нет активного звонка'));
             this.toggleVoiceMute();
-            this.showNativeHud(this.voice.muted ? 'Микрофон выключен' : 'Микрофон включён');
+            this.showNativeHud(this.voice.muted ? zt('Микрофон выключен') : zt('Микрофон включён'));
         } else if (action === 'deafen') {
-            if (!inCall) return this.showNativeHud('Нет активного звонка');
+            if (!inCall) return this.showNativeHud(zt('Нет активного звонка'));
             this.toggleVoiceDeafen();
-            this.showNativeHud(this.voice.deafened ? 'Звук собеседников выключен' : 'Звук собеседников включён');
+            this.showNativeHud(this.voice.deafened ? zt('Звук собеседников выключен') : zt('Звук собеседников включён'));
         } else if (action === 'screen') {
             if (this.voice?.screenSharing) {
                 this.stopScreenShare();
-                this.showNativeHud('Трансляция остановлена');
+                this.showNativeHud(zt('Трансляция остановлена'));
                 return;
             }
-            if (!inCall) return this.showNativeHud('Трансляцию можно начать только в звонке');
+            if (!inCall) return this.showNativeHud(zt('Трансляцию можно начать только в звонке'));
             void this.startHotkeyScreenShare();
         } else if (action === 'hiding') {
             const prefs = this.updateScreenPrivacy(p => { p.hidingEnabled = !p.hidingEnabled; });
-            this.showNativeHud(prefs.hidingEnabled ? 'Скрытие приложений включено' : 'Скрытие приложений выключено');
+            this.showNativeHud(prefs.hidingEnabled ? zt('Скрытие приложений включено') : zt('Скрытие приложений выключено'));
         }
     }
 
@@ -261,22 +261,22 @@ ZaliMixin(ZaliInterface, class {
             const app = target.slice(4);
             source = sources.find(s => s.kind === 'window' && !s.own && s.app === app) || null;
             if (!source) {
-                this.showNativeHud(`Окно «${app}» не найдено — трансляция не начата`);
-                this.showToast?.({ title: 'Трансляция не начата', text: `Окно приложения «${app}» сейчас не открыто. Источник по умолчанию меняется в «Настройки → Трансляция».`, tone: 'warn', timeoutMs: 8000 });
+                this.showNativeHud(zt`Окно «${app}» не найдено — трансляция не начата`);
+                this.showToast?.({ title: zt('Трансляция не начата'), text: zt`Окно приложения «${app}» сейчас не открыто. Источник по умолчанию меняется в «Настройки → Трансляция».`, tone: 'warn', timeoutMs: 8000 });
                 return;
             }
         } else {
             const displays = sources.filter(s => s.kind === 'display');
             source = displays.find(s => s.id === target) || displays[0] || null;
             if (!source) {
-                this.showNativeHud('Экран не найден — трансляция не начата');
+                this.showNativeHud(zt('Экран не найден — трансляция не начата'));
                 return;
             }
         }
         await this.startScreenShare({ ...base, sourceId: source.id, sourceKind: source.kind, own: !!source.own });
         this.showNativeHud(this.voice.screenSharing
-            ? `Трансляция: ${source.kind === 'window' ? source.app || source.title : source.title}`
-            : 'Трансляцию начать не удалось');
+            ? zt`Трансляция: ${source.kind === 'window' ? source.app || source.title : source.title}`
+            : zt('Трансляцию начать не удалось'));
     }
 
     // ------------------------------------------------------------ настройки: разметка
@@ -358,11 +358,11 @@ ZaliMixin(ZaliInterface, class {
         if (note) {
             let text = '';
             if (android) {
-                text = 'На Android скрыть отдельное приложение нельзя: система отдаёт трансляции весь экран одним кадром — ни плашкой, ни размытием его не закрыть, а звук экрана с телефона в трансляцию не идёт. Перед показом экрана закройте то, что не должны видеть.';
+                text = zt('На Android скрыть отдельное приложение нельзя: система отдаёт трансляции весь экран одним кадром — ни плашкой, ни размытием его не закрыть, а звук экрана с телефона в трансляцию не идёт. Перед показом экрана закройте то, что не должны видеть.');
             } else if (window.__ZALI_NATIVE_PLATFORM === 'windows') {
-                text = 'На Windows картинка закрывается по положению окон с запасом по краям — жёсткой гарантии нет: при очень быстром перетаскивании край окна может мелькнуть на кадр. Звук скрытого приложения не передаётся; программа, которая сама запустила скрытое приложение (лаунчер игры), тоже звучать в трансляции не будет.';
+                text = zt('На Windows картинка закрывается по положению окон с запасом по краям — жёсткой гарантии нет: при очень быстром перетаскивании край окна может мелькнуть на кадр. Звук скрытого приложения не передаётся; программа, которая сама запустила скрытое приложение (лаунчер игры), тоже звучать в трансляции не будет.');
             } else if (supported) {
-                text = 'Плашка вырезает окна приложения из захвата целиком, размытие оставляет их на месте, но делает текст нечитаемым. Звук скрытого приложения не передаётся при любом стиле.';
+                text = zt('Плашка вырезает окна приложения из захвата целиком, размытие оставляет их на месте, но делает текст нечитаемым. Звук скрытого приложения не передаётся при любом стиле.');
             }
             if (note.textContent !== text) note.textContent = text;
         }
@@ -378,7 +378,7 @@ ZaliMixin(ZaliInterface, class {
         if (list) {
             const html = prefs.apps.length
                 ? prefs.apps.map(app => this.screenPrivacyAppRowHTML(app)).join('')
-                : '<div class="sp-empty">Список пуст — добавьте приложения, которые зрители не должны видеть.</div>';
+                : `<div class="sp-empty">${zt`Список пуст — добавьте приложения, которые зрители не должны видеть.`}</div>`;
             if (this.setHTMLIfChanged) this.setHTMLIfChanged(list, html);
             else if (list.innerHTML !== html) list.innerHTML = html;
         }
@@ -397,14 +397,14 @@ ZaliMixin(ZaliInterface, class {
             <div class="sp-app-main">
                 <strong class="sp-app-name">${this.esc(app.name)}</strong>
                 <div class="sp-app-opts">
-                    <label class="sp-chip"><input type="checkbox" data-sp-field="hideVideo"${app.hideVideo ? ' checked' : ''}><span>Скрыть картинку</span></label>
-                    <label class="sp-chip"><input type="checkbox" data-sp-field="muteAudio"${app.muteAudio ? ' checked' : ''}><span>Не передавать звук</span></label>
-                    <div class="sp-seg" role="radiogroup" aria-label="Как закрывать «${this.esc(app.name)}»">
-                        ${[['', 'Как у всех'], ['plate', 'Плашка'], ['blur', 'Размытие']].map(([v, l]) => `<button type="button" role="radio" class="sp-seg-btn${styleValue === v ? ' is-selected' : ''}" aria-checked="${this.esc(String(styleValue === v))}" data-sp-style="${this.esc(v)}">${this.esc(l)}</button>`).join('')}
+                    <label class="sp-chip"><input type="checkbox" data-sp-field="hideVideo"${app.hideVideo ? ' checked' : ''}><span>${zt`Скрыть картинку`}</span></label>
+                    <label class="sp-chip"><input type="checkbox" data-sp-field="muteAudio"${app.muteAudio ? ' checked' : ''}><span>${zt`Не передавать звук`}</span></label>
+                    <div class="sp-seg" role="radiogroup" aria-label="${zt`Как закрывать «${this.esc(app.name)}»`}">
+                        ${[['', zt('Как у всех')], ['plate', zt('Плашка')], ['blur', zt('Размытие')]].map(([v, l]) => `<button type="button" role="radio" class="sp-seg-btn${styleValue === v ? ' is-selected' : ''}" aria-checked="${this.esc(String(styleValue === v))}" data-sp-style="${this.esc(v)}">${this.esc(l)}</button>`).join('')}
                     </div>
                 </div>
             </div>
-            <button type="button" class="sp-icon-btn" data-sp-remove="${this.esc(app.id)}" aria-label="Убрать «${this.esc(app.name)}» из списка" title="Убрать из списка">
+            <button type="button" class="sp-icon-btn" data-sp-remove="${this.esc(app.id)}" aria-label="${zt`Убрать «${this.esc(app.name)}» из списка`}" title="${zt`Убрать из списка`}">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
             </button>
         </div>`;
@@ -418,7 +418,7 @@ ZaliMixin(ZaliInterface, class {
             return;
         }
         picker.hidden = false;
-        picker.innerHTML = '<div class="sp-empty">Ищем запущенные приложения…</div>';
+        picker.innerHTML = `<div class="sp-empty">${zt`Ищем запущенные приложения…`}</div>`;
         try {
             const res = await this.nativeMediaRequest('list_apps', {}, 6000);
             this._screenPrivacyRunning = Array.isArray(res?.apps) ? res.apps.filter(a => a && a.id) : [];
@@ -435,7 +435,7 @@ ZaliMixin(ZaliInterface, class {
             }
         } catch (e) {
             this._screenPrivacyRunning = [];
-            picker.innerHTML = `<div class="sp-empty">Не удалось получить список приложений: ${this.esc(e?.message || String(e))}</div>`;
+            picker.innerHTML = `<div class="sp-empty">${zt`Не удалось получить список приложений: ${this.esc(e?.message || String(e))}`}</div>`;
             return;
         }
         this.renderScreenPrivacyPicker();
@@ -448,13 +448,13 @@ ZaliMixin(ZaliInterface, class {
         const items = (this._screenPrivacyRunning || []).filter(a => !added.has(a.id))
             .sort((a, b) => String(a.name || a.id).localeCompare(String(b.name || b.id), 'ru'));
         picker.innerHTML = items.length
-            ? `<div class="sp-picker-title">Запущенные приложения</div>${items.map(app => `
+            ? `<div class="sp-picker-title">${zt`Запущенные приложения`}</div>${items.map(app => `
                 <button type="button" class="sp-pick" data-sp-add="${this.esc(app.id)}">
                     ${this.screenPrivacyAppIconHTML(app)}
                     <span class="sp-app-name">${this.esc(app.name || app.id)}</span>
-                    <span class="sp-pick-add">Скрыть</span>
+                    <span class="sp-pick-add">${zt`Скрыть`}</span>
                 </button>`).join('')}`
-            : '<div class="sp-empty">Все запущенные приложения уже в списке. Запустите нужное и нажмите «Добавить приложение» ещё раз.</div>';
+            : `<div class="sp-empty">${zt`Все запущенные приложения уже в списке. Запустите нужное и нажмите «Добавить приложение» ещё раз.`}</div>`;
     }
 
     // ------------------------------------------------------------ настройки: клавиши
@@ -518,15 +518,15 @@ ZaliMixin(ZaliInterface, class {
             if (!accel) {
                 const code = raw.split('+').pop();
                 this._hotkeyErrors[action] = ZALI_HOTKEY_CODE_LABELS[code]
-                    ? 'Добавьте Ctrl, Alt, Shift или ⌘/Win — одна клавиша мешала бы печатать'
-                    : 'Эта клавиша не поддерживается';
+                    ? zt('Добавьте Ctrl, Alt, Shift или ⌘/Win — одна клавиша мешала бы печатать')
+                    : zt('Эта клавиша не поддерживается');
                 this.renderHotkeySettings();
                 return;
             }
             const prefs = this.hotkeyPrefs();
             const taken = ZALI_HOTKEY_ACTIONS.find(a => a.id !== action && prefs.bindings[a.id] === accel);
             if (taken) {
-                this._hotkeyErrors[action] = `Уже назначено действию «${taken.label}»`;
+                this._hotkeyErrors[action] = zt`Уже назначено действию «${taken.label}»`;
                 this.renderHotkeySettings();
                 return;
             }
@@ -542,8 +542,8 @@ ZaliMixin(ZaliInterface, class {
                     else delete back.bindings[action];
                     this.saveHotkeyPrefs(back);
                     this._hotkeyErrors[action] = results[action] === 'conflict'
-                        ? `${this.hotkeyAccelLabel(accel)} уже занято системой или другой программой`
-                        : `${this.hotkeyAccelLabel(accel)} не удалось назначить`;
+                        ? zt`${this.hotkeyAccelLabel(accel)} уже занято системой или другой программой`
+                        : zt`${this.hotkeyAccelLabel(accel)} не удалось назначить`;
                     void this.pushHotkeys().then(() => this.renderHotkeySettings());
                 }
                 this.renderHotkeySettings();
@@ -578,7 +578,7 @@ ZaliMixin(ZaliInterface, class {
             const accel = prefs.bindings[action.id] || '';
             const recording = this._hotkeyRecording === action.id;
             const status = !recording && accel && results[action.id] && results[action.id] !== 'ok'
-                ? 'Сочетание сейчас не работает: занято системой или другой программой' : '';
+                ? zt('Сочетание сейчас не работает: занято системой или другой программой') : '';
             const error = errors[action.id] || status;
             return `<div class="sp-hotkey${recording ? ' is-recording' : ''}">
                 <div class="sp-hotkey-text">
@@ -586,8 +586,8 @@ ZaliMixin(ZaliInterface, class {
                     <small>${this.esc(action.note)}</small>
                     ${error ? `<small class="sp-hotkey-error">${this.esc(error)}</small>` : ''}
                 </div>
-                <button type="button" class="sp-hotkey-field${accel ? '' : ' is-empty'}" data-hk-record="${this.esc(action.id)}">${recording ? 'Нажмите сочетание…' : this.esc(accel ? this.hotkeyAccelLabel(accel) : 'Не назначено')}</button>
-                <button type="button" class="sp-icon-btn" data-hk-reset="${this.esc(action.id)}" aria-label="Сбросить сочетание «${this.esc(action.label)}»" title="Сбросить"${accel ? '' : ' disabled'}>
+                <button type="button" class="sp-hotkey-field${accel ? '' : ' is-empty'}" data-hk-record="${this.esc(action.id)}">${recording ? zt('Нажмите сочетание…') : this.esc(accel ? this.hotkeyAccelLabel(accel) : zt('Не назначено'))}</button>
+                <button type="button" class="sp-icon-btn" data-hk-reset="${this.esc(action.id)}" aria-label="${zt`Сбросить сочетание «${this.esc(action.label)}»`}" title="${zt`Сбросить`}"${accel ? '' : ' disabled'}>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></svg>
                 </button>
             </div>`;
@@ -611,12 +611,12 @@ ZaliMixin(ZaliInterface, class {
         if (!select) return;
         const current = this.hotkeyPrefs().shareSource;
         const sources = this._hotkeySources || [];
-        const options = [{ value: '', label: 'Весь экран (основной)' }];
-        for (const s of sources.filter(s => s.kind === 'display')) options.push({ value: s.id, label: s.title || 'Экран' });
+        const options = [{ value: '', label: zt('Весь экран (основной)') }];
+        for (const s of sources.filter(s => s.kind === 'display')) options.push({ value: s.id, label: s.title || zt('Экран') });
         const apps = [...new Set(sources.filter(s => s.kind === 'window' && !s.own && s.app).map(s => s.app))].sort((a, b) => a.localeCompare(b, 'ru'));
-        for (const app of apps) options.push({ value: `app:${app}`, label: `Окно приложения «${app}»` });
+        for (const app of apps) options.push({ value: `app:${app}`, label: zt`Окно приложения «${app}»` });
         if (current && !options.some(o => o.value === current)) {
-            options.push({ value: current, label: current.startsWith('app:') ? `Окно приложения «${current.slice(4)}» (не открыто)` : 'Выбранный ранее экран (не подключён)' });
+            options.push({ value: current, label: current.startsWith('app:') ? zt`Окно приложения «${current.slice(4)}» (не открыто)` : zt('Выбранный ранее экран (не подключён)') });
         }
         const html = options.map(o => `<option value="${this.esc(o.value)}"${o.value === current ? ' selected' : ''}>${this.esc(o.label)}</option>`).join('');
         if (select.innerHTML !== html) select.innerHTML = html;

@@ -35,18 +35,18 @@ ZaliMixin(ZaliInterface, class {
         const fileName = name || 'video';
         return `<div class="${this.esc(shellClass)} vp" data-mp="video"${shellStyle}>
                 <video class="${this.esc(videoClass)}${posterSrc ? ' is-lq' : ''}" data-gif-like="0" data-name="${this.esc(fileName)}" src="${this.esc(src)}"${posterSrc ? ` poster="${this.esc(posterSrc)}"` : ''}${videoAttrs} playsinline preload="metadata"></video>
-                <button type="button" class="vp-big" data-mp-toggle aria-label="Воспроизвести">${ic('play')}</button>
+                <button type="button" class="vp-big" data-mp-toggle aria-label="${zt`Воспроизвести`}">${ic('play')}</button>
                 <span class="vp-spinner" aria-hidden="true"></span>
                 <span class="vp-badge" data-mp-badge aria-hidden="true"></span>
-                <div class="vp-dock" role="toolbar" aria-label="Плеер">
-                    <button type="button" class="mp-btn" data-mp-toggle aria-label="Воспроизвести"><span class="mp-ic-play">${ic('play')}</span><span class="mp-ic-pause">${ic('pause')}</span></button>
+                <div class="vp-dock" role="toolbar" aria-label="${zt`Плеер`}">
+                    <button type="button" class="mp-btn" data-mp-toggle aria-label="${zt`Воспроизвести`}"><span class="mp-ic-play">${ic('play')}</span><span class="mp-ic-pause">${ic('pause')}</span></button>
                     <span class="mp-time mp-time-cur" data-mp-cur>0:00</span>
-                    <input type="range" class="mv-range mp-seek" min="0" max="1000" step="1" value="0" aria-label="Перемотка">
+                    <input type="range" class="mv-range mp-seek" min="0" max="1000" step="1" value="0" aria-label="${zt`Перемотка`}">
                     <span class="mp-time mp-time-dur" data-mp-dur>0:00</span>
                     <span class="vp-sep vp-sep-vol" aria-hidden="true"></span>
-                    <button type="button" class="mp-btn" data-mp-mute aria-label="Выключить звук"><span class="mp-ic-vol">${ic('volume')}</span><span class="mp-ic-muted">${ic('muted')}</span></button>
-                    <input type="range" class="mv-range mp-vol" min="0" max="100" step="1" value="100" aria-label="Громкость">
-                    <button type="button" class="mp-btn" data-media-expand aria-label="Открыть в просмотре" title="Открыть в просмотре">${ic('expand')}</button>
+                    <button type="button" class="mp-btn" data-mp-mute aria-label="${zt`Выключить звук`}"><span class="mp-ic-vol">${ic('volume')}</span><span class="mp-ic-muted">${ic('muted')}</span></button>
+                    <input type="range" class="mv-range mp-vol" min="0" max="100" step="1" value="100" aria-label="${zt`Громкость`}">
+                    <button type="button" class="mp-btn" data-media-expand aria-label="${zt`Открыть в просмотре`}" title="${zt`Открыть в просмотре`}">${ic('expand')}</button>
                 </div>
             </div>`;
     }
@@ -55,16 +55,16 @@ ZaliMixin(ZaliInterface, class {
         const ic = (n) => this.mediaPlayerIcon(n);
         return `<div class="media-audio ap" data-mp="audio">
                 <audio class="media-audio-player" preload="metadata" src="${this.esc(src)}"></audio>
-                <button type="button" class="ap-play" data-mp-toggle aria-label="Воспроизвести"><span class="mp-ic-play">${ic('play')}</span><span class="mp-ic-pause">${ic('pause')}</span></button>
+                <button type="button" class="ap-play" data-mp-toggle aria-label="${zt`Воспроизвести`}"><span class="mp-ic-play">${ic('play')}</span><span class="mp-ic-pause">${ic('pause')}</span></button>
                 <div class="ap-body">
                     <div class="ap-head">
                         <span class="media-audio-name">${this.esc(name || 'audio')}</span>
                         <span class="media-audio-size">${this.esc(size || '')}</span>
-                        <button type="button" class="ap-rate" data-mp-rate aria-label="Скорость воспроизведения">1×</button>
+                        <button type="button" class="ap-rate" data-mp-rate aria-label="${zt`Скорость воспроизведения`}">1×</button>
                     </div>
                     <div class="ap-row">
                         <span class="mp-time ap-time ap-time-cur" data-mp-cur>0:00</span>
-                        <input type="range" class="ap-seek mp-seek" min="0" max="1000" step="1" value="0" aria-label="Перемотка">
+                        <input type="range" class="ap-seek mp-seek" min="0" max="1000" step="1" value="0" aria-label="${zt`Перемотка`}">
                         <span class="mp-time ap-time ap-time-dur" data-mp-dur>0:00</span>
                     </div>
                 </div>
@@ -106,7 +106,7 @@ ZaliMixin(ZaliInterface, class {
                 const value = duration ? Math.round((current / duration) * 1000) : 0;
                 if (seek.value !== String(value)) seek.value = String(value);
                 fill(seek, value);
-                seek.setAttribute('aria-valuetext', `${curLabel} из ${durLabel}`);
+                seek.setAttribute('aria-valuetext', zt`${curLabel} из ${durLabel}`);
             }
         };
         const paintState = (root, media) => {
@@ -115,10 +115,10 @@ ZaliMixin(ZaliInterface, class {
             root.classList.toggle('is-ended', !!media.ended);
             const muted = !!media.muted || media.volume === 0;
             root.classList.toggle('is-muted', muted);
-            const label = playing ? 'Пауза' : 'Воспроизвести';
+            const label = playing ? zt('Пауза') : zt('Воспроизвести');
             root.querySelectorAll('[data-mp-toggle]').forEach(btn => btn.setAttribute('aria-label', label));
             const mute = root.querySelector('[data-mp-mute]');
-            if (mute) mute.setAttribute('aria-label', muted ? 'Включить звук' : 'Выключить звук');
+            if (mute) mute.setAttribute('aria-label', muted ? zt('Включить звук') : zt('Выключить звук'));
             const vol = root.querySelector('.mp-vol');
             if (vol) {
                 const value = Math.round((media.muted ? 0 : media.volume) * 100);

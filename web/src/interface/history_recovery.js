@@ -27,10 +27,10 @@ ZaliMixin(ZaliInterface, class {
         const name = String(peer || '').trim();
         if (!name || !this.S.session?.token || this.S.session?.guest || name === this.myName()) return;
         const confirmed = await this.confirmAction({
-            title: 'Восстановить переписку',
-            message: `Попросим ${name} прислать ключи вашей переписки. Как только ${name} будет в сети, приложение отправит их само — нажимать ничего не придётся, а сообщения снова откроются.`,
-            confirmLabel: 'Отправить запрос',
-            cancelLabel: 'Отмена',
+            title: zt('Восстановить переписку'),
+            message: zt`Попросим ${name} прислать ключи вашей переписки. Как только ${name} будет в сети, приложение отправит их само — нажимать ничего не придётся, а сообщения снова откроются.`,
+            confirmLabel: zt('Отправить запрос'),
+            cancelLabel: zt('Отмена'),
             danger: false,
         });
         if (!confirmed) return;
@@ -41,7 +41,7 @@ ZaliMixin(ZaliInterface, class {
                 body: JSON.stringify({ peer: name }),
                 interactive: true,
             });
-            if (!res.ok) throw new Error(await this.readApiError(res, 'Не удалось отправить запрос'));
+            if (!res.ok) throw new Error(await this.readApiError(res, zt('Не удалось отправить запрос')));
             const data = await res.json();
             const key = String(data?.peer || name).toLowerCase();
             // Собеседник в сети может ответить раньше, чем придёт ответ на сам запрос:
@@ -51,18 +51,18 @@ ZaliMixin(ZaliInterface, class {
             if (!answered) {
                 this.S.historyRecovery = { ...(this.S.historyRecovery || {}), [key]: { id: data?.id, status: 'pending', at: Date.now() } };
             }
-            this.addLogEntry({ type: 'INFO', msg: `Запрос на восстановление переписки отправлен ${name}`, ts: new Date().toLocaleTimeString() });
+            this.addLogEntry({ type: 'INFO', msg: zt`Запрос на восстановление переписки отправлен ${name}`, ts: new Date().toLocaleTimeString() });
             this.showToast({
-                title: 'Запрос отправлен',
+                title: zt('Запрос отправлен'),
                 text: data?.peerOnline
-                    ? `${name} в сети — ключи придут через несколько секунд.`
-                    : `Переписка восстановится, когда ${name} появится в сети.`,
+                    ? zt`${name} в сети — ключи придут через несколько секунд.`
+                    : zt`Переписка восстановится, когда ${name} появится в сети.`,
                 tone: 'success',
             });
         } catch (e) {
             this.showToast({
-                title: 'Не удалось отправить запрос',
-                text: this.networkErrorText(e, 'Попробуйте ещё раз.'),
+                title: zt('Не удалось отправить запрос'),
+                text: this.networkErrorText(e, zt('Попробуйте ещё раз.')),
                 tone: 'error',
             });
         }
@@ -113,11 +113,11 @@ ZaliMixin(ZaliInterface, class {
                 body: JSON.stringify({ result: 'sent' }),
             });
             if (res.ok) {
-                this.addLogEntry({ type: 'INFO', msg: `По запросу ${requester} отправлены ключи вашей переписки`, ts: new Date().toLocaleTimeString() });
+                this.addLogEntry({ type: 'INFO', msg: zt`По запросу ${requester} отправлены ключи вашей переписки`, ts: new Date().toLocaleTimeString() });
                 // Видимо, а не молча: если аккаунт собеседника угнали, лучше узнать сразу.
                 this.showToast({
-                    title: 'Переписка восстановлена',
-                    text: `${requester} потерял ключи вашей переписки — приложение отправило их на его устройства.`,
+                    title: zt('Переписка восстановлена'),
+                    text: zt`${requester} потерял ключи вашей переписки — приложение отправило их на его устройства.`,
                     timeoutMs: 8000,
                 });
             }
@@ -166,10 +166,10 @@ ZaliMixin(ZaliInterface, class {
                 this.trace(`historyRecovery sync failed error=${e?.message || e}`);
             }
             void this.refreshAfterKey?.();
-            this.addLogEntry({ type: 'SUCCESS', msg: `${peer} прислал ключи — переписка восстановлена`, ts: new Date().toLocaleTimeString() });
-            this.showToast({ title: 'Переписка восстановлена', text: `${peer} прислал ключи, сообщения снова читаются.`, tone: 'success' });
+            this.addLogEntry({ type: 'SUCCESS', msg: zt`${peer} прислал ключи — переписка восстановлена`, ts: new Date().toLocaleTimeString() });
+            this.showToast({ title: zt('Переписка восстановлена'), text: zt`${peer} прислал ключи, сообщения снова читаются.`, tone: 'success' });
         } else if (status === 'no_key') {
-            this.showToast({ title: 'Не удалось восстановить', text: `У ${peer} тоже нет ключей этой переписки.`, tone: 'error' });
+            this.showToast({ title: zt('Не удалось восстановить'), text: zt`У ${peer} тоже нет ключей этой переписки.`, tone: 'error' });
         }
     }
 });

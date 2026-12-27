@@ -262,7 +262,7 @@ ZaliMixin(ZaliInterface, class {
                         this.scheduleVoiceNegotiationRetry('offer-before-mic-ready');
                     }
                 } catch (error) {
-                    this.addLogEntry({ type: 'WARN', msg: error?.message || 'Не удалось получить доступ к микрофону', ts: new Date().toLocaleTimeString() });
+                    this.addLogEntry({ type: 'WARN', msg: error?.message || zt('Не удалось получить доступ к микрофону'), ts: new Date().toLocaleTimeString() });
                     // Answering without local tracks produces a recvonly answer; retry
                     // so the mic can still join the call once it becomes available.
                     this.scheduleVoiceNegotiationRetry('offer-without-mic');
@@ -345,7 +345,7 @@ ZaliMixin(ZaliInterface, class {
                 }
             } catch (error) {
                 this.voiceDiag('offer-apply-error', { roomId, from, error: error?.message || String(error) }, 'ERROR');
-                this.addLogEntry({ type: 'WARN', msg: error?.message || `Не удалось применить предложение звонка от ${from}`, ts: new Date().toLocaleTimeString() });
+                this.addLogEntry({ type: 'WARN', msg: error?.message || zt`Не удалось применить предложение звонка от ${from}`, ts: new Date().toLocaleTimeString() });
                 // Recover, don't just report. Failing here means no answer was sent,
                 // so this link is silent — and nothing else was watching it: the
                 // answer watchdog only supervises offers WE sent, and the peer's own
@@ -510,13 +510,13 @@ ZaliMixin(ZaliInterface, class {
         if (this.hasWaitingInvite(roomId)) {
             // Answered on another device while it rang over this device's call:
             // only the ringing belongs to that call, the call here carries on.
-            this.addLogEntry({ type: 'INFO', msg: 'Звонок принят на другом устройстве', ts: new Date().toLocaleTimeString() });
+            this.addLogEntry({ type: 'INFO', msg: zt('Звонок принят на другом устройстве'), ts: new Date().toLocaleTimeString() });
             this.dismissWaitingInvite({ reason: 'answered-elsewhere' });
             return;
         }
         if (String(this.voice.incomingInvite?.roomId || '').trim() !== roomId) return;
         this.voiceDiag('invite-answered-elsewhere', { roomId, status: this.voice.status || '' });
-        this.addLogEntry({ type: 'INFO', msg: 'Звонок принят на другом устройстве', ts: new Date().toLocaleTimeString() });
+        this.addLogEntry({ type: 'INFO', msg: zt('Звонок принят на другом устройстве'), ts: new Date().toLocaleTimeString() });
         // Not recorded in call history here: the device that answered records it.
         this.resetVoiceState({ preserveInvite: false });
         this.renderVoicePanel();
@@ -635,7 +635,7 @@ ZaliMixin(ZaliInterface, class {
                 // person never gave. It ends as a missed call, and the caller's call
                 // record brings that into the chat.
                 this.voiceDiag('incoming-invite-while-ringing', { roomId, from, ringing: this.voice.incomingInvite.from || '' }, 'WARN');
-                this.addLogEntry({ type: 'INFO', msg: `${from} тоже звонит, пока не отвечен другой звонок`, ts: new Date().toLocaleTimeString() });
+                this.addLogEntry({ type: 'INFO', msg: zt`${from} тоже звонит, пока не отвечен другой звонок`, ts: new Date().toLocaleTimeString() });
                 return;
             } else if (activeRoomId && activeRoomId !== roomId && this.isInActiveCall()
                 && this.voice.status !== 'incoming') {
@@ -782,7 +782,7 @@ ZaliMixin(ZaliInterface, class {
             try {
                 await this.ensureVoiceLocalStream();
             } catch (error) {
-                this.addLogEntry({ type: 'WARN', msg: error?.message || 'Не удалось получить доступ к микрофону', ts: new Date().toLocaleTimeString() });
+                this.addLogEntry({ type: 'WARN', msg: error?.message || zt('Не удалось получить доступ к микрофону'), ts: new Date().toLocaleTimeString() });
             }
             await this.syncVoicePeers();
             return;
@@ -819,7 +819,7 @@ ZaliMixin(ZaliInterface, class {
             try {
                 await this.ensureVoiceLocalStream();
             } catch (error) {
-                this.addLogEntry({ type: 'WARN', msg: error?.message || 'Не удалось получить доступ к микрофону', ts: new Date().toLocaleTimeString() });
+                this.addLogEntry({ type: 'WARN', msg: error?.message || zt('Не удалось получить доступ к микрофону'), ts: new Date().toLocaleTimeString() });
             }
             await this.syncVoicePeers();
             return;
@@ -846,7 +846,7 @@ ZaliMixin(ZaliInterface, class {
             }, 'ERROR');
             this.addLogEntry({
                 type: 'ERROR',
-                msg: String(payload.message || 'Ошибка voice'),
+                msg: String(payload.message || zt('Ошибка voice')),
                 ts: new Date().toLocaleTimeString(),
             });
             // The server has no record of the room we believe we are in. Nothing can
@@ -1070,7 +1070,7 @@ ZaliMixin(ZaliInterface, class {
                 try {
                     await this.ensureVoiceLocalStream();
                 } catch (error) {
-                    this.addLogEntry({ type: 'WARN', msg: error?.message || 'Не удалось получить доступ к микрофону', ts: new Date().toLocaleTimeString() });
+                    this.addLogEntry({ type: 'WARN', msg: error?.message || zt('Не удалось получить доступ к микрофону'), ts: new Date().toLocaleTimeString() });
                 }
                 await this.syncVoicePeers();
                 await this.applyVoiceVideoTransport(videoTransport);

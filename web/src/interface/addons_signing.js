@@ -177,12 +177,12 @@ ZaliMixin(ZaliInterface, class {
         st.error = '';
         st.result = null;
         if (Number(file?.size || 0) > F.LIMITS.fileBytes) {
-            st.error = 'Файл не подошёл: аддон больше 32 МБ.';
+            st.error = zt('Файл не подошёл: аддон больше 32 МБ.');
             this.renderHubSigning();
             return;
         }
         if (!this.S.session?.token) {
-            st.error = 'Войдите в аккаунт: подпись закрепляет аддон за вами.';
+            st.error = zt('Войдите в аккаунт: подпись закрепляет аддон за вами.');
             this.renderHubSigning();
             return;
         }
@@ -193,7 +193,7 @@ ZaliMixin(ZaliInterface, class {
         } catch (error) {
             st.info = null;
             st.digest = '';
-            st.error = `Файл не подошёл: ${error?.message || error}`;
+            st.error = zt`Файл не подошёл: ${error?.message || error}`;
         }
         this.renderHubSigning();
     }
@@ -225,13 +225,13 @@ ZaliMixin(ZaliInterface, class {
             });
             let body = null;
             try { body = await res.json(); } catch (e) { /* пустой ответ */ }
-            if (!res.ok) throw new Error(String(body?.message || `Сервер отказал (${res.status})`));
+            if (!res.ok) throw new Error(String(body?.message || zt`Сервер отказал (${res.status})`));
             const signedBytes = F.withSignature(info.bytes, body.signature);
             // Тем же кодом, что при установке: файл, который мы отдадим, обязан
             // пройти проверку у того, кто его поставит.
             const check = await this.addonInspect(signedBytes);
             if (check.signature.state !== kind) {
-                throw new Error(`Подписанный файл не прошёл проверку: ${check.signature.reason || check.signature.state}`);
+                throw new Error(zt`Подписанный файл не прошёл проверку: ${check.signature.reason || check.signature.state}`);
             }
             st.result = {
                 bytes: signedBytes,
@@ -244,7 +244,7 @@ ZaliMixin(ZaliInterface, class {
             this.downloadSignedAddon();
             await this.loadMyAddons();
         } catch (error) {
-            st.error = `Не удалось подписать: ${error?.message || error}`;
+            st.error = zt`Не удалось подписать: ${error?.message || error}`;
         } finally {
             st.busy = false;
             this.renderHubSigning();
@@ -267,10 +267,10 @@ ZaliMixin(ZaliInterface, class {
         const isUpdate = item?.kind === 'official';
         const listed = item?.store || null;
         const startPrice = isUpdate && listed ? Math.max(0, Math.floor(Number(listed.price) || 0)) : 0;
-        const title = isUpdate ? 'Отправить обновление' : 'Отправить на проверку';
+        const title = isUpdate ? zt('Отправить обновление') : zt('Отправить на проверку');
         const desc = isUpdate
-            ? `Оператор сервера вручную проверит новую версию: манифест, разрешения и код. После одобрения сервер сам подпишет её официально и заменит${listed ? ` версию ${this.esc(listed.version)}` : ' текущую'} в магазине. Пока идёт проверка, у всех остаётся прежняя версия.`
-            : 'Оператор сервера вручную проверит эту сборку: манифест, разрешения и код. После одобрения она получит официальную подпись. Одобряется именно эта версия файла: для новой версии заявка подаётся заново.';
+            ? zt`Оператор сервера вручную проверит новую версию: манифест, разрешения и код. После одобрения сервер сам подпишет её официально и заменит${listed ? zt` версию ${this.esc(listed.version)}` : zt(' текущую')} в магазине. Пока идёт проверка, у всех остаётся прежняя версия.`
+            : zt('Оператор сервера вручную проверит эту сборку: манифест, разрешения и код. После одобрения она получит официальную подпись. Одобряется именно эта версия файла: для новой версии заявка подаётся заново.');
         const html = `
             <div class="addon-dialog-head">
                 <div>
@@ -281,15 +281,15 @@ ZaliMixin(ZaliInterface, class {
             <p class="addon-dialog-desc">${desc}</p>
             ${isUpdate ? '' : `<label class="store-dialog-field store-dialog-check">
                 <input type="checkbox" data-submit-store checked>
-                <span>Выложить в магазин сразу после одобрения</span>
+                <span>${zt`Выложить в магазин сразу после одобрения`}</span>
             </label>`}
             <label class="store-dialog-field" data-submit-price-field>
-                <span>Цена в магазине, ZaliCoin (0 — бесплатно)</span>
+                <span>${zt`Цена в магазине, ZaliCoin (0 — бесплатно)`}</span>
                 <input type="number" inputmode="numeric" min="0" max="10000" step="1" value="${this.esc(String(startPrice))}" data-submit-price>
             </label>
-            <textarea class="settings-input addon-request-note" rows="3" maxlength="500" placeholder="${isUpdate ? 'Что изменилось в этой версии (необязательно)' : 'Что делает аддон (необязательно)'}"></textarea>
+            <textarea class="settings-input addon-request-note" rows="3" maxlength="500" placeholder="${isUpdate ? zt('Что изменилось в этой версии (необязательно)') : zt('Что делает аддон (необязательно)')}"></textarea>
             <div class="coin-transfer-actions">
-                <button class="btn-flat" type="button" data-dialog-action="cancel">Отмена</button>
+                <button class="btn-flat" type="button" data-dialog-action="cancel">${zt`Отмена`}</button>
                 <button class="auth-btn primary" type="button" data-dialog-action="ok">${title}</button>
             </div>`;
         const closed = this.openAddonDialog(html);
@@ -303,12 +303,12 @@ ZaliMixin(ZaliInterface, class {
         const toStore = isUpdate || !!storeBox?.checked;
         const price = Math.floor(Number(priceInput?.value || 0));
         if (toStore && (!Number.isSafeInteger(price) || price < 0 || price > 10000)) {
-            st.error = 'Цена — целое число ZaliCoin от 0 до 10 000';
+            st.error = zt('Цена — целое число ZaliCoin от 0 до 10 000');
             this.renderHubSigning();
             return;
         }
         if (toStore && info.bytes.length > window.ZaliAddonFormat.ADDON_PUBLISH_MAX_BYTES) {
-            st.error = 'Аддон больше 16 МиБ — опубликовать нельзя, локально он работает';
+            st.error = zt('Аддон больше 16 МиБ — опубликовать нельзя, локально он работает');
             this.renderHubSigning();
             return;
         }
@@ -329,12 +329,12 @@ ZaliMixin(ZaliInterface, class {
                 });
             let body = null;
             try { body = await res.json(); } catch (e) { /* пустой ответ */ }
-            if (!res.ok) throw new Error(String(body?.message || `Сервер отказал (${res.status})`));
+            if (!res.ok) throw new Error(String(body?.message || zt`Сервер отказал (${res.status})`));
             // Эту сборку оператор уже одобрял: сервер выложил её сразу.
             if (body?.status === 'published') void this.loadStore?.({ force: true });
             await this.loadMyAddons();
         } catch (error) {
-            st.error = `${isUpdate ? 'Не удалось отправить обновление' : 'Не удалось отправить на проверку'}: ${error?.message || error}`;
+            st.error = `${isUpdate ? zt('Не удалось отправить обновление') : zt('Не удалось отправить на проверку')}: ${error?.message || error}`;
         } finally {
             st.busy = false;
             this.renderHubSigning();
@@ -369,7 +369,7 @@ ZaliMixin(ZaliInterface, class {
         this.renderHubSigning();
         try {
             const res = await this.apiFetch('/api/addons/mine', { interactive: true });
-            if (!res.ok) throw new Error(`Ошибка ${res.status}`);
+            if (!res.ok) throw new Error(zt`Ошибка ${res.status}`);
             const data = await res.json();
             st.mine = Array.isArray(data?.addons) ? data.addons : [];
             st.mineError = '';
@@ -382,11 +382,11 @@ ZaliMixin(ZaliInterface, class {
     }
 
     addonCoinsShort(amount) {
-        return Number(amount || 0).toLocaleString('ru-RU');
+        return Number(amount || 0).toLocaleString(ZaliI18n.locale);
     }
 
     addonDateLabel(ms) {
-        return new Date(Number(ms) || 0).toLocaleString('ru-RU', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+        return new Date(Number(ms) || 0).toLocaleString(ZaliI18n.locale, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
     }
 
     /** Состояние заявки на официальную подпись для строки списка или выбранного файла. */
@@ -397,27 +397,27 @@ ZaliMixin(ZaliInterface, class {
         const toStore = request.storePrice !== undefined && request.storePrice !== null;
         if (request.status === 'pending') {
             return toStore
-                ? `Версия ${v} на проверке: после одобрения получит официальную подпись и появится в магазине`
-                : `Заявка на официальную подпись ${v} ждёт решения`;
+                ? zt`Версия ${v} на проверке: после одобрения получит официальную подпись и появится в магазине`
+                : zt`Заявка на официальную подпись ${v} ждёт решения`;
         }
         if (request.status === 'approved') {
             return toStore
-                ? `Версия ${v} одобрена, подписана официально и выложена в магазин`
-                : `Заявка ${v} одобрена — можно получить официальную подпись`;
+                ? zt`Версия ${v} одобрена, подписана официально и выложена в магазин`
+                : zt`Заявка ${v} одобрена — можно получить официальную подпись`;
         }
         if (request.status === 'rejected') {
-            return request.decisionNote ? `Заявка ${v} отклонена: ${this.esc(request.decisionNote)}` : `Заявка ${v} отклонена`;
+            return request.decisionNote ? zt`Заявка ${v} отклонена: ${this.esc(request.decisionNote)}` : zt`Заявка ${v} отклонена`;
         }
         return '';
     }
 
     addonSignChipHtml(signature) {
         const s = signature || { state: 'none' };
-        if (s.state === 'official') return '<span class="addon-chip is-official">Официальная</span>';
-        if (s.state === 'self') return `<span class="addon-chip is-self">Самоподпись · @${this.esc(s.owner || '')}</span>`;
-        if (s.state === 'unverified') return '<span class="addon-chip is-warn">Подпись не проверена</span>';
-        if (s.state === 'invalid') return '<span class="addon-chip is-bad">Подпись недействительна</span>';
-        return '<span class="addon-chip">Не подписан</span>';
+        if (s.state === 'official') return `<span class="addon-chip is-official">${zt`Официальная`}</span>`;
+        if (s.state === 'self') return `<span class="addon-chip is-self">${zt`Самоподпись · @${this.esc(s.owner || '')}`}</span>`;
+        if (s.state === 'unverified') return `<span class="addon-chip is-warn">${zt`Подпись не проверена`}</span>`;
+        if (s.state === 'invalid') return `<span class="addon-chip is-bad">${zt`Подпись недействительна`}</span>`;
+        return `<span class="addon-chip">${zt`Не подписан`}</span>`;
     }
 
     // ---- Магазин: публикация из окна подписи ----
@@ -460,13 +460,13 @@ ZaliMixin(ZaliInterface, class {
             const pending = !!request && request.digest === st.digest && request.status === 'pending';
             let text;
             if (info?.signature?.state === 'official' && owner && owner !== String(this.myName() || '')) {
-                text = `Подпись выдана @${this.esc(owner)} — в магазин выкладывает только он.`;
+                text = zt`Подпись выдана @${this.esc(owner)} — в магазин выкладывает только он.`;
             } else if (pending) {
-                text = 'Заявка уже отправлена оператору. После одобрения сборка получит официальную подпись и появится в магазине — повторно отправлять не нужно.';
+                text = zt('Заявка уже отправлена оператору. После одобрения сборка получит официальную подпись и появится в магазине — повторно отправлять не нужно.');
             } else if (!item) {
-                text = 'В магазин попадают только официально подписанные аддоны. Сначала нажмите «Подписать» — после этого рядом появится кнопка «Отправить на проверку».';
+                text = zt('В магазин попадают только официально подписанные аддоны. Сначала нажмите «Подписать» — после этого рядом появится кнопка «Отправить на проверку».');
             } else {
-                text = 'В магазин попадают только официально подписанные аддоны: нажмите «Отправить на проверку» — после одобрения оператором сборка получит официальную подпись и сама появится в магазине.';
+                text = zt('В магазин попадают только официально подписанные аддоны: нажмите «Отправить на проверку» — после одобрения оператором сборка получит официальную подпись и сама появится в магазине.');
             }
             return `<p class="addon-sign-hint store-publish-hint">${text}</p>`;
         }
@@ -486,24 +486,24 @@ ZaliMixin(ZaliInterface, class {
         const done = store.done && store.done.id === m.id ? store.done : null;
         let note = '';
         if (store.error) note = `<p class="store-publish-note is-error" role="alert">${this.esc(store.error)}</p>`;
-        else if (done) note = `<p class="store-publish-note is-success" role="status">«${this.esc(done.name)}» ${this.esc(done.version)} теперь в магазине: ${done.price ? `${this.esc(this.addonCoinsShort(done.price))} ZC` : 'бесплатно'}. <button class="store-link" type="button" data-hub-tab="addons">Открыть магазин</button></p>`;
-        else if (listed) note = `<p class="store-publish-note">Сейчас в магазине: версия ${this.esc(listed.version)}, ${listed.price ? `${this.esc(this.addonCoinsShort(listed.price))} ZC` : 'бесплатно'}. Публикация заменит её.</p>`;
-        else note = '<p class="store-publish-note">Покупатель получит именно этот файл с вашей официальной подписью. Цену можно сменить позже.</p>';
-        return `<section class="store-publish" aria-label="Публикация в магазин аддонов">
+        else if (done) note = `<p class="store-publish-note is-success" role="status">${zt`«${this.esc(done.name)}» ${this.esc(done.version)} теперь в магазине: ${done.price ? `${this.esc(this.addonCoinsShort(done.price))} ZC` : zt('бесплатно')}.`} <button class="store-link" type="button" data-hub-tab="addons">${zt`Открыть магазин`}</button></p>`;
+        else if (listed) note = `<p class="store-publish-note">${zt`Сейчас в магазине: версия ${this.esc(listed.version)}, ${listed.price ? `${this.esc(this.addonCoinsShort(listed.price))} ZC` : zt('бесплатно')}. Публикация заменит её.`}</p>`;
+        else note = `<p class="store-publish-note">${zt`Покупатель получит именно этот файл с вашей официальной подписью. Цену можно сменить позже.`}</p>`;
+        return `<section class="store-publish" aria-label="${zt`Публикация в магазин аддонов`}">
             <div class="store-publish-head">
-                <strong>Магазин аддонов</strong>
-                <span>Выложите аддон прямо отсюда — отдельной загрузки не нужно.</span>
+                <strong>${zt`Магазин аддонов`}</strong>
+                <span>${zt`Выложите аддон прямо отсюда — отдельной загрузки не нужно.`}</span>
             </div>
             <div class="store-publish-row">
-                <div class="store-seg" role="radiogroup" aria-label="Цена аддона">
-                    <button type="button" role="radio" aria-checked="${paid ? 'false' : 'true'}" class="store-seg-btn${paid ? '' : ' is-selected'}" data-sign-action="store-free">Бесплатно</button>
-                    <button type="button" role="radio" aria-checked="${paid ? 'true' : 'false'}" class="store-seg-btn${paid ? ' is-selected' : ''}" data-sign-action="store-paid">Платно</button>
+                <div class="store-seg" role="radiogroup" aria-label="${zt`Цена аддона`}">
+                    <button type="button" role="radio" aria-checked="${paid ? 'false' : 'true'}" class="store-seg-btn${paid ? '' : ' is-selected'}" data-sign-action="store-free">${zt`Бесплатно`}</button>
+                    <button type="button" role="radio" aria-checked="${paid ? 'true' : 'false'}" class="store-seg-btn${paid ? ' is-selected' : ''}" data-sign-action="store-paid">${zt`Платно`}</button>
                 </div>
                 <label class="store-price-field"${paid ? '' : ' hidden'}>
-                    <input type="number" inputmode="numeric" min="1" max="10000" step="1" value="${this.esc(store.price)}" data-store-price aria-label="Цена в ZaliCoin">
+                    <input type="number" inputmode="numeric" min="1" max="10000" step="1" value="${this.esc(store.price)}" data-store-price aria-label="${zt`Цена в ZaliCoin`}">
                     <span>ZC</span>
                 </label>
-                <button class="auth-btn primary store-publish-btn" type="button" data-sign-action="store-publish"${busy}>${store.busy ? 'Публикуем…' : (listed ? 'Обновить в магазине' : 'Выложить в магазин')}</button>
+                <button class="auth-btn primary store-publish-btn" type="button" data-sign-action="store-publish"${busy}>${store.busy ? zt('Публикуем…') : (listed ? zt('Обновить в магазине') : zt('Выложить в магазин'))}</button>
             </div>
             ${note}
         </section>`;
@@ -518,13 +518,13 @@ ZaliMixin(ZaliInterface, class {
         if (store.mode === 'paid') {
             price = Math.floor(Number(store.price));
             if (!Number.isSafeInteger(price) || price < 1 || price > 10000) {
-                store.error = 'Цена — целое число ZaliCoin от 1 до 10 000';
+                store.error = zt('Цена — целое число ZaliCoin от 1 до 10 000');
                 this.renderHubSigning();
                 return;
             }
         }
         if (source.bytes.length > window.ZaliAddonFormat.ADDON_PUBLISH_MAX_BYTES) {
-            store.error = 'Аддон больше 16 МиБ — опубликовать нельзя, локально он работает';
+            store.error = zt('Аддон больше 16 МиБ — опубликовать нельзя, локально он работает');
             this.renderHubSigning();
             return;
         }
@@ -540,13 +540,13 @@ ZaliMixin(ZaliInterface, class {
             });
             let body = null;
             try { body = await res.json(); } catch (e) { /* пустой ответ */ }
-            if (!res.ok) throw new Error(String(body?.message || `Сервер отказал (${res.status})`));
+            if (!res.ok) throw new Error(String(body?.message || zt`Сервер отказал (${res.status})`));
             const listing = body?.listing || {};
             store.done = { id: source.manifest.id, name: listing.name || source.manifest.name, version: listing.version || source.manifest.version, price };
             await this.loadMyAddons();
             void this.loadStore?.({ force: true });
         } catch (error) {
-            store.error = `Не удалось выложить: ${error?.message || error}`;
+            store.error = zt`Не удалось выложить: ${error?.message || error}`;
         } finally {
             store.busy = false;
             this.renderHubSigning();
@@ -563,19 +563,19 @@ ZaliMixin(ZaliInterface, class {
         const html = `
             <div class="addon-dialog-head">
                 <div>
-                    <h2 id="addonDialogTitle">В магазине</h2>
-                    <p class="addon-dialog-sub">«${this.esc(item.name || item.id)}» ${this.esc(listing.version)} · ${active ? 'опубликован' : 'снят с витрины'} · продаж ${this.esc(String(listing.purchases || 0))}</p>
+                    <h2 id="addonDialogTitle">${zt`В магазине`}</h2>
+                    <p class="addon-dialog-sub">${zt`«${this.esc(item.name || item.id)}» ${this.esc(listing.version)} · ${active ? zt('опубликован') : zt('снят с витрины')} · продаж ${this.esc(String(listing.purchases || 0))}`}</p>
                 </div>
             </div>
             <label class="store-dialog-field">
-                <span>Цена, ZaliCoin (0 — бесплатно)</span>
+                <span>${zt`Цена, ZaliCoin (0 — бесплатно)`}</span>
                 <input type="number" inputmode="numeric" min="0" max="10000" step="1" value="${this.esc(String(listing.price || 0))}" data-store-dialog-price>
             </label>
             <p class="store-publish-note is-error" data-store-dialog-error hidden></p>
             <div class="coin-transfer-actions">
-                ${active ? '<button class="btn-flat is-danger" type="button" data-dialog-action="unpublish">Снять с витрины</button>' : ''}
-                <button class="btn-flat" type="button" data-dialog-action="cancel">Закрыть</button>
-                <button class="auth-btn primary" type="button" data-dialog-action="save">Сохранить цену</button>
+                ${active ? `<button class="btn-flat is-danger" type="button" data-dialog-action="unpublish">${zt`Снять с витрины`}</button>` : ''}
+                <button class="btn-flat" type="button" data-dialog-action="cancel">${zt`Закрыть`}</button>
+                <button class="auth-btn primary" type="button" data-dialog-action="save">${zt`Сохранить цену`}</button>
             </div>`;
         const closed = this.openAddonDialog(html);
         const overlay = Array.from(document.querySelectorAll('.addon-dialog')).pop();
@@ -589,14 +589,14 @@ ZaliMixin(ZaliInterface, class {
             if (outcome === 'unpublish') {
                 res = await this.apiFetch(`/api/addons/store/${encodeURIComponent(id)}`, { method: 'DELETE', interactive: true });
             } else {
-                if (!Number.isSafeInteger(value) || value < 0 || value > 10000) throw new Error('Цена — целое число от 0 до 10 000');
+                if (!Number.isSafeInteger(value) || value < 0 || value > 10000) throw new Error(zt('Цена — целое число от 0 до 10 000'));
                 res = await this.apiFetch(`/api/addons/store/${encodeURIComponent(id)}/update`, {
                     method: 'POST', body: JSON.stringify({ price: value }), interactive: true,
                 });
             }
             let body = null;
             try { body = await res.json(); } catch (e) { /* пустой ответ */ }
-            if (!res.ok) throw new Error(String(body?.message || `Сервер отказал (${res.status})`));
+            if (!res.ok) throw new Error(String(body?.message || zt`Сервер отказал (${res.status})`));
             await this.loadMyAddons();
             void this.loadStore?.({ force: true });
         } catch (error) {
@@ -624,15 +624,15 @@ ZaliMixin(ZaliInterface, class {
             const doneBusy = st.busy ? ' disabled aria-busy="true"' : '';
             picked = `<div class="addon-sign-card is-done" role="status">
                 <div class="addon-sign-card-text">
-                    <strong>«${this.esc(m.name)}» ${this.esc(m.version)} подписан${st.result.kind === 'official' ? ' официально' : ''}</strong>
-                    <span>Файл <code>${this.esc(st.result.fileName)}</code> сохранён и закреплён за @${this.esc(this.myName())}. Раздавайте именно его.</span>
+                    <strong>${zt`«${this.esc(m.name)}» ${this.esc(m.version)} подписан${st.result.kind === 'official' ? zt(' официально') : ''}`}</strong>
+                    <span>${zt`Файл`} <code>${this.esc(st.result.fileName)}</code> ${zt`сохранён и закреплён за @${this.esc(this.myName())}. Раздавайте именно его.`}</span>
                     ${doneLine ? `<span class="addon-sign-hint">${doneLine}</span>` : ''}
                 </div>
                 <div class="addon-sign-actions">
-                    ${canUpgrade ? `<button class="auth-btn primary" type="button" data-sign-action="submit-review"${doneBusy}>Отправить на проверку</button>` : ''}
-                    <button class="btn-flat" type="button" data-sign-action="install">Установить</button>
-                    <button class="btn-flat" type="button" data-sign-action="download">Сохранить ещё раз</button>
-                    <button class="btn-flat" type="button" data-sign-action="reset">Другой файл</button>
+                    ${canUpgrade ? `<button class="auth-btn primary" type="button" data-sign-action="submit-review"${doneBusy}>${zt`Отправить на проверку`}</button>` : ''}
+                    <button class="btn-flat" type="button" data-sign-action="install">${zt`Установить`}</button>
+                    <button class="btn-flat" type="button" data-sign-action="download">${zt`Сохранить ещё раз`}</button>
+                    <button class="btn-flat" type="button" data-sign-action="reset">${zt`Другой файл`}</button>
                 </div>
             </div>`;
         } else if (st.info) {
@@ -648,26 +648,26 @@ ZaliMixin(ZaliInterface, class {
             const signedOfficially = st.info.signature?.state === 'official'
                 && String(st.info.signature.owner || '') === String(this.myName() || '');
             const hint = signedOfficially
-                ? 'Файл уже подписан официально — раздавайте его как есть или выложите в магазин ниже.'
-                : (!item ? 'Подпись закрепит этот id за вашим аккаунтом.'
-                    : (isOfficial ? `Аддон уже официальный: новая версия ${m.version} пойдёт на проверку и после одобрения заменит текущую в магазине.` : ''));
+                ? zt('Файл уже подписан официально — раздавайте его как есть или выложите в магазин ниже.')
+                : (!item ? zt('Подпись закрепит этот id за вашим аккаунтом.')
+                    : (isOfficial ? zt`Аддон уже официальный: новая версия ${m.version} пойдёт на проверку и после одобрения заменит текущую в магазине.` : ''));
             const busy = st.busy ? ' disabled aria-busy="true"' : '';
             let actions;
             if (signedOfficially) {
                 actions = '';
             } else if (approved) {
-                actions = `<button class="auth-btn primary" type="button" data-sign-action="sign-official"${busy}>${st.busy ? 'Подписываем…' : 'Получить официальную подпись'}</button>
-                    <button class="btn-flat" type="button" data-sign-action="sign"${busy}>Самоподпись</button>`;
+                actions = `<button class="auth-btn primary" type="button" data-sign-action="sign-official"${busy}>${st.busy ? zt('Подписываем…') : zt('Получить официальную подпись')}</button>
+                    <button class="btn-flat" type="button" data-sign-action="sign"${busy}>${zt`Самоподпись`}</button>`;
             } else if (isOfficial) {
                 // Официальному аддону новая версия нужна только в виде заявки: самоподпись
                 // официальный id понизить не может.
                 actions = pending
                     ? ''
-                    : `<button class="auth-btn primary" type="button" data-sign-action="submit-review"${busy}>${st.busy ? 'Отправляем…' : 'Отправить обновление'}</button>`;
+                    : `<button class="auth-btn primary" type="button" data-sign-action="submit-review"${busy}>${st.busy ? zt('Отправляем…') : zt('Отправить обновление')}</button>`;
             } else {
-                actions = `<button class="auth-btn primary" type="button" data-sign-action="sign"${busy}>${st.busy ? 'Подписываем…' : 'Подписать'}</button>`;
+                actions = `<button class="auth-btn primary" type="button" data-sign-action="sign"${busy}>${st.busy ? zt('Подписываем…') : zt('Подписать')}</button>`;
                 if (item && !isOfficial && !pending) {
-                    actions += `<button class="btn-flat" type="button" data-sign-action="submit-review"${busy}>Отправить на проверку</button>`;
+                    actions += `<button class="btn-flat" type="button" data-sign-action="submit-review"${busy}>${zt`Отправить на проверку`}</button>`;
                 }
             }
             picked = `<div class="addon-sign-card" data-sign-addon="${this.esc(m.id)}">
@@ -682,13 +682,13 @@ ZaliMixin(ZaliInterface, class {
                 ${signedOfficially ? `<p class="addon-sign-hint">${this.esc(hint)}</p>` : (line || hint ? `<p class="addon-sign-hint">${line || this.esc(hint)}</p>` : '')}
                 <div class="addon-sign-actions">
                     ${actions}
-                    <button class="btn-flat" type="button" data-sign-action="reset"${busy}>Другой файл</button>
+                    <button class="btn-flat" type="button" data-sign-action="reset"${busy}>${zt`Другой файл`}</button>
                 </div>
             </div>`;
         } else {
             picked = `<div class="addon-sign-drop">
-                <span>Перетащите файл <b>.zali</b> сюда или выберите его</span>
-                <button class="auth-btn primary" type="button" data-sign-action="pick">Выбрать файл</button>
+                <span>${zt`Перетащите файл`} <b>.zali</b> ${zt`сюда или выберите его`}</span>
+                <button class="auth-btn primary" type="button" data-sign-action="pick">${zt`Выбрать файл`}</button>
             </div>`;
         }
 
@@ -697,13 +697,13 @@ ZaliMixin(ZaliInterface, class {
 
         let mineHtml;
         if (st.mineError) {
-            mineHtml = `<div class="hub-addons-note is-error"><span>Не удалось загрузить: ${this.esc(st.mineError)}</span>
-                <button class="btn-flat" type="button" data-sign-action="refresh">Повторить</button></div>`;
+            mineHtml = `<div class="hub-addons-note is-error"><span>${zt`Не удалось загрузить: ${this.esc(st.mineError)}`}</span>
+                <button class="btn-flat" type="button" data-sign-action="refresh">${zt`Повторить`}</button></div>`;
         } else if (mine === null || (st.mineLoading && !mine.length)) {
             // Пока список в пути — тишина (гайдлайны §4); значок «Обновить» в шапке крутится.
             mineHtml = '';
         } else if (!mine.length) {
-            mineHtml = '<p class="hub-addons-empty">За вами пока нет аддонов. Подпишите файл выше — здесь появятся его установки и казна.</p>';
+            mineHtml = `<p class="hub-addons-empty">${zt`За вами пока нет аддонов. Подпишите файл выше — здесь появятся его установки и казна.`}</p>`;
         } else {
             mineHtml = mine.map((a) => {
                 const t = a.treasury || {};
@@ -714,14 +714,14 @@ ZaliMixin(ZaliInterface, class {
                     <div class="addon-mine-main">
                         <div class="addon-mine-title">
                             <strong>${this.esc(a.name || a.id)}</strong>
-                            <span class="addon-chip ${official ? 'is-official' : 'is-self'}">${official ? 'Официальный' : 'Самоподпись'}</span>
-                            ${a.store ? `<span class="addon-chip is-store${this.esc(a.store.status === 'active' ? '' : ' is-muted')}">${a.store.status === 'active' ? `В магазине · ${a.store.price ? `${this.esc(this.addonCoinsShort(a.store.price))} ZC` : 'бесплатно'}` : 'Снят с витрины'}</span>` : ''}
+                            <span class="addon-chip ${official ? 'is-official' : 'is-self'}">${official ? zt('Официальный') : zt('Самоподпись')}</span>
+                            ${a.store ? `<span class="addon-chip is-store${this.esc(a.store.status === 'active' ? '' : ' is-muted')}">${a.store.status === 'active' ? zt`В магазине · ${a.store.price ? `${this.esc(this.addonCoinsShort(a.store.price))} ZC` : zt('бесплатно')}` : zt('Снят с витрины')}</span>` : ''}
                         </div>
-                        <p class="addon-mine-stats">Установок ${this.addonCoinsShort(a.installs)} · запусков за 7 дней ${this.addonCoinsShort(a.launches7d)} · в казне ${this.addonCoinsShort(t.balance)} ZC</p>
+                        <p class="addon-mine-stats">${zt`Установок ${this.addonCoinsShort(a.installs)} · запусков за 7 дней ${this.addonCoinsShort(a.launches7d)} · в казне ${this.addonCoinsShort(t.balance)} ZC`}</p>
                         ${requestLine ? `<p class="addon-mine-request">${requestLine}</p>` : ''}
                     </div>
-                    ${a.store ? `<button class="btn-flat" type="button" data-sign-action="store-listing">Магазин</button>` : ''}
-                    <button class="btn-flat" type="button" data-sign-action="manage">Управление</button>
+                    ${a.store ? `<button class="btn-flat" type="button" data-sign-action="store-listing">${zt`Магазин`}</button>` : ''}
+                    <button class="btn-flat" type="button" data-sign-action="manage">${zt`Управление`}</button>
                 </article>`;
             }).join('');
         }
@@ -729,19 +729,19 @@ ZaliMixin(ZaliInterface, class {
         box.innerHTML = `
             <section class="hub-components addon-sign-section" aria-labelledby="hubSignTitle">
                 <div class="hub-components-head">
-                    <h3 id="hubSignTitle"><span class="hub-step">2</span>Подписать</h3>
+                    <h3 id="hubSignTitle"><span class="hub-step">2</span>${zt`Подписать`}</h3>
                 </div>
-                <p class="addon-sign-intro">Подпись закрепляет аддон за вашим аккаунтом: вы видите установки и управляете его ZaliCoin.
-                    Самоподпись — не сертификат приложения, предупреждение для пользователей остаётся.</p>
+                <p class="addon-sign-intro">${zt`Подпись закрепляет аддон за вашим аккаунтом: вы видите установки и управляете его ZaliCoin.
+                    Самоподпись — не сертификат приложения, предупреждение для пользователей остаётся.`}</p>
                 ${st.error ? `<p class="hub-addons-status is-error" role="alert">${this.esc(st.error)}</p>` : ''}
                 ${picked}
                 <input type="file" id="addonSignFileInput" accept=".zali" hidden>
             </section>
             <section class="hub-components addon-sign-section addon-mine-section" aria-labelledby="hubMineTitle">
                 <div class="hub-components-head">
-                    <h3 id="hubMineTitle"><span class="hub-step">3</span>Мои аддоны</h3>
+                    <h3 id="hubMineTitle"><span class="hub-step">3</span>${zt`Мои аддоны`}</h3>
                     <div class="hub-addons-head-actions">
-                        <button class="btn-flat hub-icon-btn${st.mineLoading ? ' is-busy' : ''}" type="button" data-sign-action="refresh"${st.mineLoading ? ' disabled' : ''} aria-label="Обновить список" title="Обновить список"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/></svg></button>
+                        <button class="btn-flat hub-icon-btn${st.mineLoading ? ' is-busy' : ''}" type="button" data-sign-action="refresh"${st.mineLoading ? ' disabled' : ''} aria-label="${zt`Обновить список`}" title="${zt`Обновить список`}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/></svg></button>
                     </div>
                 </div>
                 <div class="addon-mine-list">${mineHtml}</div>
@@ -770,17 +770,11 @@ ZaliMixin(ZaliInterface, class {
             series.push([key, byDay.get(key) || 0]);
         }
         const peak = Math.max(1, ...series.map(([, n]) => n));
-        const launchesWord = (n) => {
-            const last = n % 10;
-            const tens = n % 100;
-            if (tens >= 11 && tens <= 14) return 'запусков';
-            if (last === 1) return 'запуск';
-            return last >= 2 && last <= 4 ? 'запуска' : 'запусков';
-        };
+        const launchesWord = (n) => ztPlural(n, ['запуск', 'запуска', 'запусков']); // i18n-wire
         // Подсказка при наведении — как у зарядов карточек ZaliCoin (data-zc-tip).
         const bars = series.map(([key, n]) => {
             const label = this.addonDayLabel(key);
-            const tip = `${label} · ${n ? `${n} ${launchesWord(n)}` : 'без запусков'}`;
+            const tip = `${label} · ${n ? `${n} ${launchesWord(n)}` : zt('без запусков')}`;
             const h = n ? Math.max(10, Math.round((n / peak) * 100)) : 4;
             return `<span class="addon-bar${n ? '' : ' is-empty'}" tabindex="0" data-tip="${this.esc(tip)}"><i style="height:${Number(h)}%"></i></span>`;
         }).join('');
@@ -789,23 +783,23 @@ ZaliMixin(ZaliInterface, class {
         const locked = Number(t.locked) || 0;
         let treasuryLine;
         if (withdrawable > 0) {
-            treasuryLine = `Можно вывести <button class="addon-link" type="button" data-manage-action="all">${this.addonCoinsShort(withdrawable)} ZC</button>`;
-            if (t.nextUnlock) treasuryLine += ` · ещё ${this.addonCoinsShort(t.nextUnlock.amount)} ZC — ${this.esc(this.addonDateLabel(t.nextUnlock.at))}`;
+            treasuryLine = `${zt`Можно вывести`} <button class="addon-link" type="button" data-manage-action="all">${this.addonCoinsShort(withdrawable)} ZC</button>`;
+            if (t.nextUnlock) treasuryLine += zt` · ещё ${this.addonCoinsShort(t.nextUnlock.amount)} ZC — ${this.esc(this.addonDateLabel(t.nextUnlock.at))}`;
         } else if (t.nextUnlock) {
-            treasuryLine = `Пока выводить нечего: ${this.addonCoinsShort(t.nextUnlock.amount)} ZC откроются ${this.esc(this.addonDateLabel(t.nextUnlock.at))}`;
+            treasuryLine = zt`Пока выводить нечего: ${this.addonCoinsShort(t.nextUnlock.amount)} ZC откроются ${this.esc(this.addonDateLabel(t.nextUnlock.at))}`;
         } else if (locked > 0) {
-            treasuryLine = 'Пока выводить нечего';
+            treasuryLine = zt('Пока выводить нечего');
         } else {
-            treasuryLine = 'Казна пуста';
+            treasuryLine = zt('Казна пуста');
         }
         const paidOut = Number(data.paidOut) || 0;
 
         const rows = [
             ...(data.deposits || []).map(d => ({ at: Number(d.at) || 0, who: `@${this.esc(d.username)}`, sum: `+${this.addonCoinsShort(d.amount)} ZC`, note: d.note ? this.esc(d.note) : '' })),
-            ...(data.withdrawals || []).map(w => ({ at: Number(w.at) || 0, who: 'Вывод', sum: `−${this.addonCoinsShort(w.amount)} ZC`, note: '' })),
+            ...(data.withdrawals || []).map(w => ({ at: Number(w.at) || 0, who: zt('Вывод'), sum: `−${this.addonCoinsShort(w.amount)} ZC`, note: '' })),
         ].sort((x, y) => y.at - x.at).slice(0, 8);
         const ledger = rows.length ? `<details class="addon-ledger">
-                <summary>Операции · ${rows.length}</summary>
+                <summary>${zt`Операции · ${rows.length}`}</summary>
                 <ul>${rows.map(r => `<li><span class="addon-ledger-who">${r.who}</span><b>${r.sum}</b><time>${this.esc(this.addonDateLabel(r.at))}</time>${r.note ? `<em>${r.note}</em>` : ''}</li>`).join('')}</ul>
             </details>` : '';
 
@@ -814,33 +808,33 @@ ZaliMixin(ZaliInterface, class {
                 <span class="hub-addon-icon" aria-hidden="true">${this.esc(String(a.name || a.id || '?').trim().charAt(0).toUpperCase() || '?')}</span>
                 <div>
                     <h2 id="addonDialogTitle">${this.esc(a.name || a.id)}</h2>
-                    <p class="addon-dialog-sub">${this.esc(a.id)} · ${official ? 'официальная подпись' : 'самоподпись'}</p>
+                    <p class="addon-dialog-sub">${this.esc(a.id)} · ${official ? zt('официальная подпись') : zt('самоподпись')}</p>
                 </div>
             </div>
             <div class="addon-stats">
-                <div><b>${this.addonCoinsShort(s.installs)}</b><span>установок</span></div>
-                <div><b>${this.addonCoinsShort(s.users7d)}</b><span>активных за 7 дней</span></div>
-                <div><b>${this.addonCoinsShort(s.launches7d)}</b><span>запусков за 7 дней</span></div>
+                <div><b>${this.addonCoinsShort(s.installs)}</b><span>${zt`установок`}</span></div>
+                <div><b>${this.addonCoinsShort(s.users7d)}</b><span>${zt`активных за 7 дней`}</span></div>
+                <div><b>${this.addonCoinsShort(s.launches7d)}</b><span>${zt`запусков за 7 дней`}</span></div>
             </div>
-            ${series.some(([, n]) => n > 0) ? `<div class="addon-bars" role="img" aria-label="Запуски по дням за 14 дней">${bars}</div>
-            <p class="addon-bars-caption">Запуски по дням, 14 дней</p>` : ''}
-            <section class="addon-treasury" aria-label="Казна">
-                <div class="addon-treasury-head"><b>${this.addonCoinsShort(t.balance)} ZC</b><span>в казне</span></div>
+            ${series.some(([, n]) => n > 0) ? `<div class="addon-bars" role="img" aria-label="${zt`Запуски по дням за 14 дней`}">${bars}</div>
+            <p class="addon-bars-caption">${zt`Запуски по дням, 14 дней`}</p>` : ''}
+            <section class="addon-treasury" aria-label="${zt`Казна`}">
+                <div class="addon-treasury-head"><b>${this.addonCoinsShort(t.balance)} ZC</b><span>${zt`в казне`}</span></div>
                 <p class="addon-treasury-line">${treasuryLine}</p>
                 <form class="addon-withdraw-row" data-manage-form="withdraw">
-                    <input class="settings-input" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" name="amount" placeholder="Сумма" aria-label="Сколько вывести"${withdrawable > 0 ? '' : ' disabled'}>
-                    <button class="auth-btn primary" type="submit"${withdrawable > 0 ? '' : ' disabled'}>Вывести</button>
+                    <input class="settings-input" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" name="amount" placeholder="${zt`Сумма`}" aria-label="${zt`Сколько вывести`}"${withdrawable > 0 ? '' : ' disabled'}>
+                    <button class="auth-btn primary" type="submit"${withdrawable > 0 ? '' : ' disabled'}>${zt`Вывести`}</button>
                 </form>
-                <p class="addon-treasury-note">Вывод разработчика — только со взносов старше ${Number(t.holdDays) || 7} дней.${paidOut > 0 ? ` Возвращено пользователям: ${this.addonCoinsShort(paidOut)} ZC.` : ''}</p>
+                <p class="addon-treasury-note">${zt`Вывод разработчика — только со взносов старше ${Number(t.holdDays) || 7} дней.${paidOut > 0 ? zt` Возвращено пользователям: ${this.addonCoinsShort(paidOut)} ZC.` : ''}`}</p>
                 <p class="addon-manage-status" data-manage-status role="status" aria-live="polite" hidden></p>
             </section>
             ${ledger}
-            ${official ? '' : `<section class="addon-pin" aria-label="Закрепление id">
-                <p class="addon-treasury-note"><b>${this.esc(a.id)}</b> закреплён за вашим аккаунтом: пока так, никто другой не может подписать аддон с этим id. Отвязав его, вы отпускаете имя — его сможет занять любой.</p>
-                <button class="btn-flat addon-dialog-danger" type="button" data-manage-action="unbind">Отвязать id</button>
+            ${official ? '' : `<section class="addon-pin" aria-label="${zt`Закрепление id`}">
+                <p class="addon-treasury-note"><b>${this.esc(a.id)}</b> ${zt`закреплён за вашим аккаунтом: пока так, никто другой не может подписать аддон с этим id. Отвязав его, вы отпускаете имя — его сможет занять любой.`}</p>
+                <button class="btn-flat addon-dialog-danger" type="button" data-manage-action="unbind">${zt`Отвязать id`}</button>
             </section>`}
             <div class="coin-transfer-actions">
-                <button class="btn-flat" type="button" data-dialog-action="cancel">Закрыть</button>
+                <button class="btn-flat" type="button" data-dialog-action="cancel">${zt`Закрыть`}</button>
             </div>`;
     }
 
@@ -849,10 +843,10 @@ ZaliMixin(ZaliInterface, class {
         let data;
         try {
             const res = await this.apiFetch(`/api/addons/${encodeURIComponent(id)}/manage`, { interactive: true });
-            if (!res.ok) throw new Error(res.status === 404 ? 'Аддон не найден или он не ваш' : `Ошибка ${res.status}`);
+            if (!res.ok) throw new Error(res.status === 404 ? zt('Аддон не найден или он не ваш') : zt`Ошибка ${res.status}`);
             data = await res.json();
         } catch (error) {
-            this.addonSigningState().error = `Не удалось открыть управление: ${error?.message || error}`;
+            this.addonSigningState().error = zt`Не удалось открыть управление: ${error?.message || error}`;
             this.renderHubSigning();
             return;
         }
@@ -876,19 +870,19 @@ ZaliMixin(ZaliInterface, class {
         };
         const withdraw = async (amount) => {
             if (!Number.isSafeInteger(amount) || amount <= 0) {
-                setStatus('Введите целое число ZaliCoin больше нуля', 'error');
+                setStatus(zt('Введите целое число ZaliCoin больше нуля'), 'error');
                 return;
             }
             const available = Number(data?.treasury?.withdrawable) || 0;
             if (amount > available) {
-                setStatus(`Сейчас можно вывести не больше ${this.addonCoinsShort(available)} ZC`, 'error');
+                setStatus(zt`Сейчас можно вывести не больше ${this.addonCoinsShort(available)} ZC`, 'error');
                 return;
             }
-            setStatus('Выводим…');
+            setStatus(zt('Выводим…'));
             try {
                 await this.addonWithdrawRequest(id, amount);
                 await refresh();
-                setStatus(`Выведено ${this.addonCoinsShort(amount)} ZC на ваш баланс`, 'success');
+                setStatus(zt`Выведено ${this.addonCoinsShort(amount)} ZC на ваш баланс`, 'success');
                 void this.loadMyAddons();
             } catch (error) {
                 setStatus(String(error?.message || error), 'error');
@@ -904,23 +898,23 @@ ZaliMixin(ZaliInterface, class {
             const name = data?.addon?.name || id;
             const balance = Number(data?.treasury?.balance) || 0;
             if (balance > 0) {
-                setStatus(`В казне ${this.addonCoinsShort(balance)} ZC: сначала верните их людям и выведите, потом отвязывайте id`, 'error');
+                setStatus(zt`В казне ${this.addonCoinsShort(balance)} ZC: сначала верните их людям и выведите, потом отвязывайте id`, 'error');
                 return;
             }
             const sure = await this.confirmAction({
-                title: `Отвязать id «${id}»?`,
-                message: `Аддон «${name}» перестанет быть вашим: пропадёт его статистика, а облако ZaliMessenger с данными пользователей будет стёрто. Имя id освободится — любой сможет закрепить его за собой. Подписанные вами файлы с этим id останутся, но проверка автора по реестру перестанет с ними сходиться.`,
-                confirmLabel: 'Отвязать id',
+                title: zt`Отвязать id «${id}»?`,
+                message: zt`Аддон «${name}» перестанет быть вашим: пропадёт его статистика, а облако ZaliMessenger с данными пользователей будет стёрто. Имя id освободится — любой сможет закрепить его за собой. Подписанные вами файлы с этим id останутся, но проверка автора по реестру перестанет с ними сходиться.`,
+                confirmLabel: zt('Отвязать id'),
             });
             if (!sure) return;
-            setStatus('Отвязываем…');
+            setStatus(zt('Отвязываем…'));
             try {
                 const res = await this.apiFetch(`/api/addons/${encodeURIComponent(id)}/unbind`, { method: 'POST', body: '{}', interactive: true });
                 let body = null;
                 try { body = await res.json(); } catch (e) { /* пустой ответ */ }
-                if (!res.ok) throw new Error(String(body?.message || `Ошибка ${res.status}`));
+                if (!res.ok) throw new Error(String(body?.message || zt`Ошибка ${res.status}`));
                 this.addonRegistryForget?.(id);
-                this.setAddonsStatus?.(`id «${id}» отвязан от вашего аккаунта.`, 'success');
+                this.setAddonsStatus?.(zt`id «${id}» отвязан от вашего аккаунта.`, 'success');
                 void this.loadMyAddons();
                 overlay.querySelector('[data-dialog-action="cancel"]')?.click();
             } catch (error) {
@@ -942,7 +936,7 @@ ZaliMixin(ZaliInterface, class {
         const amount = Number(payload?.amount) || 0;
         const from = String(payload?.from || '');
         if (amount > 0) {
-            this.setAddonsStatus?.(`Аддон ${payload.addonId}: +${this.addonCoinsShort(amount)} ZC от @${from}`, 'success');
+            this.setAddonsStatus?.(zt`Аддон ${payload.addonId}: +${this.addonCoinsShort(amount)} ZC от @${from}`, 'success');
         }
         if (this._hubTab === 'signing') void this.loadMyAddons();
         void this.refreshZaliCoinView?.();
@@ -953,9 +947,9 @@ ZaliMixin(ZaliInterface, class {
         const status = String(payload?.status || '');
         const text = status === 'approved'
             ? (payload.published
-                ? `Аддон ${payload.addonId} одобрен: подписан официально и выложен в магазин`
-                : `Заявка на официальную подпись ${payload.addonId} одобрена — получите подпись во вкладке «Подпись аддонов»`)
-            : `Заявка на официальную подпись ${payload.addonId} отклонена${payload.note ? `: ${payload.note}` : ''}`;
+                ? zt`Аддон ${payload.addonId} одобрен: подписан официально и выложен в магазин`
+                : zt`Заявка на официальную подпись ${payload.addonId} одобрена — получите подпись во вкладке «Подпись аддонов»`)
+            : zt`Заявка на официальную подпись ${payload.addonId} отклонена${payload.note ? `: ${payload.note}` : ''}`;
         this.setAddonsStatus?.(text, status === 'approved' ? 'success' : 'error');
         if (payload?.published) void this.loadStore?.({ force: true });
         void this.loadMyAddons();

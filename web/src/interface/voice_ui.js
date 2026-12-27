@@ -83,10 +83,10 @@ ZaliMixin(ZaliInterface, class {
     voiceCallControlButtons(leaveLabel) {
         const v = this.voice;
         const out = [
-            this.callCtrlBtn({ id: 'voiceMuteBtn', kind: v.muted ? 'mic-off' : 'mic', label: v.muted ? 'Включить микрофон' : 'Выключить микрофон', short: 'Микрофон', off: !!v.muted }),
-            this.callCtrlBtn({ id: 'voiceDeafenBtn', kind: v.deafened ? 'headphones-off' : 'headphones', label: v.deafened ? 'Включить звук' : 'Выключить звук', short: 'Звук', off: !!v.deafened }),
-            this.cameraCtrlSplit({ id: 'voiceCameraBtn', kind: v.cameraOn ? 'cam' : 'cam-off', label: v.cameraOn ? 'Выключить камеру' : 'Включить камеру', short: 'Камера', active: !!v.cameraOn }),
-            this.callCtrlBtn({ id: 'voiceScreenShareBtn', kind: 'screen-share', label: v.screenSharing ? 'Остановить показ экрана' : 'Показать экран', short: 'Экран', active: !!v.screenSharing }),
+            this.callCtrlBtn({ id: 'voiceMuteBtn', kind: v.muted ? 'mic-off' : 'mic', label: v.muted ? zt('Включить микрофон') : zt('Выключить микрофон'), short: zt('Микрофон'), off: !!v.muted }),
+            this.callCtrlBtn({ id: 'voiceDeafenBtn', kind: v.deafened ? 'headphones-off' : 'headphones', label: v.deafened ? zt('Включить звук') : zt('Выключить звук'), short: zt('Звук'), off: !!v.deafened }),
+            this.cameraCtrlSplit({ id: 'voiceCameraBtn', kind: v.cameraOn ? 'cam' : 'cam-off', label: v.cameraOn ? zt('Выключить камеру') : zt('Включить камеру'), short: zt('Камера'), active: !!v.cameraOn }),
+            this.callCtrlBtn({ id: 'voiceScreenShareBtn', kind: 'screen-share', label: v.screenSharing ? zt('Остановить показ экрана') : zt('Показать экран'), short: zt('Экран'), active: !!v.screenSharing }),
         ];
         if (this.sharedBrowserButtonHtml) out.push(this.sharedBrowserButtonHtml());
         out.push(this.callCtrlBtn({ id: 'voiceLeaveBtn', kind: 'phone-down', label: leaveLabel, short: leaveLabel, danger: true }));
@@ -96,7 +96,7 @@ ZaliMixin(ZaliInterface, class {
     // Кнопка камеры + «хвостик» выбора устройства (#voiceCameraPickBtn).
     cameraCtrlSplit(opts) {
         const main = this.callCtrlBtn(opts);
-        const label = 'Выбрать камеру';
+        const label = zt('Выбрать камеру');
         return `<span class="call-ctrl-split">${main}<button class="call-ctrl-caret" type="button" id="voiceCameraPickBtn" title="${this.esc(label)}" aria-label="${this.esc(label)}">${this.voiceIcon('chevron-up')}</button></span>`;
     }
 
@@ -243,11 +243,11 @@ ZaliMixin(ZaliInterface, class {
             // занят всегда (пустой у тех, кто не играет), чтобы аватары стояли ровно.
             const activity = `<span class="svm-game"${game ? ` title="${this.esc(this.gameActivityLabel(game))}"` : ' aria-hidden="true"'}>${game ? this.gameActivityIconHTML() : ''}</span>`;
             const flags = [
-                st.screen ? '<span class="svm-live">В эфире</span>' : '',
-                st.camera ? `<span class="svm-flag" title="Камера включена">${this.voiceIcon('cam')}</span>` : '',
+                st.screen ? `<span class="svm-live">${zt`В эфире`}</span>` : '',
+                st.camera ? `<span class="svm-flag" title="${zt`Камера включена`}">${this.voiceIcon('cam')}</span>` : '',
                 st.deafened
-                    ? `<span class="svm-flag is-off" title="Звук выключен">${this.voiceIcon('headphones-off')}</span>`
-                    : (st.muted ? `<span class="svm-flag is-off" title="Микрофон выключен">${this.voiceIcon('mic-off')}</span>` : ''),
+                    ? `<span class="svm-flag is-off" title="${zt`Звук выключен`}">${this.voiceIcon('headphones-off')}</span>`
+                    : (st.muted ? `<span class="svm-flag is-off" title="${zt`Микрофон выключен`}">${this.voiceIcon('mic-off')}</span>` : ''),
             ].join('');
             // Тянуть можно себя (быстрый переход) и, при праве сервера, других людей.
             const draggable = key === me || !!server.canMoveMembers;
@@ -289,13 +289,13 @@ ZaliMixin(ZaliInterface, class {
         if (!names.length) return '';
         const mine = String(this.voice.subChannel || '');
         const here = inThisCall && sub === mine;
-        const label = sub || 'Основной канал';
+        const label = sub || zt('Основной канал');
         // Громкость этой группы для нас: из основного канала подканалы слышны на `outside`,
         // из подканала всё чужое — на `inside`.
         const pct = this.zoneVolumePercent(sub);
         const chip = inThisCall && !here
-            ? `<span class="svm-group-vol" title="Громкость этой группы — нажмите на название" aria-label="Громкость группы ${this.esc(label)}: ${Number(pct)}%">${pct}%</span>`
-            : (here ? '<span class="svm-group-here">вы здесь</span>' : '');
+            ? `<span class="svm-group-vol" title="${zt`Громкость этой группы — нажмите на название`}" aria-label="${zt`Громкость группы ${this.esc(label)}: ${Number(pct)}%`}">${pct}%</span>`
+            : (here ? `<span class="svm-group-here">${zt`вы здесь`}</span>` : '');
         // Ветка дерева под строкой канала: заголовок с ответвлением и люди внутри, с вертикальной
         // линией слева — подканал виден именно подветкой канала, а не отдельной группой.
         return `<div class="svm-branch${last ? ' is-last' : ''}${noTrunk ? ' no-trunk' : ''}">
@@ -380,9 +380,9 @@ ZaliMixin(ZaliInterface, class {
      *  копиями. Кнопка «Зайти в канал» остаётся в панели ниже (voice-join-bar). */
     voiceEmptySceneHTML() {
         const scenes = [
-            { title: 'Микрофон свободен', sub: 'Зайдите первым — остальные увидят вас в списке канала и смогут присоединиться.' },
-            { title: 'Здесь пока тихо', sub: 'Канал ждёт первого голоса. Зайдите — и друзья увидят, что вы на связи.' },
-            { title: 'Никого в эфире', sub: 'Начните разговор: как только вы зайдёте, канал оживёт у всех участников сервера.' },
+            { title: zt('Микрофон свободен'), sub: zt('Зайдите первым — остальные увидят вас в списке канала и смогут присоединиться.') },
+            { title: zt('Здесь пока тихо'), sub: zt('Канал ждёт первого голоса. Зайдите — и друзья увидят, что вы на связи.') },
+            { title: zt('Никого в эфире'), sub: zt('Начните разговор: как только вы зайдёте, канал оживёт у всех участников сервера.') },
         ];
         const key = String(this.currentChannel()?.id || this.currentChannel()?.name || '');
         let hash = 0;
@@ -420,7 +420,7 @@ ZaliMixin(ZaliInterface, class {
         if (!participants.length) {
             return Array.isArray(previewNames)
                 ? this.voiceEmptySceneHTML()
-                : '<div class="voice-empty">Пока никого нет</div>';
+                : `<div class="voice-empty">${zt`Пока никого нет`}</div>`;
         }
         const myName = String(this.myName() || '').trim().toLowerCase();
         // Превью уже упорядочено (эфир → камера → время входа) тем же правилом, что и
@@ -453,10 +453,10 @@ ZaliMixin(ZaliInterface, class {
                     </div>
                     <div class="voice-tile-footer">
                         ${deafened
-                            ? `<span class="voice-tile-mic muted" title="Звук выключен">${this.voiceIcon('headphones-off')}</span>`
-                            : (muted ? `<span class="voice-tile-mic muted" title="Микрофон выключен">${this.voiceIcon('mic-off')}</span>` : '')}
+                            ? `<span class="voice-tile-mic muted" title="${zt`Звук выключен`}">${this.voiceIcon('headphones-off')}</span>`
+                            : (muted ? `<span class="voice-tile-mic muted" title="${zt`Микрофон выключен`}">${this.voiceIcon('mic-off')}</span>` : '')}
                         <span class="voice-tile-name">${this.esc(name)}</span>
-                        ${tileSub ? `<span class="voice-tile-sub" title="Подканал: ${this.esc(tileSub)}">${this.esc(tileSub)}</span>` : ''}
+                        ${tileSub ? `<span class="voice-tile-sub" title="${zt`Подканал: ${this.esc(tileSub)}`}">${this.esc(tileSub)}</span>` : ''}
                     </div>
                 </div>
             `;
@@ -467,8 +467,8 @@ ZaliMixin(ZaliInterface, class {
             return `<div class="voice-dot" data-peer="${this.esc(key)}" data-name="${this.esc(name)}" title="${this.esc(name)}">${this.renderAvatarHTML(name, 'avatar-img', name)}</div>`;
         }).join('');
         return `<div class="voice-tiles-wrap" id="voiceTilesWrap">${tiles}`
-            + `<div class="voice-overflow" id="voiceOverflow" role="group" aria-label="${this.esc('Ещё ' + overflow.length)}">`
-            + `<span class="voice-overflow-label">Ещё ${overflow.length}</span>${dots}</div></div>`;
+            + `<div class="voice-overflow" id="voiceOverflow" role="group" aria-label="${this.esc(zt('Ещё ') + overflow.length)}">`
+            + `<span class="voice-overflow-label">${zt`Ещё ${overflow.length}`}</span>${dots}</div></div>`;
     }
 
     // Самоописание участников комнаты (voice_state): имя в нижнем регистре →
@@ -544,18 +544,18 @@ ZaliMixin(ZaliInterface, class {
         if (document.getElementById('voicePickerOverlay')) return;
         if (String(this.voice.roomType || '') !== 'channel') return;
         const overlay = this.mountVoicePicker({
-            title: 'Новый подканал',
-            confirmLabel: 'Создать',
-            bodyHtml: `<input type="text" id="voiceSubName" class="voice-sub-input" maxlength="32" placeholder="Название (необязательно)" autocomplete="off" aria-label="Название подканала">
-                <p class="voice-picker-note">Вы перейдёте в него сразу. Из основного канала подканал слышен на ${this.subVolumePercent('outside')}%, основной канал из подканала — на ${this.subVolumePercent('inside')}%: громкость каждого — нажатием на канал или подканал.</p>`,
+            title: zt('Новый подканал'),
+            confirmLabel: zt('Создать'),
+            bodyHtml: `<input type="text" id="voiceSubName" class="voice-sub-input" maxlength="32" placeholder="${zt`Название (необязательно)`}" autocomplete="off" aria-label="${zt`Название подканала`}">
+                <p class="voice-picker-note">${zt`Вы перейдёте в него сразу. Из основного канала подканал слышен на ${this.subVolumePercent('outside')}%, основной канал из подканала — на ${this.subVolumePercent('inside')}%: громкость каждого — нажатием на канал или подканал.`}</p>`,
             onConfirm: (ov) => {
                 const typed = String(ov.querySelector('#voiceSubName')?.value || '').replace(/\s+/g, ' ').trim();
                 const taken = this.voiceSubGroups();
                 let name = typed;
                 if (!name) {
                     let n = 1;
-                    while (taken.has(`Подканал ${n}`)) n += 1;
-                    name = `Подканал ${n}`;
+                    while (taken.has(zt`Подканал ${n}`)) n += 1;
+                    name = zt`Подканал ${n}`;
                 }
                 this.setVoiceSubChannel(name);
                 return true;
@@ -729,9 +729,9 @@ ZaliMixin(ZaliInterface, class {
     }
 
     renderVoiceCompactCall({ title }) {
-        const muteLabel = this.voice.muted ? 'Включить микрофон' : 'Выключить микрофон';
-        const deafenLabel = this.voice.deafened ? 'Включить звук' : 'Выключить звук';
-        const openLabel = `${title} — открыть звонок`;
+        const muteLabel = this.voice.muted ? zt('Включить микрофон') : zt('Выключить микрофон');
+        const deafenLabel = this.voice.deafened ? zt('Включить звук') : zt('Выключить звук');
+        const openLabel = zt`${title} — открыть звонок`;
         return `
             <div class="voice-compact" role="group" aria-label="${this.esc(title)}">
                 <button class="voice-compact-timer" type="button" data-voice-action="open" title="${this.esc(openLabel)}" aria-label="${this.esc(openLabel)}">
@@ -740,7 +740,7 @@ ZaliMixin(ZaliInterface, class {
                 </button>
                 <button class="voice-compact-btn${this.voice.muted ? ' is-off' : ''}" type="button" data-voice-action="mute" title="${this.esc(muteLabel)}" aria-label="${this.esc(muteLabel)}" aria-pressed="${this.voice.muted ? 'true' : 'false'}">${this.voiceIcon(this.voice.muted ? 'mic-off' : 'mic')}</button>
                 <button class="voice-compact-btn${this.voice.deafened ? ' is-off' : ''}" type="button" data-voice-action="deafen" title="${this.esc(deafenLabel)}" aria-label="${this.esc(deafenLabel)}" aria-pressed="${this.voice.deafened ? 'true' : 'false'}">${this.voiceIcon(this.voice.deafened ? 'headphones-off' : 'headphones')}</button>
-                <button class="voice-compact-btn is-hangup" type="button" data-voice-action="leave" title="Завершить звонок" aria-label="Завершить звонок">${this.voiceIcon('phone-down')}</button>
+                <button class="voice-compact-btn is-hangup" type="button" data-voice-action="leave" title="${zt`Завершить звонок`}" aria-label="${zt`Завершить звонок`}">${this.voiceIcon('phone-down')}</button>
             </div>
         `;
     }
@@ -755,22 +755,22 @@ ZaliMixin(ZaliInterface, class {
         const from = String(invite?.from || '').trim();
         const waiting = !!invite?.waiting;
         const inChannel = waiting && this.voice.roomType === 'channel';
-        const label = from ? `Входящий звонок от ${from}` : 'Входящий звонок';
-        const note = !waiting ? 'звонит' : inChannel ? 'звонит · вы в канале' : 'звонит · вы в звонке';
-        const acceptTitle = !waiting ? 'Принять звонок'
-            : inChannel ? 'Выйти из канала и принять звонок' : 'Завершить текущий звонок и принять этот';
-        const rejectTitle = !waiting ? 'Отклонить звонок'
-            : inChannel ? 'Отклонить и остаться в канале' : 'Отклонить и продолжить разговор';
+        const label = from ? zt`Входящий звонок от ${from}` : zt('Входящий звонок');
+        const note = !waiting ? zt('звонит') : inChannel ? zt('звонит · вы в канале') : zt('звонит · вы в звонке');
+        const acceptTitle = !waiting ? zt('Принять звонок')
+            : inChannel ? zt('Выйти из канала и принять звонок') : zt('Завершить текущий звонок и принять этот');
+        const rejectTitle = !waiting ? zt('Отклонить звонок')
+            : inChannel ? zt('Отклонить и остаться в канале') : zt('Отклонить и продолжить разговор');
         return `
             <div class="voice-incoming" role="group" aria-label="${this.esc(label)}">
                 <div class="voice-incoming-who">
                     <span class="voice-incoming-ava" aria-hidden="true">${from ? this.renderAvatarHTML(from, 'avatar-img', from) : ''}</span>
-                    <span class="voice-incoming-name">${this.esc(from || 'Входящий звонок')}</span>
+                    <span class="voice-incoming-name">${this.esc(from || zt('Входящий звонок'))}</span>
                     <span class="voice-incoming-note">${note}</span>
                 </div>
                 <div class="voice-incoming-actions">
-                    <button class="voice-incoming-btn is-decline" type="button" id="voiceStripRejectBtn" title="${this.esc(rejectTitle)}" aria-label="${this.esc(rejectTitle)}">${this.voiceIcon('phone-down')}<span>Отклонить</span></button>
-                    <button class="voice-incoming-btn is-accept" type="button" id="voiceStripAcceptBtn" title="${this.esc(acceptTitle)}" aria-label="${this.esc(acceptTitle)}">${this.voiceIcon('phone')}<span>Принять</span></button>
+                    <button class="voice-incoming-btn is-decline" type="button" id="voiceStripRejectBtn" title="${this.esc(rejectTitle)}" aria-label="${this.esc(rejectTitle)}">${this.voiceIcon('phone-down')}<span>${zt`Отклонить`}</span></button>
+                    <button class="voice-incoming-btn is-accept" type="button" id="voiceStripAcceptBtn" title="${this.esc(acceptTitle)}" aria-label="${this.esc(acceptTitle)}">${this.voiceIcon('phone')}<span>${zt`Принять`}</span></button>
                 </div>
             </div>
         `;
@@ -799,8 +799,8 @@ ZaliMixin(ZaliInterface, class {
         // канала слева и в титлбаре; третий заголовок и третий таймер были шумом.
         const header = embedded
             ? ''
-            : `<div class="voice-call-expanded-header" id="voiceCollapseBar" role="button" tabindex="0" aria-label="Свернуть звонок">
-                    <button class="voice-call-collapse-btn" type="button" id="voiceCollapseBtn" title="Свернуть" aria-label="Свернуть">${this.voiceIcon('chevron-down')}</button>
+            : `<div class="voice-call-expanded-header" id="voiceCollapseBar" role="button" tabindex="0" aria-label="${zt`Свернуть звонок`}">
+                    <button class="voice-call-collapse-btn" type="button" id="voiceCollapseBtn" title="${zt`Свернуть`}" aria-label="${zt`Свернуть`}">${this.voiceIcon('chevron-down')}</button>
                     <div class="voice-call-expanded-title">${this.esc(title)}</div>
                     <div class="voice-call-expanded-timer" id="voiceCallExpandedTimer" data-voice-timer></div>
                 </div>`;
@@ -818,7 +818,7 @@ ZaliMixin(ZaliInterface, class {
     renderMicAlert() {
         if (!this.voice.micError) return '';
         const button = this.voice.micSettings
-            ? '<button class="voice-alert-btn" type="button" data-mic-settings>Открыть параметры Windows</button>'
+            ? `<button class="voice-alert-btn" type="button" data-mic-settings>${zt`Открыть параметры Windows`}</button>`
             : '';
         return `<div class="voice-room-alert">${this.esc(this.voice.micError)}${button}</div>`;
     }
@@ -855,35 +855,35 @@ ZaliMixin(ZaliInterface, class {
         // мы, и заголовок говорил «Активный звонок с <моё имя>».
         const activePeer = this.voiceDmCallPeer() || outgoingTarget || incomingFrom;
         const title = isVoice
-            ? `Голосовой канал: ${this.currentChannel()?.name || 'room'}`
+            ? zt`Голосовой канал: ${this.currentChannel()?.name || 'room'}`
             : activeRoom
-                ? `Активный звонок${activePeer ? ` с ${activePeer}` : ''}`
+                ? zt`Активный звонок${activePeer ? zt` с ${activePeer}` : ''}`
                 : this.voice.status === 'incoming'
-                    ? `Входящий звонок от ${incomingFrom}`
+                    ? zt`Входящий звонок от ${incomingFrom}`
                     : this.voice.status === 'calling'
-                        ? `Звонок ${outgoingTarget ? `к ${outgoingTarget}` : ''}`
+                        ? zt`Звонок ${outgoingTarget ? zt`к ${outgoingTarget}` : ''}`
                         : this.voice.status === 'connecting'
-                            ? `Соединяемся${outgoingTarget || incomingFrom ? ` с ${outgoingTarget || incomingFrom}` : ''}`
-                            : 'Голосовые вызовы';
+                            ? zt`Соединяемся${outgoingTarget || incomingFrom ? zt` с ${outgoingTarget || incomingFrom}` : ''}`
+                            : zt('Голосовые вызовы');
 
         const actionButtons = [];
         if (isVoice) {
             if (activeRoom) {
-                actionButtons.push(...this.voiceCallControlButtons('Покинуть'));
+                actionButtons.push(...this.voiceCallControlButtons(zt('Покинуть')));
             } else {
-                actionButtons.push(`<button class="voice-btn voice-join-big" type="button" id="voiceJoinBtn">${this.voiceIcon('phone')}<span>Зайти в канал</span></button>`);
+                actionButtons.push(`<button class="voice-btn voice-join-big" type="button" id="voiceJoinBtn">${this.voiceIcon('phone')}<span>${zt`Зайти в канал`}</span></button>`);
             }
         } else if (this.S.navMode === 'dm' && this.S.current) {
             if (activeRoom) {
-                actionButtons.push(...this.voiceCallControlButtons('Завершить'));
+                actionButtons.push(...this.voiceCallControlButtons(zt('Завершить')));
             } else if (this.voice.status === 'incoming' && this.voice.incomingInvite?.from) {
-                actionButtons.push(`<button class="voice-btn" type="button" id="voiceAcceptBtn">${this.voiceIcon('phone')}<span>Принять</span></button>`);
-                actionButtons.push(`<button class="voice-btn danger" type="button" id="voiceRejectBtn">${this.voiceIcon('phone-down')}<span>Отклонить</span></button>`);
+                actionButtons.push(`<button class="voice-btn" type="button" id="voiceAcceptBtn">${this.voiceIcon('phone')}<span>${zt`Принять`}</span></button>`);
+                actionButtons.push(`<button class="voice-btn danger" type="button" id="voiceRejectBtn">${this.voiceIcon('phone-down')}<span>${zt`Отклонить`}</span></button>`);
             } else if (this.voice.status === 'calling') {
-                actionButtons.push(`<button class="voice-btn danger" type="button" id="voiceCancelBtn">${this.voiceIcon('phone-down')}<span>Отменить</span></button>`);
+                actionButtons.push(`<button class="voice-btn danger" type="button" id="voiceCancelBtn">${this.voiceIcon('phone-down')}<span>${zt`Отменить`}</span></button>`);
             } else {
-                actionButtons.push(`<button class="voice-btn" type="button" id="voiceCallBtn">${this.voiceIcon('phone')}<span>Позвонить</span></button>`);
-                actionButtons.push(`<button class="voice-btn" type="button" id="voiceVideoCallBtn">${this.voiceIcon('video')}<span>Видеозвонок</span></button>`);
+                actionButtons.push(`<button class="voice-btn" type="button" id="voiceCallBtn">${this.voiceIcon('phone')}<span>${zt`Позвонить`}</span></button>`);
+                actionButtons.push(`<button class="voice-btn" type="button" id="voiceVideoCallBtn">${this.voiceIcon('video')}<span>${zt`Видеозвонок`}</span></button>`);
             }
         }
         const actionsBarClass = activeRoom ? 'voice-room-actions call-ctrl-bar' : 'voice-room-actions';
@@ -909,8 +909,8 @@ ZaliMixin(ZaliInterface, class {
         this.stopVoicePresencePoll();
 
         const sub = isVoice
-            ? 'Нажмите «Присоединиться», чтобы войти в канал'
-            : this.voice.status === 'connected' ? 'Собеседник поднял трубку' : this.voice.status === 'incoming' ? 'Входящий звонок' : this.voice.status === 'calling' ? 'Ожидание ответа' : this.voice.status === 'connecting' ? 'Соединяемся' : 'Голос готов';
+            ? zt('Нажмите «Присоединиться», чтобы войти в канал')
+            : this.voice.status === 'connected' ? zt('Собеседник поднял трубку') : this.voice.status === 'incoming' ? zt('Входящий звонок') : this.voice.status === 'calling' ? zt('Ожидание ответа') : this.voice.status === 'connecting' ? zt('Соединяемся') : zt('Голос готов');
         return `
             <div class="voice-room-card ${activeRoom ? 'active' : ''} ${isVoice ? 'voice-channel' : ''}" data-voice-status="${this.esc(String(this.voice.status || 'idle'))}">
                 <div class="voice-room-top">
@@ -918,7 +918,7 @@ ZaliMixin(ZaliInterface, class {
                         <div class="voice-room-title">${this.esc(title)}</div>
                         <div class="voice-room-sub">${this.esc(sub)}</div>
                     </div>
-                    <div class="voice-room-state">${this.esc(activeRoom ? 'В эфире' : isVoice ? 'Выбрано' : 'Ожидание')}</div>
+                    <div class="voice-room-state">${this.esc(activeRoom ? zt('В эфире') : isVoice ? zt('Выбрано') : zt('Ожидание'))}</div>
                 </div>
                 ${this.renderMicAlert()}
                 <div class="voice-stage" id="voiceStage"></div>
@@ -940,7 +940,7 @@ ZaliMixin(ZaliInterface, class {
                 ` : ''}
                 ${Array.isArray(this.voice.traceLines) && this.voice.traceLines.length ? `
                     <div class="voice-trace">
-                        <div class="voice-room-label">Трассировка</div>
+                        <div class="voice-room-label">${zt`Трассировка`}</div>
                         <div class="voice-trace-list">
                             ${this.voice.traceLines.slice(-8).map(line => `
                                 <div class="voice-trace-line voice-trace-${this.esc(line.level.toLowerCase())}">
@@ -1259,10 +1259,10 @@ ZaliMixin(ZaliInterface, class {
         if (type === 'channel') {
             const server = (this.S.servers || []).find(item => item.id === this.voice.serverId);
             const channel = (server?.channels || []).find(item => item.id === this.voice.channelId);
-            return `Голосовой канал: ${channel?.name || 'room'}`;
+            return zt`Голосовой канал: ${channel?.name || 'room'}`;
         }
         const peer = this.voiceDmCallPeer();
-        return peer ? `Звонок с ${peer}` : 'Звонок';
+        return peer ? zt`Звонок с ${peer}` : zt('Звонок');
     }
 
     // The slim bar above every tab while a call is live. Hidden only where the
@@ -1404,12 +1404,12 @@ ZaliMixin(ZaliInterface, class {
         hdr.dataset.ringKind = kind;
         note.hidden = !show;
         ctl.hidden = !show;
-        const noteText = kind === 'incoming' ? 'Входящий звонок…' : kind === 'outgoing' ? 'Вызов…' : '';
+        const noteText = kind === 'incoming' ? zt('Входящий звонок…') : kind === 'outgoing' ? zt('Вызов…') : '';
         if (note.textContent !== noteText) note.textContent = noteText;
         const html = kind === 'incoming'
-            ? this.ringingButton('reject', 'Отклонить', 'phone-down') + this.ringingButton('accept', 'Принять', 'phone')
+            ? this.ringingButton('reject', zt('Отклонить'), 'phone-down') + this.ringingButton('accept', zt('Принять'), 'phone')
             : kind === 'outgoing'
-                ? this.ringingButton('cancel', 'Отменить', 'phone-down')
+                ? this.ringingButton('cancel', zt('Отменить'), 'phone-down')
                 : '';
         if (ctl.innerHTML !== html) ctl.innerHTML = html;
     }
@@ -1421,15 +1421,15 @@ ZaliMixin(ZaliInterface, class {
 
     // Строка сверху, когда звоним мы, а открыт другой экран.
     renderVoiceOutgoingStrip(peer) {
-        const label = `Вызов ${peer}`;
+        const label = zt`Вызов ${peer}`;
         return `
             <div class="voice-incoming is-outgoing" role="group" aria-label="${this.esc(label)}">
                 <div class="voice-incoming-who">
                     <span class="voice-incoming-ava" aria-hidden="true">${this.renderAvatarHTML(peer, 'avatar-img', peer)}</span>
                     <span class="voice-incoming-name">${this.esc(peer)}</span>
-                    <span class="voice-incoming-note">вызов…</span>
+                    <span class="voice-incoming-note">${zt`вызов…`}</span>
                 </div>
-                <div class="voice-incoming-actions">${this.ringingButton('cancel', 'Отменить', 'phone-down')}</div>
+                <div class="voice-incoming-actions">${this.ringingButton('cancel', zt('Отменить'), 'phone-down')}</div>
             </div>
         `;
     }
@@ -1563,7 +1563,7 @@ ZaliMixin(ZaliInterface, class {
             root.innerHTML = `<div class="voice-focus-media"></div>
                 <div class="voice-focus-bar">
                     <span class="voice-focus-name"></span>
-                    <button type="button" class="voice-focus-close" aria-label="Свернуть видео" title="Свернуть">
+                    <button type="button" class="voice-focus-close" aria-label="${zt`Свернуть видео`}" title="${zt`Свернуть`}">
                         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
                     </button>
                 </div>`;
@@ -1613,7 +1613,7 @@ ZaliMixin(ZaliInterface, class {
             // новый элемент — снова закрыта, а перерисовки панели его не сбрасывают.
             const wanted = [];
             if (this.voice.localScreenVideoEl && this.voice.screenSharing) {
-                wanted.push({ node: this.voice.localScreenVideoEl, text: 'Ваш экран', gated: false, loading: false, peer: '', video: this.voice.localScreenVideoEl });
+                wanted.push({ node: this.voice.localScreenVideoEl, text: zt('Ваш экран'), gated: false, loading: false, peer: '', video: this.voice.localScreenVideoEl });
             }
             // Выбор «смотреть» живёт, пока человек показывает экран: показ кончился —
             // выбор забыт, новая демонстрация снова закрыта (сервер делает то же).
@@ -1629,10 +1629,10 @@ ZaliMixin(ZaliInterface, class {
             for (const [peer, video] of this.remoteScreenPeers().entries()) {
                 const watching = watchSet.has(String(peer).trim().toLowerCase());
                 if (video) {
-                    wanted.push({ node: video, text: `Экран: ${peer}`, gated: !video.dataset.watching, loading: false, peer, video });
+                    wanted.push({ node: video, text: zt`Экран: ${peer}`, gated: !video.dataset.watching, loading: false, peer, video });
                 } else {
                     // Заглушка: данных нет. Нажали «Смотреть» — ждём, пока сервер пришлёт поток.
-                    wanted.push({ node: this.screenPlaceholderNode(peer), text: `Экран: ${peer}`, gated: !watching, loading: watching, peer, video: null });
+                    wanted.push({ node: this.screenPlaceholderNode(peer), text: zt`Экран: ${peer}`, gated: !watching, loading: watching, peer, video: null });
                 }
             }
             if (focusVideo) {
@@ -1667,8 +1667,8 @@ ZaliMixin(ZaliInterface, class {
                         const watch = document.createElement('button');
                         watch.type = 'button';
                         watch.className = 'voice-screen-watch';
-                        watch.setAttribute('aria-label', `Смотреть: ${text}`);
-                        watch.innerHTML = `<span class="voice-screen-watch-pill">${this.voiceIcon('screen')}<span>Смотреть</span></span>`;
+                        watch.setAttribute('aria-label', zt`Смотреть: ${text}`);
+                        watch.innerHTML = `<span class="voice-screen-watch-pill">${this.voiceIcon('screen')}<span>${zt`Смотреть`}</span></span>`;
                         // Звук включается вместе с картинкой, не раньше; клик — это
                         // и жест пользователя, без которого браузер не даст играть.
                         watch.addEventListener('click', (event) => {
@@ -1679,7 +1679,7 @@ ZaliMixin(ZaliInterface, class {
                     } else if (loading) {
                         const note = document.createElement('div');
                         note.className = 'voice-screen-loading';
-                        note.textContent = 'Подключаем…';
+                        note.textContent = zt('Подключаем…');
                         wrap.appendChild(note);
                     }
                     if (peer && (video || loading)) {
@@ -1688,8 +1688,8 @@ ZaliMixin(ZaliInterface, class {
                         const stop = document.createElement('button');
                         stop.type = 'button';
                         stop.className = 'voice-screen-stop';
-                        stop.setAttribute('aria-label', `Перестать смотреть: ${text}`);
-                        stop.title = 'Перестать смотреть';
+                        stop.setAttribute('aria-label', zt`Перестать смотреть: ${text}`);
+                        stop.title = zt('Перестать смотреть');
                         stop.innerHTML = this.voiceIcon('screen');
                         stop.addEventListener('click', (event) => {
                             event.stopPropagation();

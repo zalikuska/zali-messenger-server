@@ -368,7 +368,7 @@ ZaliMixin(ZaliInterface, class {
     /** Включить или выключить свой след в круге (только пока я делюсь). */
     async geoSetTrail(circleId, on) {
         const share = this.geoMyShare(this.geoCircle(circleId));
-        if (!share) throw new Error('Сначала включите «Делиться».');
+        if (!share) throw new Error(zt('Сначала включите «Делиться».'));
         await this.geoApi(`/api/geo/circles/${encodeURIComponent(circleId)}/share`, {
             method: 'PUT', body: { until: share.until ?? null, trail: !!on },
         });
@@ -554,15 +554,15 @@ ZaliMixin(ZaliInterface, class {
                 });
                 const span = this.geoSpan(d.ms);
                 // Форматтер — один на все стоянки: toLocaleTimeString создаёт его заново на каждый вызов.
-                const fmt = this._geoTimeFmt || (this._geoTimeFmt = new Intl.DateTimeFormat('ru-RU', { hour: '2-digit', minute: '2-digit' }));
+                const fmt = this._geoTimeFmt || (this._geoTimeFmt = new Intl.DateTimeFormat(ZaliI18n.locale, { hour: '2-digit', minute: '2-digit' }));
                 const time = (ms) => fmt.format(ms);
-                const who = trail.mine ? 'Вы' : trail.from;
+                const who = trail.mine ? zt('Вы') : trail.from;
                 el.classList.toggle('is-focus', focus);
                 el.classList.toggle('is-mine', !!trail.mine);
                 const visits = d.n > 1 ? ` · ×${d.n}` : '';
-                const html = `<span class="gm-dwell-ring" aria-hidden="true"></span><span class="gm-dwell-label"><strong>${this.esc(`здесь ${span}`)}</strong><span>${this.esc(`${who}${visits} · ${time(d.start)}–${time(d.end)}`)}</span></span>`;
+                const html = `<span class="gm-dwell-ring" aria-hidden="true"></span><span class="gm-dwell-label"><strong>${this.esc(zt`здесь ${span}`)}</strong><span>${this.esc(`${who}${visits} · ${time(d.start)}–${time(d.end)}`)}</span></span>`;
                 this.setHTMLIfChanged ? this.setHTMLIfChanged(el, html) : (el.innerHTML = html);
-                el.setAttribute('aria-label', `${who}: здесь ${span}${d.n > 1 ? `, визитов: ${d.n}` : ''}, ${time(d.start)}–${time(d.end)}`);
+                el.setAttribute('aria-label', zt`${who}: здесь ${span}${d.n > 1 ? zt`, визитов: ${d.n}` : ''}, ${time(d.start)}–${time(d.end)}`);
                 map.setMarker(id, d.lat, d.lon, el);
             });
         }

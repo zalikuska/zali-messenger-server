@@ -146,8 +146,8 @@ ZaliMixin(ZaliInterface, class {
             .slice(0, 8);
         if (lines.length) return lines;
         return [critical
-            ? 'Исправление, без которого работать на этой версии небезопасно'
-            : 'Исправления и улучшения'];
+            ? zt('Исправление, без которого работать на этой версии небезопасно')
+            : zt('Исправления и улучшения')];
     }
 
     /**
@@ -213,8 +213,8 @@ ZaliMixin(ZaliInterface, class {
             return '';
         }).join('');
         return `
-                    <article class="cu-patch" aria-label="Патчноут">
-                        <h2>${this.esc(patch.title || `Что нового в ${version}`)}</h2>
+                    <article class="cu-patch" aria-label="${zt`Патчноут`}">
+                        <h2>${this.esc(patch.title || zt`Что нового в ${version}`)}</h2>
                         ${blocks}
                     </article>`;
     }
@@ -226,27 +226,27 @@ ZaliMixin(ZaliInterface, class {
         const critical = mode === 'critical';
         const current = String(window.__ZALI_NATIVE_APP_VERSION || '').trim();
         const patch = status.patchNotes || null;
-        const title = critical ? 'Критически Важное Обновление' : 'Доступно обновление';
+        const title = critical ? zt('Критически Важное Обновление') : zt('Доступно обновление');
         const lede = critical
-            ? `В версии ${current || 'на этом устройстве'} найдена проблема, с которой работать небезопасно. Пока обновление не установлено, приложение заблокировано.`
+            ? zt`В версии ${current || zt('на этом устройстве')} найдена проблема, с которой работать небезопасно. Пока обновление не установлено, приложение заблокировано.`
             : (status.mandatory
-                ? `Версия ${status.version} обязательна: без неё приложение может работать неправильно.`
-                : `Версия ${status.version} готова. Она скачается в фоне — переписку можно продолжать, установка займёт перезапуск.`);
+                ? zt`Версия ${status.version} обязательна: без неё приложение может работать неправильно.`
+                : zt`Версия ${status.version} готова. Она скачается в фоне — переписку можно продолжать, установка займёт перезапуск.`);
         const blocked = [
-            'Читать и отправлять сообщения',
-            'Звонить и заходить в голосовые каналы',
-            'Открывать Хаб, настройки и аддоны',
+            zt('Читать и отправлять сообщения'),
+            zt('Звонить и заходить в голосовые каналы'),
+            zt('Открывать Хаб, настройки и аддоны'),
         ];
         // Короткий список — когда он есть или когда патчноута нет вовсе; иначе статья
         // ниже и есть «что нового».
         const showNotes = !!String(status.notes || '').trim() || !patch;
-        const side = (showNotes ? this.modNoticeListHTML(critical ? 'Что исправлено' : 'Что нового', this.updateScreenNotes(status.notes, critical), 'allowed') : '')
-            + (critical ? this.modNoticeListHTML('До обновления нельзя', blocked, 'blocked') : '');
+        const side = (showNotes ? this.modNoticeListHTML(critical ? zt('Что исправлено') : zt('Что нового'), this.updateScreenNotes(status.notes, critical), 'allowed') : '')
+            + (critical ? this.modNoticeListHTML(zt('До обновления нельзя'), blocked, 'blocked') : '');
         const note = critical
-            ? 'Обновление подписано разработчиками и проверяется перед установкой.'
+            ? zt('Обновление подписано разработчиками и проверяется перед установкой.')
             : (status.releaseSigned
-                ? 'Подписано разработчиками. Ярлык обновления остаётся в заголовке окна.'
-                : 'Установить можно только сборку, подписанную разработчиками.');
+                ? zt('Подписано разработчиками. Ярлык обновления остаётся в заголовке окна.')
+                : zt('Установить можно только сборку, подписанную разработчиками.'));
         return `
             <div class="mn-scroll">
                 <div class="mn-wrap">
@@ -259,7 +259,7 @@ ZaliMixin(ZaliInterface, class {
                     </header>
                     <div class="mn-grid${side ? '' : ' is-single'}">
                         <div class="mn-col">
-                            <section class="mn-term" aria-label="Новая версия" data-us-term></section>
+                            <section class="mn-term" aria-label="${zt`Новая версия`}" data-us-term></section>
                             <div class="cu-error-slot" data-us-error></div>
                         </div>
                         ${side ? `<div class="mn-col">${side}</div>` : ''}
@@ -278,15 +278,15 @@ ZaliMixin(ZaliInterface, class {
     updateScreenTermHTML(status, mode) {
         const current = String(window.__ZALI_NATIVE_APP_VERSION || '').trim();
         const progress = Math.round((status.progress || 0) * 100);
-        let state = mode === 'critical' ? 'Нужно установить' : 'Готово к загрузке';
-        if (status.readyToInstall) state = 'Загружено — осталось установить';
-        else if (status.downloading) state = `Загружается — ${progress}%`;
+        let state = mode === 'critical' ? zt('Нужно установить') : zt('Готово к загрузке');
+        if (status.readyToInstall) state = zt('Загружено — осталось установить');
+        else if (status.downloading) state = zt`Загружается — ${progress}%`;
         const showMeter = status.downloading || status.readyToInstall;
         return `
-                                <span class="mn-term-label">Новая версия</span>
+                                <span class="mn-term-label">${zt`Новая версия`}</span>
                                 <strong class="mn-term-value">${this.esc(status.version || '')}</strong>
-                                <span class="mn-term-meta">${this.esc(current ? `Сейчас установлена ${current}` : 'Подписана разработчиками ZaliMessenger')}</span>
-                                <div class="cu-meter${showMeter ? '' : ' is-idle'}" role="progressbar" aria-label="Загрузка обновления" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${this.esc(String(progress))}">
+                                <span class="mn-term-meta">${this.esc(current ? zt`Сейчас установлена ${current}` : zt('Подписана разработчиками ZaliMessenger'))}</span>
+                                <div class="cu-meter${showMeter ? '' : ' is-idle'}" role="progressbar" aria-label="${zt`Загрузка обновления`}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${this.esc(String(progress))}">
                                     <i style="width:${this.esc(String(status.readyToInstall ? 100 : progress))}%"></i>
                                 </div>
                                 <span class="cu-state">${this.esc(state)}</span>`;
@@ -296,7 +296,7 @@ ZaliMixin(ZaliInterface, class {
         if (!status.error) return '';
         return `
                             <section class="cu-error" role="alert">
-                                <strong>Не получилось</strong>
+                                <strong>${zt`Не получилось`}</strong>
                                 <span>${this.esc(status.error)}</span>
                             </section>`;
     }
@@ -304,15 +304,15 @@ ZaliMixin(ZaliInterface, class {
     updateScreenActionsHTML(status, mode) {
         const critical = mode === 'critical';
         const progress = Math.round((status.progress || 0) * 100);
-        let primary = 'Обновить';
+        let primary = zt('Обновить');
         let primaryDisabled = false;
         if (status.readyToInstall) {
-            primary = 'Перезапустить и установить';
+            primary = zt('Перезапустить и установить');
         } else if (status.downloading) {
-            primary = `Загрузка… ${progress}%`;
+            primary = zt`Загрузка… ${progress}%`;
             primaryDisabled = true;
         } else if (status.error) {
-            primary = 'Повторить';
+            primary = zt('Повторить');
         }
         // Неподписанный релиз (только обычный режим) поставить нельзя — главной кнопки нет.
         if (!status.releaseSigned && !status.readyToInstall) primary = '';
@@ -323,10 +323,10 @@ ZaliMixin(ZaliInterface, class {
         // отказа: у обязательного и когда загрузка уже идёт или готова (она не отменяется).
         let dismiss = '';
         if (!critical) {
-            dismiss = status.mandatory || status.downloading || status.readyToInstall ? 'Скрыть' : 'Позже';
+            dismiss = status.mandatory || status.downloading || status.readyToInstall ? zt('Скрыть') : zt('Позже');
         }
         return (dismiss ? `<button class="btn-flat" type="button" data-update-dismiss>${this.esc(dismiss)}</button>` : '')
-            + (manual ? '<button class="btn-flat" type="button" data-update-manual>Скачать вручную</button>' : '')
+            + (manual ? `<button class="btn-flat" type="button" data-update-manual>${zt`Скачать вручную`}</button>` : '')
             + (primary ? `<button class="auth-btn primary" type="button" data-update-primary${primaryDisabled ? ' disabled' : ''}>${this.esc(primary)}</button>` : '');
     }
 

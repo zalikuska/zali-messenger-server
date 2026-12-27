@@ -19,7 +19,7 @@ function zaliUsableViewportHeight() {
     // Клавиатура Android-оболочки ложится поверх страницы (mobile.js, `__zaliKeyboard`).
     return Math.max(0, window.innerHeight - inset - (window.__zaliKeyboardInset || 0));
 }
-const NETWORK_FAILURE_TEXT_RE =/load failed|failed to fetch|network error|abort|failed to connect|unable to resolve|unreachable|connection (refused|reset|failed)|timed out|timeout|не удалось связаться/i;
+const NETWORK_FAILURE_TEXT_RE =/load failed|failed to fetch|network error|abort|failed to connect|unable to resolve|unreachable|connection (refused|reset|failed)|timed out|timeout|не удалось связаться|could not reach/i;
 // Bulk transfers — an upload of a multipart body, or a download of a `.zali`
 // archive / avatar / server asset — are the requests whose honest duration is
 // measured in megabytes rather than round trips. They get their own ceiling
@@ -558,7 +558,7 @@ class ZaliInterface {
         this.bus.registerCommand('zali_interface', E.SET_LOADING || 'set_loading', (on) => this.setLoading(on));
         this.bus.registerCommand('zali_interface', E.SET_CONNECTION_STATUS || 'set_connection_status', (connected) => this.setConnectionStatus(connected));
         this.bus.registerCommand('zali_interface', E.ON_SEND_SUCCESS || 'on_send_success', (clientId) => this.onSendSuccess(clientId));
-        this.bus.registerCommand('zali_interface', E.ON_SEND_ERROR || 'on_send_error', (payload) => this.onSendError(payload));
+        this.bus.registerCommand('zali_interface', E.ON_SEND_ERROR || 'on_send_error', (payload) => this.onSendError(this.localizeNativePayload(payload)));
         this.bus.registerCommand('zali_interface', E.ON_SEND_PROGRESS || 'on_send_progress', (payload) => this.onSendProgress(payload));
         this.bus.registerCommand('zali_interface', E.ON_DOWNLOAD_PROGRESS || 'on_download_progress', (payload) => this.onDownloadProgress(payload));
         this.bus.registerCommand('zali_interface', E.REACTION_UPDATED || 'reaction_updated', (data) => this.onReactionUpdated(data));
@@ -571,15 +571,15 @@ class ZaliInterface {
             return this.dispatchRealtimeEvent(data);
         });
         this.bus.registerCommand('zali_interface', E.TENOR_RESOLVED || 'tenor_resolved', (payload) => this.onTenorResolved(payload));
-        this.bus.registerCommand('zali_interface', E.AUTH_RESPONSE || 'auth_response', (payload) => this.onNativeAuthResponse(payload));
-        this.bus.registerCommand('zali_interface', E.NATIVE_RESPONSE || 'native_response', (payload) => this.onNativeResponse(payload));
+        this.bus.registerCommand('zali_interface', E.AUTH_RESPONSE || 'auth_response', (payload) => this.onNativeAuthResponse(this.localizeNativePayload(payload)));
+        this.bus.registerCommand('zali_interface', E.NATIVE_RESPONSE || 'native_response', (payload) => this.onNativeResponse(this.localizeNativePayload(payload)));
         this.bus.registerCommand('zali_interface', E.ADD_LOG_ENTRY || 'add_log_entry', (data) => this.addLogEntry(data));
         this.bus.registerCommand('zali_interface', E.VOICE_EVENT || 'voice_event', (payload) => this.handleVoiceEvent(payload));
-        this.bus.registerCommand('zali_interface', E.UPDATE_EVENT || 'update_event', (payload) => this.handleUpdateEvent(payload));
+        this.bus.registerCommand('zali_interface', E.UPDATE_EVENT || 'update_event', (payload) => this.handleUpdateEvent(this.localizeNativePayload(payload)));
         this.bus.registerCommand('zali_interface', E.SCREEN_CAPTURE_FRAME || 'screen_capture_frame', (payload) => this.onNativeScreenCaptureFrame(payload));
-        this.bus.registerCommand('zali_interface', E.SCREEN_CAPTURE_ERROR || 'screen_capture_error', (payload) => this.onNativeScreenCaptureError(payload));
-        this.bus.registerCommand('zali_interface', E.ADDON_EVENT || 'addon_event', (payload) => this.onNativeAddonEvent?.(payload));
-        this.bus.registerCommand('zali_interface', E.MEDIA_EVENT || 'media_event', (payload) => this.onNativeMediaEvent?.(payload));
+        this.bus.registerCommand('zali_interface', E.SCREEN_CAPTURE_ERROR || 'screen_capture_error', (payload) => this.onNativeScreenCaptureError(this.localizeNativePayload(payload)));
+        this.bus.registerCommand('zali_interface', E.ADDON_EVENT || 'addon_event', (payload) => this.onNativeAddonEvent?.(this.localizeNativePayload(payload)));
+        this.bus.registerCommand('zali_interface', E.MEDIA_EVENT || 'media_event', (payload) => this.onNativeMediaEvent?.(this.localizeNativePayload(payload)));
         this.bus.registerCommand('zali_interface', E.GALLERY_EVENT || 'gallery_event', (payload) => this.onNativeGalleryEvent?.(payload));
 
         // Bind events after DOM is loaded

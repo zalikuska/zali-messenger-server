@@ -178,14 +178,14 @@ ZaliMixin(ZaliInterface, class {
     profileGamesHeadHTML(view) {
         // На картинке кнопки — то, во что она переключит: полоски или строчки.
         const next = view === 'scale' ? 'list' : 'scale';
-        return `<div class="ps-games-head"><h3 class="ps-title">Недавно играл</h3>${view ? this.profileGamesButtonHTML('games-view', next === 'scale' ? 'game-scale' : 'game-list', next === 'scale' ? 'Показать на шкале времени' : 'Показать списком', ` data-ps-view="${this.esc(next)}"`) : ''}</div>`;
+        return `<div class="ps-games-head"><h3 class="ps-title">${zt`Недавно играл`}</h3>${view ? this.profileGamesButtonHTML('games-view', next === 'scale' ? 'game-scale' : 'game-list', next === 'scale' ? zt('Показать на шкале времени') : zt('Показать списком'), ` data-ps-view="${this.esc(next)}"`) : ''}</div>`;
     }
 
     /** Управление шкалой: масштаб и ножницы. */
     gameScaleToolsHTML() {
         const zoom = (step, sign, label) => this.profileGamesButtonHTML('games-zoom', sign, label, ` data-ps-zoom="${this.esc(String(step))}"${this.nextGamesZoom(step) ? '' : ' disabled'}`);
         const cut = this.profileGamesCut();
-        return `<div class="ps-gt-tools">${zoom(-1, 'minus', 'Мельче')}${zoom(1, 'plus', 'Крупнее')}${this.profileGamesButtonHTML('games-cut', 'scissors', cut ? 'Вернуть время без игр' : 'Вырезать время без игр', ` aria-pressed="${cut ? 'true' : 'false'}"`)}</div>`;
+        return `<div class="ps-gt-tools">${zoom(-1, 'minus', zt('Мельче'))}${zoom(1, 'plus', zt('Крупнее'))}${this.profileGamesButtonHTML('games-cut', 'scissors', cut ? zt('Вернуть время без игр') : zt('Вырезать время без игр'), ` aria-pressed="${cut ? 'true' : 'false'}"`)}</div>`;
     }
 
     /**
@@ -363,7 +363,7 @@ ZaliMixin(ZaliInterface, class {
                 end = Math.max(end + push, oldest * dayPx + piece.shift + DATE);
             }
             for (let day = newest + 1; day <= oldest; day += 1) days.push({ day, top: day * dayPx + piece.shift });
-            times.push({ key: `to${pieces.indexOf(piece)}`, y: at + TIME / 2 + 1, text: piece.live ? 'идёт' : this.gameClock(piece.to), edge: true });
+            times.push({ key: `to${pieces.indexOf(piece)}`, y: at + TIME / 2 + 1, text: piece.live ? zt('идёт') : this.gameClock(piece.to), edge: true });
             for (let day = newest; day <= oldest; day += 1) {
                 for (const { key, y, text } of this.gameScaleHours(day, dayPx)) {
                     const top = y + piece.shift;
@@ -460,27 +460,27 @@ ZaliMixin(ZaliInterface, class {
     // ------------------------------------------------------------
 
     gameScaleDayLabel(back, start) {
-        if (back === 0) return 'сегодня';
-        if (back === 1) return 'вчера';
-        return new Date(start).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' }).replace(/\.$/, '');
+        if (back === 0) return zt('сегодня');
+        if (back === 1) return zt('вчера');
+        return new Date(start).toLocaleDateString(ZaliI18n.locale, { day: 'numeric', month: 'short' }).replace(/\.$/, '');
     }
 
     gameSessionLength(ms) {
         const minutes = Math.max(1, Math.round(ms / 60000));
         const hours = Math.floor(minutes / 60);
         const rest = minutes % 60;
-        return [hours ? `${hours} ч` : '', rest ? `${rest} мин` : ''].filter(Boolean).join(' ');
+        return [hours ? zt`${hours} ч` : '', rest ? zt`${rest} мин` : ''].filter(Boolean).join(' ');
     }
 
     gameClock(ms) {
-        return new Date(ms).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+        return new Date(ms).toLocaleTimeString(ZaliI18n.locale, { hour: '2-digit', minute: '2-digit' });
     }
 
     /** «20 декабря, 19:40 – 23:10»; через полночь — с датой у обоих концов. */
     gameSessionWhen({ from, to, live }) {
-        const day = (ms) => new Date(ms).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
+        const day = (ms) => new Date(ms).toLocaleDateString(ZaliI18n.locale, { day: 'numeric', month: 'long' });
         const time = (ms) => this.gameClock(ms);
-        const end = live ? 'сейчас' : (day(from) === day(to) ? time(to) : `${day(to)}, ${time(to)}`);
+        const end = live ? zt('сейчас') : (day(from) === day(to) ? time(to) : `${day(to)}, ${time(to)}`);
         return `${day(from)}, ${time(from)} – ${end}`;
     }
 
@@ -490,8 +490,8 @@ ZaliMixin(ZaliInterface, class {
         if (sessions.length === 1) return { when: this.gameSessionWhen(sessions[0]), length: length(sessions) };
         const shown = sessions.slice(0, ZaliInterface.GAME_SCALE_TIP_SESSIONS);
         const lines = shown.map(session => `${this.gameSessionWhen(session)} · ${length([session])}`);
-        if (sessions.length > shown.length) lines.push(`и ещё ${sessions.length - shown.length}`);
-        return { when: lines.join('\n'), length: `всего ${length(sessions)}` };
+        if (sessions.length > shown.length) lines.push(zt`и ещё ${sessions.length - shown.length}`);
+        return { when: lines.join('\n'), length: zt`всего ${length(sessions)}` };
     }
 
     // ------------------------------------------------------------
@@ -524,7 +524,7 @@ ZaliMixin(ZaliInterface, class {
             sessions: this.gameSessionsOf(game, activity, now).filter(session => session.to > oldestStart),
         })).filter(row => row.sessions.length);
         if (!rows.length) {
-            return `<section class="ps-card">${head}<p class="ps-hint">Время сеансов начали записывать недавно — полосы появятся после следующей игры.</p></section>`;
+            return `<section class="ps-card">${head}<p class="ps-hint">${zt`Время сеансов начали записывать недавно — полосы появятся после следующей игры.`}</p></section>`;
         }
         const { axis: axisPx, dot, tile, staggered } = this.gameScaleSizes(rows.length);
         // Пустой хвост не рисуем: шкала кончается днём самого раннего сеанса.
@@ -535,7 +535,7 @@ ZaliMixin(ZaliInterface, class {
         const dayStarts = Array.from({ length: days + 1 }, (_, index) => this.gameScaleDayStart(index - 1, now));
 
         const heads = rows.map(({ name, seconds }) => {
-            const totalLabel = `${this.gameSessionLength(seconds * 1000)} за 2 недели`;
+            const totalLabel = zt`${this.gameSessionLength(seconds * 1000)} за 2 недели`;
             return `<span class="ps-gt-game" tabindex="0" role="img" aria-label="${this.esc(`${name}: ${totalLabel}`)}" data-gt-title="${this.esc(name)}" data-gt-when="${this.esc(totalLabel)}">${this.profileGameTileHTML(name)}</span>`;
         }).join('');
         const sessionsOf = rows.map(row => row.sessions);

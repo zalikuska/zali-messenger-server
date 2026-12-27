@@ -32,20 +32,20 @@ ZaliMixin(ZaliInterface, class {
      */
     static get SCAM_WORD_PATTERN() {
         return [
-            'парол[а-яё]*',
-            'акк?аунт[а-яё]*',
-            'акка?',
-            'телеграм[а-яё]*',
-            'телег(?:а|е|у|ой|и)',
+            'парол[а-яё]*', // i18n-wire
+            'акк?аунт[а-яё]*', // i18n-wire
+            'акка?', // i18n-wire
+            'телеграм[а-яё]*', // i18n-wire
+            'телег(?:а|е|у|ой|и)', // i18n-wire
             'telegram',
             'tg',
-            'тг',
+            'тг', // i18n-wire
             'passw(?:ord|d)',
             'account',
-            'код[а-яё]*\\s+(?:из\\s+)?(?:смс|sms|подтвержден[а-яё]*)',
-            '(?:сид|seed)[\\s-]*(?:фраз[а-яё]*|phrase)',
+            'код[а-яё]*\\s+(?:из\\s+)?(?:смс|sms|подтвержден[а-яё]*)', // i18n-wire
+            '(?:сид|seed)[\\s-]*(?:фраз[а-яё]*|phrase)', // i18n-wire
             'cv[vc]\\d?',
-            'номер[а-яё]*\\s+карт[а-яё]*',
+            'номер[а-яё]*\\s+карт[а-яё]*', // i18n-wire
         ].join('|');
     }
 
@@ -58,7 +58,7 @@ ZaliMixin(ZaliInterface, class {
 
     /** Латинские буквы, неотличимые от русских на глаз: «пaроль» с латинской a. */
     static get SCAM_LOOKALIKES() {
-        return { a: 'а', b: 'в', c: 'с', e: 'е', h: 'н', k: 'к', m: 'м', o: 'о', p: 'р', t: 'т', x: 'х', y: 'у', '@': 'а', 0: 'о' };
+        return { a: 'а', b: 'в', c: 'с', e: 'е', h: 'н', k: 'к', m: 'м', o: 'о', p: 'р', t: 'т', x: 'х', y: 'у', '@': 'а', 0: 'о' }; // i18n-wire
     }
 
     /**
@@ -163,10 +163,10 @@ ZaliMixin(ZaliInterface, class {
                 <svg class="ui-icon" viewBox="0 0 24 24" fill="none"><path d="M12 2.8 3.2 5.9v5.6c0 4.9 3.4 8.5 8.8 9.7 5.4-1.2 8.8-4.8 8.8-9.7V5.9L12 2.8Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M12 8.3v4.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="15.7" r="1.1" fill="currentColor"/></svg>
             </span>
             <span class="scam-warning-body">
-                <span class="scam-warning-title">Возможно, это мошенники</span>
-                <span class="scam-warning-text"><b>${this.esc(peer)}</b> пишет <span class="scam-warning-word">${this.esc(trigger.word)}</span>. Не называйте пароли и коды из СМС, не переходите по сомнительным ссылкам.</span>
+                <span class="scam-warning-title">${zt`Возможно, это мошенники`}</span>
+                <span class="scam-warning-text"><b>${this.esc(peer)}</b> ${zt`пишет`} <span class="scam-warning-word">${this.esc(trigger.word)}</span>${zt`. Не называйте пароли и коды из СМС, не переходите по сомнительным ссылкам.`}</span>
             </span>
-            <button type="button" class="scam-warning-btn" data-scam-dismiss>Понятно</button>
+            <button type="button" class="scam-warning-btn" data-scam-dismiss>${zt`Понятно`}</button>
         `);
         box.hidden = false;
     }

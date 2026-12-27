@@ -59,7 +59,7 @@
         var decoder = new TextDecoder();
 
         function ZaliAddonError(code, message) {
-            var error = new Error(message || 'Ошибка');
+            var error = new Error(message || zt('Ошибка'));
             error.name = 'ZaliAddonError';
             error.code = code || 'error';
             return error;
@@ -71,7 +71,7 @@
                 var id = seq;
                 pending.set(id, { resolve: resolve, reject: reject });
                 try {
-                    if (!port) throw new Error('Канал связи с приложением недоступен');
+                    if (!port) throw new Error(zt('Канал связи с приложением недоступен'));
                     port.postMessage({ channel: RPC, id: id, token: rpcToken, method: method, params: params || {} }, transfer || []);
                 } catch (e) {
                     pending.delete(id);
@@ -123,7 +123,7 @@
                 return data.arrayBuffer().then(function (buf) { return new Uint8Array(buf); });
             }
             if (typeof data === 'string') return Promise.resolve(encoder.encode(data));
-            return Promise.reject(ZaliAddonError('bad_params', 'Нужны байты: Uint8Array, ArrayBuffer, Blob или строка'));
+            return Promise.reject(ZaliAddonError('bad_params', zt('Нужны байты: Uint8Array, ArrayBuffer, Blob или строка')));
         }
 
         // Копия байт отдельным буфером — его владение уходит хосту, исходный
@@ -161,7 +161,7 @@
                 set: function (key, value) {
                     var json;
                     try { json = JSON.stringify(value === undefined ? null : value); } catch (e) {
-                        return Promise.reject(ZaliAddonError('bad_params', 'Значение не сериализуется в JSON'));
+                        return Promise.reject(ZaliAddonError('bad_params', zt('Значение не сериализуется в JSON')));
                     }
                     return call('storage.set', { key: String(key), json: json });
                 },
@@ -258,7 +258,7 @@
                                 // Значение обязано сериализоваться в JSON до отправки.
                                 JSON.stringify(value === undefined ? null : value);
                             } catch (e) {
-                                return Promise.reject(ZaliAddonError('bad_params', 'Значение не сериализуется в JSON'));
+                                return Promise.reject(ZaliAddonError('bad_params', zt('Значение не сериализуется в JSON')));
                             }
                             return call('cloud.set', { key: String(key), value: value === undefined ? null : value, scope: scope });
                         },
@@ -322,7 +322,16 @@
     window.ZaliAddonSdk = Object.freeze({
         /** Исходник SDK, готовый для вставки в <script> песочницы. */
         source(rpcToken) {
-            return `(${zaliAddonSdk.toString()})(${JSON.stringify(String(rpcToken || ''))});`;
+            // В песочнице нет словаря: тексты ошибок SDK переводятся здесь и
+            // уезжают туда таблицей вместе с исходником.
+            const table = JSON.stringify(Object.fromEntries([
+                'Ошибка', // i18n-wire
+                'Канал связи с приложением недоступен', // i18n-wire
+                'Нужны байты: Uint8Array, ArrayBuffer, Blob или строка', // i18n-wire
+                'Значение не сериализуется в JSON', // i18n-wire
+            ].map((text) => [text, zt(text)])));
+            const shim = `var zt = (function (table) { return function (text) { return table[text] || text; }; })(${table});`;
+            return `(function () { ${shim}(${zaliAddonSdk.toString()})(${JSON.stringify(String(rpcToken || ''))}); })();`;
         },
     });
 })();

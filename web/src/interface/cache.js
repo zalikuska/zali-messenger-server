@@ -106,27 +106,27 @@ ZaliMixin(ZaliInterface, class {
         return [
             {
                 id: 'all',
-                label: 'Кешировать всё',
-                note: 'Всё',
-                hint: 'Аватарки, ассеты серверов, профили, стикеры и любые вложения — включая видео и файлы.',
+                label: zt('Кешировать всё'),
+                note: zt('Всё'),
+                hint: zt('Аватарки, ассеты серверов, профили, стикеры и любые вложения — включая видео и файлы.'),
             },
             {
                 id: 'light',
-                label: 'Кешировать легковесное',
-                note: 'По умолчанию',
-                hint: 'Всё необходимое плюс стикеры и медиа до 2 МБ. Тяжёлые вложения качаются заново.',
+                label: zt('Кешировать легковесное'),
+                note: zt('По умолчанию'),
+                hint: zt('Всё необходимое плюс стикеры и медиа до 2 МБ. Тяжёлые вложения качаются заново.'),
             },
             {
                 id: 'essential',
-                label: 'Кешировать необходимое',
-                note: 'Минимум',
-                hint: 'Только аватарки, иконки и баннеры серверов и карточки профилей.',
+                label: zt('Кешировать необходимое'),
+                note: zt('Минимум'),
+                hint: zt('Только аватарки, иконки и баннеры серверов и карточки профилей.'),
             },
             {
                 id: 'off',
-                label: 'Не кешировать',
-                note: 'Выкл.',
-                hint: 'Ничего не хранится между запусками. Всё подгружается заново при каждом открытии.',
+                label: zt('Не кешировать'),
+                note: zt('Выкл.'),
+                hint: zt('Ничего не хранится между запусками. Всё подгружается заново при каждом открытии.'),
             },
         ];
     }
@@ -137,13 +137,13 @@ ZaliMixin(ZaliInterface, class {
     // запускает вытеснение (см. cachePut).
     static get cacheLimitStops() {
         return [
-            { bytes: 512 * 1024 * 1024, label: '512 МБ' },
-            { bytes: 1024 * 1024 * 1024, label: '1 ГБ' },
-            { bytes: 2 * 1024 * 1024 * 1024, label: '2 ГБ' },
-            { bytes: 4 * 1024 * 1024 * 1024, label: '4 ГБ' },
-            { bytes: 8 * 1024 * 1024 * 1024, label: '8 ГБ' },
-            { bytes: 16 * 1024 * 1024 * 1024, label: '16 ГБ' },
-            { bytes: Infinity, label: 'Без ограничения' },
+            { bytes: 512 * 1024 * 1024, label: zt('512 МБ') },
+            { bytes: 1024 * 1024 * 1024, label: zt('1 ГБ') },
+            { bytes: 2 * 1024 * 1024 * 1024, label: zt('2 ГБ') },
+            { bytes: 4 * 1024 * 1024 * 1024, label: zt('4 ГБ') },
+            { bytes: 8 * 1024 * 1024 * 1024, label: zt('8 ГБ') },
+            { bytes: 16 * 1024 * 1024 * 1024, label: zt('16 ГБ') },
+            { bytes: Infinity, label: zt('Без ограничения') },
         ];
     }
 
@@ -311,12 +311,12 @@ ZaliMixin(ZaliInterface, class {
                 // оболочке. Не запоминаем, повторяем через окно.
                 this._cacheReady = null;
                 this._cacheRetryAt = Date.now() + ZALI_CACHE_OPEN_RETRY_MS;
-                this._cacheDisabledReason = 'база кеша занята другой вкладкой — повторная попытка через 30 с';
+                this._cacheDisabledReason = zt('база кеша занята другой вкладкой — повторная попытка через 30 с');
                 this.scheduleCacheOpenRetry();
                 return null;
             }
             if (!db) {
-                this._cacheDisabledReason = 'IndexedDB недоступна в этой оболочке';
+                this._cacheDisabledReason = zt('IndexedDB недоступна в этой оболочке');
                 this._cacheStats = new Map();
                 this._cacheBytes = 0;
                 return null;
@@ -1016,23 +1016,23 @@ ZaliMixin(ZaliInterface, class {
      */
     cacheEntryKindTag(kind) {
         switch (kind) {
-            case 'avatar': return 'ава';
-            case 'server_asset': return 'сервер';
-            case 'profile': return 'профиль';
-            case 'sticker': return 'стикер';
-            case 'attachment': return 'файл';
-            default: return 'прочее';
+            case 'avatar': return zt('ава');
+            case 'server_asset': return zt('сервер');
+            case 'profile': return zt('профиль');
+            case 'sticker': return zt('стикер');
+            case 'attachment': return zt('файл');
+            default: return zt('прочее');
         }
     }
 
     cacheKindLabel(kind) {
         switch (kind) {
-            case 'avatar': return 'Аватарки';
-            case 'server_asset': return 'Иконки серверов';
-            case 'profile': return 'Профили';
-            case 'sticker': return 'Стикеры';
-            case 'attachment': return 'Вложения';
-            default: return String(kind || 'Прочее');
+            case 'avatar': return zt('Аватарки');
+            case 'server_asset': return zt('Иконки серверов');
+            case 'profile': return zt('Профили');
+            case 'sticker': return zt('Стикеры');
+            case 'attachment': return zt('Вложения');
+            default: return String(kind || zt('Прочее'));
         }
     }
 
@@ -1421,7 +1421,7 @@ ZaliMixin(ZaliInterface, class {
             <button type="button" class="cache-mode-option f-choice${mode.id === prefs.mode ? ' active' : ''}" data-cache-mode="${this.esc(mode.id)}" role="radio" aria-checked="${mode.id === prefs.mode}">
                 <span class="f-choice-mark" aria-hidden="true"></span>
                 <span class="cache-mode-copy">
-                    <strong>${this.esc(mode.label)}${mode.id === 'light' ? ' <span class="f-choice-tag">по умолчанию</span>' : ''}</strong>
+                    <strong>${this.esc(mode.label)}${mode.id === 'light' ? ` <span class="f-choice-tag">${zt`по умолчанию`}</span>` : ''}</strong>
                     <small>${this.esc(mode.hint)}</small>
                 </span>
             </button>
@@ -1441,10 +1441,10 @@ ZaliMixin(ZaliInterface, class {
             ? summary.kinds.map(bucket => `
                 <li class="cache-kind-row">
                     <span class="cache-kind-name">${this.esc(this.cacheKindLabel(bucket.kind))}</span>
-                    <span class="cache-kind-meta">${bucket.count} шт · ${this.esc(this.formatFileSize(bucket.bytes))} · ${bucket.hits} обр.</span>
+                    <span class="cache-kind-meta">${zt`${bucket.count} шт · ${this.esc(this.formatFileSize(bucket.bytes))} · ${bucket.hits} обр.`}</span>
                 </li>
             `).join('')
-            : '<li class="cache-kind-row cache-kind-row--empty">Кеш пуст</li>';
+            : `<li class="cache-kind-row cache-kind-row--empty">${zt`Кеш пуст`}</li>`;
 
         const top = summary.top.length
             ? summary.top.map(entry => `
@@ -1454,37 +1454,37 @@ ZaliMixin(ZaliInterface, class {
                     <span class="cache-top-size">${this.esc(this.formatFileSize(entry.size))}</span>
                 </li>
             `).join('')
-            : '<li class="cache-top-row cache-top-row--empty">Обращений пока не было</li>';
+            : `<li class="cache-top-row cache-top-row--empty">${zt`Обращений пока не было`}</li>`;
 
         // Обычное состояние — итоги плитками; строка текста — только когда есть что
         // объяснить (кеш недоступен, выключен или ещё не открывался).
         let status = '';
         let totals = '';
         if (summary.reason && !summary.available) {
-            status = `Постоянный кеш недоступен: ${this.esc(summary.reason)}. Ассеты живут только до перезагрузки.`;
+            status = zt`Постоянный кеш недоступен: ${this.esc(summary.reason)}. Ассеты живут только до перезагрузки.`;
         } else if (prefs.mode === 'off') {
-            status = 'Кеширование выключено — ассеты подгружаются заново при каждом открытии.';
+            status = zt('Кеширование выключено — ассеты подгружаются заново при каждом открытии.');
         } else if (!summary.probed) {
-            status = 'Кеш ещё не открывался в этом сеансе — сводка появится после первого обращения.';
+            status = zt('Кеш ещё не открывался в этом сеансе — сводка появится после первого обращения.');
         } else {
             totals = `<div class="cache-totals">
-                <div class="cache-total"><span>Занято</span><strong>${this.esc(usedLabel)} <small>из ${this.esc(limitLabel)}</small></strong></div>
-                <div class="cache-total"><span>Файлов</span><strong>${summary.count}</strong></div>
-                <div class="cache-total"><span>Обращений</span><strong>${summary.hits}</strong></div>
+                <div class="cache-total"><span>${zt`Занято`}</span><strong>${this.esc(usedLabel)} <small>${zt`из ${this.esc(limitLabel)}`}</small></strong></div>
+                <div class="cache-total"><span>${zt`Файлов`}</span><strong>${summary.count}</strong></div>
+                <div class="cache-total"><span>${zt`Обращений`}</span><strong>${summary.hits}</strong></div>
             </div>`;
             if (summary.foreignCount) {
-                status = `Из них ${summary.foreignCount} — от других аккаунтов на этом устройстве.`;
+                status = zt`Из них ${summary.foreignCount} — от других аккаунтов на этом устройстве.`;
             }
         }
 
         const nextOut = summary.nextEvicted && prefs.mode !== 'off'
-            ? `<p class="settings-help">Следующим освободит место: <code>${this.esc(summary.nextEvicted)}</code> — реже всего используется относительно своего размера.</p>`
+            ? `<p class="settings-help">${zt`Следующим освободит место:`} <code>${this.esc(summary.nextEvicted)}</code> ${zt`— реже всего используется относительно своего размера.`}</p>`
             : '';
 
         const html = `
-            <div class="cache-mode-options" role="radiogroup" aria-label="Что хранить в кеше">${modes}</div>
+            <div class="cache-mode-options" role="radiogroup" aria-label="${zt`Что хранить в кеше`}">${modes}</div>
             <label class="settings-field cache-limit-field">
-                <span>Потолок кеша: <strong id="cacheLimitValue">${this.esc(limitLabel)}</strong></span>
+                <span>${zt`Потолок кеша:`} <strong id="cacheLimitValue">${this.esc(limitLabel)}</strong></span>
                 <input type="range" min="0" max="${ZaliInterface.cacheLimitStops.length - 1}" step="1" value="${prefs.limitIndex}" id="inputCacheLimit" class="settings-range" list="cacheLimitStops">
                 <datalist id="cacheLimitStops">${stops}</datalist>
             </label>
@@ -1494,15 +1494,15 @@ ZaliMixin(ZaliInterface, class {
             ${nextOut}
             <div class="cache-summary-grid">
                 <div class="cache-summary-block">
-                    <h4 class="cache-subhead">По типам</h4>
+                    <h4 class="cache-subhead">${zt`По типам`}</h4>
                     <ul class="cache-kind-list">${kinds}</ul>
                 </div>
                 <div class="cache-summary-block">
-                    <h4 class="cache-subhead">Чаще всего используются</h4>
+                    <h4 class="cache-subhead">${zt`Чаще всего используются`}</h4>
                     <ul class="cache-top-list">${top}</ul>
                 </div>
             </div>
-            <button class="btn-flat" id="cacheClearBtn" type="button">Очистить кеш</button>
+            <button class="btn-flat" id="cacheClearBtn" type="button">${zt`Очистить кеш`}</button>
         `;
         if (host.innerHTML !== html) host.innerHTML = html;
     }

@@ -447,7 +447,7 @@ ZaliMixin(ZaliInterface, class {
         const page = document.createElement('div');
         page.className = 'm-pager-blank';
         const title = document.createElement('span');
-        title.textContent = ({ chats: 'Чаты', servers: 'Сервера', zalicoin: 'ZaliCoin', hub: 'Хаб' })[section] || '';
+        title.textContent = ({ chats: zt('Чаты'), servers: zt('Сервера'), zalicoin: 'ZaliCoin', hub: zt('Хаб') })[section] || '';
         page.appendChild(title);
         return page;
     }

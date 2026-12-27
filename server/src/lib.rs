@@ -26,6 +26,7 @@ use tracing::{error, info, warn, Instrument};
 use uuid::Uuid;
 
 // Журнал: формат, файлы server/access/errors, приглушение повторов.
+mod lang;
 mod logging;
 #[cfg(test)]
 mod test_dirs;

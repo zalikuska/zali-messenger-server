@@ -42,34 +42,34 @@ ZaliMixin(ZaliInterface, class {
         overlay.className = `coin-transfer-modal bug-report-dialog${overStage ? ' is-over-stage' : ''}`;
         overlay.innerHTML = `
             <div class="coin-transfer-box bug-report-box" role="dialog" aria-modal="true" aria-labelledby="bugReportTitle">
-                <div class="coin-transfer-head"><h2 id="bugReportTitle">Сообщить об ошибке</h2></div>
+                <div class="coin-transfer-head"><h2 id="bugReportTitle">${zt`Сообщить об ошибке`}</h2></div>
                 <div class="bug-report-warning" role="note">
-                    <strong>Не отправляйте сюда мусор.</strong>
-                    <span>Каждое сообщение читает человек. Пустые, шуточные, рекламные и повторяющиеся
+                    <strong>${zt`Не отправляйте сюда мусор.`}</strong>
+                    <span>${zt`Каждое сообщение читает человек. Пустые, шуточные, рекламные и повторяющиеся
                     сообщения, жалобы на других пользователей и вопросы не по теме не рассматриваются, а за
                     злоупотребление отправку могут закрыть (п. 8 Правил сообщества). Опишите, что сломалось,
                     что вы делали и что ожидали увидеть. Пароли и чужие личные данные не присылайте: картинки
-                    уходят на сервер как есть.</span>
+                    уходят на сервер как есть.`}</span>
                 </div>
                 <label class="coin-transfer-field bug-report-field">
-                    <span class="bug-report-label">Что случилось</span>
+                    <span class="bug-report-label">${zt`Что случилось`}</span>
                     <textarea class="bug-report-text" rows="5"
-                        placeholder="Например: после обновления не открывается канал, вместо сообщений пустой экран"></textarea>
+                        placeholder="${zt`Например: после обновления не открывается канал, вместо сообщений пустой экран`}"></textarea>
                 </label>
                 <div class="bug-report-images" hidden></div>
                 <div class="bug-report-attach">
-                    <button class="btn-flat" type="button" data-bug-attach>Прикрепить картинку</button>
-                    <span class="settings-help">Или вставьте из буфера (Ctrl/⌘+V), или перетащите сюда. До ${ZALI_BUG_MAX_IMAGES} штук.</span>
+                    <button class="btn-flat" type="button" data-bug-attach>${zt`Прикрепить картинку`}</button>
+                    <span class="settings-help">${zt`Или вставьте из буфера (Ctrl/⌘+V), или перетащите сюда. До ${ZALI_BUG_MAX_IMAGES} штук.`}</span>
                     <input type="file" accept="image/*" multiple hidden data-bug-file>
                 </div>
                 <div class="bug-report-attach">
-                    <button class="btn-flat" type="button" data-bug-log aria-pressed="false">Прикрепить журнал</button>
-                    <span class="settings-help bug-report-log-note">События приложения, трасса и состояние соединения — помогают найти причину. Содержимое переписки и ключи не отправляются.</span>
+                    <button class="btn-flat" type="button" data-bug-log aria-pressed="false">${zt`Прикрепить журнал`}</button>
+                    <span class="settings-help bug-report-log-note">${zt`События приложения, трасса и состояние соединения — помогают найти причину. Содержимое переписки и ключи не отправляются.`}</span>
                 </div>
                 <p class="coin-transfer-status bug-report-status" role="status" aria-live="polite"></p>
                 <div class="coin-transfer-actions">
-                    <button class="btn-flat" type="button" data-bug-cancel>Отмена</button>
-                    <button class="auth-btn primary" type="button" data-bug-send disabled>Отправить</button>
+                    <button class="btn-flat" type="button" data-bug-cancel>${zt`Отмена`}</button>
+                    <button class="auth-btn primary" type="button" data-bug-send disabled>${zt`Отправить`}</button>
                 </div>
             </div>`;
         const box = overlay.querySelector('.bug-report-box');
@@ -82,7 +82,7 @@ ZaliMixin(ZaliInterface, class {
         const sendBtn = overlay.querySelector('[data-bug-send]');
         const logBtn = overlay.querySelector('[data-bug-log]');
         const syncLogBtn = () => {
-            logBtn.textContent = st.withLog ? 'Журнал прикреплён ✓' : 'Прикрепить журнал';
+            logBtn.textContent = st.withLog ? zt('Журнал прикреплён ✓') : zt('Прикрепить журнал');
             logBtn.setAttribute('aria-pressed', st.withLog ? 'true' : 'false');
             logBtn.classList.toggle('is-on', st.withLog);
         };
@@ -110,11 +110,11 @@ ZaliMixin(ZaliInterface, class {
                 cell.className = 'bug-report-thumb';
                 const pic = document.createElement('img');
                 pic.src = img.url;
-                pic.alt = 'Прикреплённая картинка';
+                pic.alt = zt('Прикреплённая картинка');
                 const rm = document.createElement('button');
                 rm.type = 'button';
                 rm.className = 'bug-report-thumb-rm';
-                rm.setAttribute('aria-label', 'Убрать картинку');
+                rm.setAttribute('aria-label', zt('Убрать картинку'));
                 rm.textContent = '×';
                 rm.addEventListener('click', () => {
                     if (st.sending) return;
@@ -132,10 +132,10 @@ ZaliMixin(ZaliInterface, class {
             if (!list.length) return;
             const room = ZALI_BUG_MAX_IMAGES - st.images.length;
             if (room <= 0) {
-                setStatus(`Можно прикрепить не больше ${ZALI_BUG_MAX_IMAGES} картинок.`, true);
+                setStatus(zt`Можно прикрепить не больше ${ZALI_BUG_MAX_IMAGES} картинок.`, true);
                 return;
             }
-            if (list.length > room) setStatus(`Взяли первые ${room}: больше ${ZALI_BUG_MAX_IMAGES} картинок прикрепить нельзя.`, true);
+            if (list.length > room) setStatus(zt`Взяли первые ${room}: больше ${ZALI_BUG_MAX_IMAGES} картинок прикрепить нельзя.`, true);
             else setStatus('');
             st.preparing += 1;
             sync();
@@ -149,7 +149,7 @@ ZaliMixin(ZaliInterface, class {
                         }
                         st.images.push(prepared);
                     } catch (e) {
-                        setStatus('Не удалось обработать картинку. Попробуйте другую.', true);
+                        setStatus(zt('Не удалось обработать картинку. Попробуйте другую.'), true);
                     }
                 }
             } finally {
@@ -186,7 +186,7 @@ ZaliMixin(ZaliInterface, class {
             const text = textEl.value.trim();
             st.sending = true;
             sync();
-            setStatus(st.images.length ? 'Отправляем… картинки могут грузиться дольше.' : 'Отправляем…');
+            setStatus(st.images.length ? zt('Отправляем… картинки могут грузиться дольше.') : zt('Отправляем…'));
             let res = null;
             try {
                 // Журнал собираем в момент отправки — в нём то, что случилось
@@ -227,21 +227,21 @@ ZaliMixin(ZaliInterface, class {
                 finish();
                 this._bugReportWithLog = false;
                 this.showToast?.({
-                    title: 'Сообщение отправлено',
-                    text: id ? `Спасибо! Номер: ${id}` : 'Спасибо!',
+                    title: zt('Сообщение отправлено'),
+                    text: id ? zt`Спасибо! Номер: ${id}` : zt('Спасибо!'),
                 });
-                this.addLogEntry?.({ type: 'SUCCESS', msg: `Сообщение об ошибке отправлено${id ? `, номер ${id}` : ''}`, ts: new Date().toLocaleTimeString() });
+                this.addLogEntry?.({ type: 'SUCCESS', msg: zt`Сообщение об ошибке отправлено${id ? zt`, номер ${id}` : ''}`, ts: new Date().toLocaleTimeString() });
                 return;
             }
-            let reason = 'Не удалось отправить — проверьте соединение и попробуйте ещё раз.';
+            let reason = zt('Не удалось отправить — проверьте соединение и попробуйте ещё раз.');
             const code = res ? await res.json().then(j => String(j?.error || '')).catch(() => '') : '';
-            if (res?.status === 429) reason = 'Слишком много сообщений за последний час — попробуйте позже.';
-            else if (res?.status === 413 || code === 'image_too_large') reason = 'Картинки слишком большие. Уберите часть или прикрепите поменьше.';
-            else if (code === 'text_required') reason = 'Опишите проблему хотя бы парой слов.';
-            else if (code === 'log_too_large' || code === 'invalid_log') reason = 'Не удалось приложить журнал. Отправьте без него.';
-            else if (code === 'text_too_long') reason = 'Слишком длинный текст — сократите описание.';
-            else if (code === 'unsupported_image' || code === 'invalid_image') reason = 'Одна из картинок не подходит. Прикрепите PNG, JPEG, WebP или GIF.';
-            else if (res?.status === 404 || res?.status === 405) reason = 'Сервер пока не принимает сообщения об ошибках.';
+            if (res?.status === 429) reason = zt('Слишком много сообщений за последний час — попробуйте позже.');
+            else if (res?.status === 413 || code === 'image_too_large') reason = zt('Картинки слишком большие. Уберите часть или прикрепите поменьше.');
+            else if (code === 'text_required') reason = zt('Опишите проблему хотя бы парой слов.');
+            else if (code === 'log_too_large' || code === 'invalid_log') reason = zt('Не удалось приложить журнал. Отправьте без него.');
+            else if (code === 'text_too_long') reason = zt('Слишком длинный текст — сократите описание.');
+            else if (code === 'unsupported_image' || code === 'invalid_image') reason = zt('Одна из картинок не подходит. Прикрепите PNG, JPEG, WebP или GIF.');
+            else if (res?.status === 404 || res?.status === 405) reason = zt('Сервер пока не принимает сообщения об ошибках.');
             setStatus(reason, true);
             sync();
         };
@@ -250,8 +250,8 @@ ZaliMixin(ZaliInterface, class {
         // лимита просто пропадает, и человек отправляет не то, что написал.
         const textLimitNote = (overflow) => {
             if (overflow || textEl.value.length >= ZALI_BUG_MAX_TEXT) {
-                setStatus(`Лимит ${ZALI_BUG_MAX_TEXT} символов: всё, что длиннее, не поместится.`, true);
-            } else if (statusEl.textContent.startsWith('Лимит ')) {
+                setStatus(zt`Лимит ${ZALI_BUG_MAX_TEXT} символов: всё, что длиннее, не поместится.`, true);
+            } else if (statusEl.textContent.startsWith(zt('Лимит '))) {
                 setStatus('');
             }
         };
@@ -291,7 +291,7 @@ ZaliMixin(ZaliInterface, class {
         overlay.addEventListener('click', (e) => { if (e.target === overlay && !st.sending) finish(); });
         document.addEventListener('keydown', onKey, true);
 
-        setStatus(guest ? 'Войдите в аккаунт, чтобы отправить сообщение об ошибке.' : '', guest);
+        setStatus(guest ? zt('Войдите в аккаунт, чтобы отправить сообщение об ошибке.') : '', guest);
         sync();
         host.appendChild(overlay);
         this.focusSheetField(textEl);

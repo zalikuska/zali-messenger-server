@@ -111,11 +111,11 @@ enum AddonElevated {
     private static func permissionLines(_ permissions: [String]) -> String {
         permissions.compactMap { p -> String? in
             switch p {
-            case "network.any": return "• обращаться к любым серверам в интернете и передавать им данные аддона"
-            case "fs.read": return "• читать любые файлы и папки компьютера"
-            case "fs.write": return "• создавать, менять и удалять любые файлы компьютера"
-            case "launch": return "• открывать файлы и запускать программы"
-            case "process": return "• запускать свою программу с вашими правами"
+            case "network.any": return L("• обращаться к любым серверам в интернете и передавать им данные аддона", "• connect to any server on the internet and send it the add-on's data")
+            case "fs.read": return L("• читать любые файлы и папки компьютера", "• read any files and folders on this computer")
+            case "fs.write": return L("• создавать, менять и удалять любые файлы компьютера", "• create, change and delete any files on this computer")
+            case "launch": return L("• открывать файлы и запускать программы", "• open files and launch programs")
+            case "process": return L("• запускать свою программу с вашими правами", "• run its own program with your permissions")
             default: return nil
             }
         }.joined(separator: "\n")
@@ -129,7 +129,7 @@ enum AddonElevated {
             alert.alertStyle = .warning
             alert.messageText = title
             alert.informativeText = message
-            alert.addButton(withTitle: "Отмена")
+            alert.addButton(withTitle: L("Отмена", "Cancel"))
             alert.addButton(withTitle: action)
             NSApp.activate(ignoringOtherApps: true)
             return alert.runModal() == .alertSecondButtonReturn
@@ -144,8 +144,10 @@ enum AddonElevated {
     static func confirmInstall(_ archive: Archive, sha256: String) throws -> [String] {
         let elevated = archive.elevated
         if elevated.isEmpty { return elevated }
-        let message = "Аддон «\(archive.name)» просит повышенные права:\n\n\(permissionLines(elevated))\n\nОн сможет делать это от вашего имени, пока открыт. Устанавливайте его, только если доверяете автору.\n\nОтпечаток: \(sha256.prefix(32))"
-        guard confirm(title: "Установить аддон с повышенными правами?", message: message, action: "Установить") else {
+        let message = L(
+            "Аддон «\(archive.name)» просит повышенные права:\n\n\(permissionLines(elevated))\n\nОн сможет делать это от вашего имени, пока открыт. Устанавливайте его, только если доверяете автору.\n\nОтпечаток: \(sha256.prefix(32))",
+            "The add-on “\(archive.name)” is asking for elevated permissions:\n\n\(permissionLines(elevated))\n\nIt will be able to do this on your behalf while it's open. Install it only if you trust the author.\n\nFingerprint: \(sha256.prefix(32))")
+        guard confirm(title: L("Установить аддон с повышенными правами?", "Install an add-on with elevated permissions?"), message: message, action: L("Установить", "Install")) else {
             throw AddonStore.Failure("Установка отменена")
         }
         return elevated
@@ -216,8 +218,9 @@ enum AddonElevated {
             throw AddonStore.Failure("Повышенные права этого файла не подтверждались при установке — переустановите аддон")
         }
         if !elevated.isEmpty {
-            let message = "Аддон «\(archive.name)» запускается с повышенными правами:\n\n\(permissionLines(elevated))"
-            guard confirm(title: "Запустить аддон с повышенными правами?", message: message, action: "Запустить") else {
+            let message = L("Аддон «\(archive.name)» запускается с повышенными правами:\n\n\(permissionLines(elevated))",
+                            "The add-on “\(archive.name)” runs with elevated permissions:\n\n\(permissionLines(elevated))")
+            guard confirm(title: L("Запустить аддон с повышенными правами?", "Run an add-on with elevated permissions?"), message: message, action: L("Запустить", "Run")) else {
                 throw AddonStore.Failure("Запуск отменён")
             }
         }

@@ -580,14 +580,14 @@ ZaliMixin(ZaliInterface, class {
         return new Promise((resolve, reject) => {
             const timer = setTimeout(() => {
                 state.pending.delete(requestId);
-                reject(new Error(`MEDIA_REQUEST ${op}: нет ответа за ${timeoutMs} мс`));
+                reject(new Error(zt`MEDIA_REQUEST ${op}: нет ответа за ${timeoutMs} мс`));
             }, timeoutMs);
             state.pending.set(requestId, { resolve, reject, timer });
             const sent = this.postNativeMessage({ type: NativeMessageTypes.MEDIA_REQUEST, op, requestId, ...fields });
             if (!sent) {
                 clearTimeout(timer);
                 state.pending.delete(requestId);
-                reject(new Error(`MEDIA_REQUEST ${op}: мост не принял сообщение`));
+                reject(new Error(zt`MEDIA_REQUEST ${op}: мост не принял сообщение`));
             }
         });
     }
@@ -645,8 +645,8 @@ ZaliMixin(ZaliInterface, class {
             // классических приложений к микрофону. Собеседник слышит тишину, пакеты идут.
             this.voiceDiag?.('mic-digital-silence', { stream, device: payload.device || '' }, 'WARN');
             this.showToast?.({
-                title: 'Микрофон молчит',
-                text: `«${payload.device || 'Микрофон'}» отдаёт полную тишину. Проверьте «Параметры → Конфиденциальность → Микрофон → Разрешить классическим приложениям» и выбранное устройство.`,
+                title: zt('Микрофон молчит'),
+                text: zt`«${payload.device || zt('Микрофон')}» отдаёт полную тишину. Проверьте «Параметры → Конфиденциальность → Микрофон → Разрешить классическим приложениям» и выбранное устройство.`,
                 tone: 'warn',
                 timeoutMs: 12000,
             });
@@ -768,9 +768,9 @@ ZaliMixin(ZaliInterface, class {
      * согласия на захват экрана, человек может думать дольше 10 с.
      */
     async openNativeMediaStreamOnce({ kind, deviceId = '', sourceId = '', options = {}, firstFrameTimeoutMs = 5000, startTimeoutMs = 10000 } = {}) {
-        if (!this.nativeCaptureAvailable(kind)) throw new Error(`нативный захват ${kind} недоступен`);
+        if (!this.nativeCaptureAvailable(kind)) throw new Error(zt`нативный захват ${kind} недоступен`);
         const transportOk = await this.ensureNativeMediaTransport();
-        if (!transportOk) throw new Error('транспорт кадров не поднялся');
+        if (!transportOk) throw new Error(zt('транспорт кадров не поднялся'));
         const state = this.nativeMediaState();
         const stream = state.nextStream++;
         let firstFrame;
@@ -806,7 +806,7 @@ ZaliMixin(ZaliInterface, class {
                 new Promise(r => { entry.onEnd = () => r(false); }),
                 new Promise(r => setTimeout(() => r(false), firstFrameTimeoutMs)),
             ]);
-            if (!gotFrame) throw new Error(entry.ended ? 'поток закрыт до первого кадра' : `нет кадров за ${firstFrameTimeoutMs} мс`);
+            if (!gotFrame) throw new Error(entry.ended ? zt('поток закрыт до первого кадра') : zt`нет кадров за ${firstFrameTimeoutMs} мс`);
         } catch (error) {
             trace('native-media-open-failed', {
                 error: error?.message || String(error),

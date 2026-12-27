@@ -167,6 +167,7 @@ final class WebViewStore: NSObject, ObservableObject, WKNavigationDelegate, WKUI
                 bridge = "window.__ZALI_CONVERSATION_KEYS = \(keysJSON);\n" + bridge
             }
         }
+        bridge = L10n.bootstrapScript + "\n" + bridge
         let script = WKUserScript(source: bridge,
                                   injectionTime: .atDocumentStart,
                                   forMainFrameOnly: true)
@@ -276,6 +277,8 @@ final class WebViewStore: NSObject, ObservableObject, WKNavigationDelegate, WKUI
             }
         case "API_REQUEST":
             handleApiRequest(dict)
+        case "SET_LANGUAGE":
+            L10n.set(preference: dict["preference"] as? String ?? "auto")
         case "PERSIST_DEVICE_IDENTITY":
             handlePersistDeviceIdentity(dict)
         case "SET_KEY":
@@ -436,13 +439,13 @@ final class WebViewStore: NSObject, ObservableObject, WKNavigationDelegate, WKUI
         if !trimmedText.isEmpty {
             body = String(trimmedText.prefix(180))
         } else if attachmentCount > 0 {
-            body = attachmentCount == 1 ? "Вложение" : "Вложения: \(attachmentCount)"
+            body = attachmentCount == 1 ? L("Вложение", "Attachment") : L("Вложения: \(attachmentCount)", "Attachments: \(attachmentCount)")
         } else {
-            body = "Новое сообщение"
+            body = L("Новое сообщение", "New message")
         }
 
         let content = UNMutableNotificationContent()
-        content.title = serverId == nil && channelId == nil ? titleSender : "\(titleSender) в канале"
+        content.title = serverId == nil && channelId == nil ? titleSender : L("\(titleSender) в канале", "\(titleSender) in a channel")
         content.body = body
         content.sound = .default
         content.threadIdentifier = serverId ?? "dm"

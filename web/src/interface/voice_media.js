@@ -104,26 +104,26 @@ ZaliMixin(ZaliInterface, class {
         const denied = code === 'permission' || name === 'NotAllowedError' || name === 'SecurityError';
         if (denied) {
             if (platform === 'windows') {
-                return 'Windows не даёт приложению доступ к микрофону. Включите в параметрах «Доступ к микрофону» и «Разрешить классическим приложениям доступ к микрофону», затем переподключитесь к звонку.';
+                return zt('Windows не даёт приложению доступ к микрофону. Включите в параметрах «Доступ к микрофону» и «Разрешить классическим приложениям доступ к микрофону», затем переподключитесь к звонку.');
             }
             if (platform === 'macos') {
-                return 'macOS не даёт приложению доступ к микрофону. Включите ZaliMessenger в «Системные настройки» → «Конфиденциальность и безопасность» → «Микрофон» и переподключитесь к звонку.';
+                return zt('macOS не даёт приложению доступ к микрофону. Включите ZaliMessenger в «Системные настройки» → «Конфиденциальность и безопасность» → «Микрофон» и переподключитесь к звонку.');
             }
-            return 'Доступ к микрофону запрещён. Разрешите его в настройках сайта и переподключитесь к звонку.';
+            return zt('Доступ к микрофону запрещён. Разрешите его в настройках сайта и переподключитесь к звонку.');
         }
         if (code === 'busy') {
-            return 'Микрофон занят другим приложением. Освободите его и переподключитесь к звонку.';
+            return zt('Микрофон занят другим приложением. Освободите его и переподключитесь к звонку.');
         }
         if (name === 'NotFoundError' || name === 'OverconstrainedError' || code === 'not_found') {
-            return 'Микрофон не найден. Подключите устройство ввода и переподключитесь к звонку.';
+            return zt('Микрофон не найден. Подключите устройство ввода и переподключитесь к звонку.');
         }
         if (name === 'NotReadableError' || name === 'AbortError') {
             // Код вида 0x88890008 — в текст: по снимку экрана видно, что именно отказало.
             const hex = String(nativeError?.message || '').match(/0x[0-9A-Fa-f]{8}/)?.[0];
-            const where = platform === 'windows' ? 'в параметрах Windows' : 'в настройках системы';
-            return `Микрофон не открылся. Проверьте, разрешён ли он ${where} и не занят ли другой программой, затем переподключитесь к звонку.${hex ? ` Код ${hex}.` : ''}`;
+            const where = platform === 'windows' ? zt('в параметрах Windows') : zt('в настройках системы');
+            return zt`Микрофон не открылся. Проверьте, разрешён ли он ${where} и не занят ли другой программой, затем переподключитесь к звонку.${hex ? zt` Код ${hex}.` : ''}`;
         }
-        return error?.message ? `Микрофон недоступен: ${error.message}` : 'Микрофон недоступен.';
+        return error?.message ? zt`Микрофон недоступен: ${error.message}` : zt('Микрофон недоступен.');
     }
 
     // Кнопка «Открыть параметры Windows» под ошибкой: там, где причина может быть в запрете.
@@ -143,15 +143,15 @@ ZaliMixin(ZaliInterface, class {
     describeCameraError(error) {
         const name = String(error?.name || '').trim();
         if (name === 'NotAllowedError' || name === 'SecurityError') {
-            return 'Доступ к камере запрещён. Разрешите его в настройках конфиденциальности системы.';
+            return zt('Доступ к камере запрещён. Разрешите его в настройках конфиденциальности системы.');
         }
         if (name === 'NotFoundError' || name === 'OverconstrainedError') {
-            return 'Камера не найдена. Проверьте, видит ли её система: подключение, шторка, драйвер.';
+            return zt('Камера не найдена. Проверьте, видит ли её система: подключение, шторка, драйвер.');
         }
         if (name === 'NotReadableError' || name === 'AbortError') {
-            return 'Камера занята другим приложением. Закройте его и включите камеру ещё раз.';
+            return zt('Камера занята другим приложением. Закройте его и включите камеру ещё раз.');
         }
-        return error?.message ? `Камера недоступна: ${error.message}` : 'Камера недоступна.';
+        return error?.message ? zt`Камера недоступна: ${error.message}` : zt('Камера недоступна.');
     }
 
     // Отказ виден и человеку, и в журнале оболочки: voiceTrace пишет только при
@@ -160,7 +160,7 @@ ZaliMixin(ZaliInterface, class {
         const text = this.describeCameraError(error);
         this.voiceDiag('camera-enable-failed', { name: error?.name || '', error: error?.message || String(error) }, 'WARN');
         this.addLogEntry({ type: 'WARN', msg: text, ts: new Date().toLocaleTimeString() });
-        this.showToast({ title: 'Камера не включилась', text, tone: 'warning' });
+        this.showToast({ title: zt('Камера не включилась'), text, tone: 'warning' });
     }
 
     // Микрофон из оболочки (interface/native_media.js): обычный HAL/WASAPI-ввод и наша
@@ -231,8 +231,8 @@ ZaliMixin(ZaliInterface, class {
         if (this._bluetoothMicNoted === key) return;
         this._bluetoothMicNoted = key;
         this.showToast?.(replaced
-            ? { title: `Говорите в «${info.label}»`, text: 'Микрофон наушников включил бы в них телефонный звук. Сменить: Настройки → Звук и звонки.', timeoutMs: 9000 }
-            : { title: 'Звук в наушниках хуже из-за их микрофона', text: 'Подключите другой микрофон и выберите его: Настройки → Звук и звонки.', tone: 'warn', timeoutMs: 9000 });
+            ? { title: zt`Говорите в «${info.label}»`, text: zt('Микрофон наушников включил бы в них телефонный звук. Сменить: Настройки → Звук и звонки.'), timeoutMs: 9000 }
+            : { title: zt('Звук в наушниках хуже из-за их микрофона'), text: zt('Подключите другой микрофон и выберите его: Настройки → Звук и звонки.'), tone: 'warn', timeoutMs: 9000 });
     }
 
     // Видеодорожка камеры: из оболочки, при отказе — getUserMedia. deviceId === null —
@@ -265,14 +265,14 @@ ZaliMixin(ZaliInterface, class {
             : { deviceId: { exact: id }, width: { ideal: 1280 }, height: { ideal: 720 } };
         const camStream = await navigator.mediaDevices.getUserMedia({ video });
         const track = camStream.getVideoTracks()[0];
-        if (!track) throw new Error('Камера не отдала видео');
+        if (!track) throw new Error(zt('Камера не отдала видео'));
         return track;
     }
 
     async captureVoiceLocalStream() {
         if (this.voice.localStream) return this.voice.localStream;
         if (!this.voice.supported) {
-            throw new Error('Голосовые звонки не поддерживаются в этом окружении');
+            throw new Error(zt('Голосовые звонки не поддерживаются в этом окружении'));
         }
         // Эпоха сброса (resetVoiceState увеличивает): если звонок закончился, пока шёл
         // getUserMedia, пришедший поток никому не нужен — его нельзя класть в
@@ -314,7 +314,7 @@ ZaliMixin(ZaliInterface, class {
                 this.voice.cameraOn = true;
             } catch (error) {
                 this.voiceTrace('camera-request-failed', { error: error?.message || String(error) }, 'WARN');
-                this.addLogEntry({ type: 'WARN', msg: 'Камера недоступна — продолжаем аудиозвонком', ts: new Date().toLocaleTimeString() });
+                this.addLogEntry({ type: 'WARN', msg: zt('Камера недоступна — продолжаем аудиозвонком'), ts: new Date().toLocaleTimeString() });
                 this.voice.videoEnabled = false;
             }
         } else if (this.voice.videoEnabled) {
@@ -326,7 +326,7 @@ ZaliMixin(ZaliInterface, class {
                 this.voice.cameraOn = true;
             } catch (error) {
                 this.voiceTrace('camera-request-failed', { error: error?.message || String(error) }, 'WARN');
-                this.addLogEntry({ type: 'WARN', msg: 'Камера недоступна — продолжаем аудиозвонком', ts: new Date().toLocaleTimeString() });
+                this.addLogEntry({ type: 'WARN', msg: zt('Камера недоступна — продолжаем аудиозвонком'), ts: new Date().toLocaleTimeString() });
                 this.voice.videoEnabled = false;
                 stream = await getAudioOnlyStream();
             }
@@ -450,7 +450,7 @@ ZaliMixin(ZaliInterface, class {
             }, 'WARN');
             this.addLogEntry({
                 type: 'WARN',
-                msg: `Камера недоступна: в звонке ${peerCount} собеседников, видео на всех сразу не поместится в канал`,
+                msg: zt`Камера недоступна: в звонке ${peerCount} собеседников, видео на всех сразу не поместится в канал`,
                 ts: new Date().toLocaleTimeString(),
             });
             return;
@@ -859,7 +859,7 @@ ZaliMixin(ZaliInterface, class {
                 this.startNativeScreenCapture();
                 return;
             }
-            this.addLogEntry({ type: 'WARN', msg: 'Демонстрация экрана не поддерживается в этом окружении', ts: new Date().toLocaleTimeString() });
+            this.addLogEntry({ type: 'WARN', msg: zt('Демонстрация экрана не поддерживается в этом окружении'), ts: new Date().toLocaleTimeString() });
             return;
         }
         this.voice.screenShareRequestInFlight = true;
@@ -1018,7 +1018,7 @@ ZaliMixin(ZaliInterface, class {
             // звуком». Тогда демонстрация идёт как раньше — только картинка.
             this.voice.screenAudioShared = stream.getAudioTracks().length > 0;
             if (wantAudio && !this.voice.screenAudioShared && !choice.browser) {
-                this.addLogEntry({ type: 'INFO', msg: 'Звук демонстрации недоступен — передаётся только картинка', ts: new Date().toLocaleTimeString() });
+                this.addLogEntry({ type: 'INFO', msg: zt('Звук демонстрации недоступен — передаётся только картинка'), ts: new Date().toLocaleTimeString() });
             }
             this.voice.screenSharing = true;
             this.syncScreenPrivacyWarning?.();
@@ -1063,7 +1063,7 @@ ZaliMixin(ZaliInterface, class {
             // browser's screen/window/tab picker — not worth surfacing as a warning.
             // Нативный путь: code 'denied' — отказ в системном окне согласия.
             if (error?.name !== 'NotAllowedError' && error?.name !== 'AbortError' && error?.code !== 'denied') {
-                this.addLogEntry({ type: 'WARN', msg: error?.message || 'Не удалось начать демонстрацию экрана', ts: new Date().toLocaleTimeString() });
+                this.addLogEntry({ type: 'WARN', msg: error?.message || zt('Не удалось начать демонстрацию экрана'), ts: new Date().toLocaleTimeString() });
             }
             this.voiceTrace('screen-share-failed', { error: error?.message || String(error) }, 'WARN');
         } finally {
@@ -1164,7 +1164,7 @@ ZaliMixin(ZaliInterface, class {
         const sent = this.postNativeMessage({ type: NativeMessageTypes.START_SCREEN_CAPTURE, requestId });
         if (!sent) {
             this.resetNativeScreenCaptureState();
-            this.addLogEntry({ type: 'WARN', msg: 'Не удалось начать демонстрацию экрана', ts: new Date().toLocaleTimeString() });
+            this.addLogEntry({ type: 'WARN', msg: zt('Не удалось начать демонстрацию экрана'), ts: new Date().toLocaleTimeString() });
         }
     }
 
@@ -1556,7 +1556,7 @@ ZaliMixin(ZaliInterface, class {
                             } catch (error) {
                                 this.addLogEntry({
                                     type: 'WARN',
-                                    msg: error?.message || `Не удалось выполнить ICE restart для ${name}`,
+                                    msg: error?.message || zt`Не удалось выполнить ICE restart для ${name}`,
                                     ts: new Date().toLocaleTimeString(),
                                 });
                             }
@@ -1601,7 +1601,7 @@ ZaliMixin(ZaliInterface, class {
                             try {
                                 await this.restartVoicePeer(name);
                             } catch (error) {
-                                this.addLogEntry({ type: 'WARN', msg: error?.message || `Не удалось восстановить голосовую связь с ${name}`, ts: new Date().toLocaleTimeString() });
+                                this.addLogEntry({ type: 'WARN', msg: error?.message || zt`Не удалось восстановить голосовую связь с ${name}`, ts: new Date().toLocaleTimeString() });
                             }
                         }, delay);
                     }

@@ -18,8 +18,10 @@ const check = (n, ok, failDetail = '', passDetail = '') => (ok ? pass(n, passDet
 
 // Модуль исполняется в основном реалме (не в vm): в песочнице каждый Math.* идёт
 // через перехватчик глобального объекта, и рендер занимает секунды вместо миллисекунд.
-const source = fs.readFileSync(new URL('../../web/src/modules/sound_synth.js', import.meta.url), 'utf8');
-(0, eval)(source);
+// Синтезатор зовёт zt() — словарь подключается раньше него, как в манифесте.
+for (const name of ['i18n.js', 'sound_synth.js']) {
+    (0, eval)(fs.readFileSync(new URL(`../../web/src/modules/${name}`, import.meta.url), 'utf8'));
+}
 const synth = globalThis.ZaliSoundSynth;
 
 // ── 1. Буферы ────────────────────────────────────────────────────────────────

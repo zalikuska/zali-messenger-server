@@ -42,7 +42,7 @@ ZaliMixin(ZaliInterface, class {
         }
         this.addLogEntry({
             type: ok ? 'SUCCESS' : 'WARN',
-            msg: ok ? 'Сообщение скопировано' : 'Не удалось скопировать сообщение',
+            msg: ok ? zt('Сообщение скопировано') : zt('Не удалось скопировать сообщение'),
             ts: new Date().toLocaleTimeString(),
         });
         return ok;
@@ -59,7 +59,7 @@ ZaliMixin(ZaliInterface, class {
         // Группы и каналы, куда можно писать (в чужом канале посты пишут админы — spaces.js).
         const spaces = this.spaceServers().filter(server => this.canPostToChannel(server, { id: server.space.postChannelId }));
         if (!peers.length && !spaces.length) {
-            this.addLogEntry({ type: 'WARN', msg: 'Некому переслать: список контактов пуст', ts: new Date().toLocaleTimeString() });
+            this.addLogEntry({ type: 'WARN', msg: zt('Некому переслать: список контактов пуст'), ts: new Date().toLocaleTimeString() });
             return;
         }
         document.getElementById('forwardDialog')?.remove();
@@ -69,10 +69,10 @@ ZaliMixin(ZaliInterface, class {
         overlay.className = 'coin-transfer-modal confirm-dialog';
         overlay.innerHTML = `
             <div class="coin-transfer-box confirm-dialog-box forward-dialog-box" role="dialog" aria-modal="true" aria-labelledby="forwardDialogTitle">
-                <div class="coin-transfer-head"><h2 id="forwardDialogTitle">Переслать сообщение</h2></div>
+                <div class="coin-transfer-head"><h2 id="forwardDialogTitle">${zt`Переслать сообщение`}</h2></div>
                 <div class="forward-dialog-list" role="listbox"></div>
                 <div class="coin-transfer-actions">
-                    <button class="btn-flat" type="button" data-forward-cancel>Отмена</button>
+                    <button class="btn-flat" type="button" data-forward-cancel>${zt`Отмена`}</button>
                 </div>
             </div>`;
         const list = overlay.querySelector('.forward-dialog-list');
@@ -82,7 +82,7 @@ ZaliMixin(ZaliInterface, class {
             btn.className = 'btn-flat forward-dialog-item';
             btn.setAttribute('role', 'option');
             btn.dataset.space = server.id;
-            btn.innerHTML = `<span class="space-kind-glyph" aria-hidden="true">${this.uiIcon(server.space.kind === 'channel' ? 'megaphone' : 'users')}</span>${this.esc(server.name || 'Без названия')}`;
+            btn.innerHTML = `<span class="space-kind-glyph" aria-hidden="true">${this.uiIcon(server.space.kind === 'channel' ? 'megaphone' : 'users')}</span>${this.esc(server.name || zt('Без названия'))}`;
             list.appendChild(btn);
         }
         for (const name of peers) {

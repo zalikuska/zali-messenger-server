@@ -1705,7 +1705,7 @@ ZaliMixin(ZaliInterface, class {
         // Звонящий звонок — в шапке открытого чата или строкой сверху: зависит от экрана.
         this.syncRingingCallPlacement?.();
         const tbChat = document.getElementById('tbChat');
-        if (tbChat) tbChat.textContent = 'Настройки';
+        if (tbChat) tbChat.textContent = zt('Настройки');
         this.applyNetworkConfigToInputs();
         this.renderUiV2Settings();
         this.renderAudioDeviceSettings();
@@ -1760,7 +1760,7 @@ ZaliMixin(ZaliInterface, class {
         // Звонящий звонок — в шапке открытого чата или строкой сверху: зависит от экрана.
         this.syncRingingCallPlacement?.();
         const tbChat = document.getElementById('tbChat');
-        if (tbChat) tbChat.textContent = 'Хаб';
+        if (tbChat) tbChat.textContent = zt('Хаб');
         // Полный экран: список убирается сразу, а не уезжает вниз поверх него.
         this.closeMobileSidebar({ parkNow: true });
         this.stopHubEditing();

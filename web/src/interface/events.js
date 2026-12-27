@@ -26,6 +26,7 @@ ZaliMixin(ZaliInterface, class {
         this.bindAuthEvents();                            // экран входа: форма, сеть, гость
         this.bindSettingsEvents();                        // настройки, сетевая конфигурация и модалка сервера
         this.bindStylerEvents();                          // выбор темы и селекторы стилизатора
+        this.bindLanguageEvents();                        // язык интерфейса: настройки и экран входа
         this.bindSettingsDevToggleEvents();               // «Для разработчиков» в настройках
         this.bindWindowChromeEvents();                    // перетаскивание окна, ресайз, горячие клавиши
         this.bindProfileEvents();                         // оверлей профиля: вкладки, комментарии, стена автографов
@@ -171,14 +172,14 @@ ZaliMixin(ZaliInterface, class {
                 const zoneGroup = e.target.closest('.svm-group');
                 if (zoneGroup) {
                     e.preventDefault();
-                    this.openVoiceZoneContextMenu(zoneGroup.getAttribute('data-sub') || '', zoneGroup.querySelector('.svm-group-name')?.textContent || 'Подканал', e.clientX, e.clientY);
+                    this.openVoiceZoneContextMenu(zoneGroup.getAttribute('data-sub') || '', zoneGroup.querySelector('.svm-group-name')?.textContent || zt('Подканал'), e.clientX, e.clientY);
                     return;
                 }
                 const channelRow = e.target.closest('.sidebar-channel[data-channel-id]');
                 if (channelRow) {
                     if (channelRow.getAttribute('data-channel-kind') === 'voice') {
                         e.preventDefault();
-                        this.openVoiceZoneContextMenu('', channelRow.querySelector('.contact-name')?.textContent || 'Голосовой канал', e.clientX, e.clientY);
+                        this.openVoiceZoneContextMenu('', channelRow.querySelector('.contact-name')?.textContent || zt('Голосовой канал'), e.clientX, e.clientY);
                         return;
                     }
                     e.preventDefault();
@@ -787,7 +788,7 @@ ZaliMixin(ZaliInterface, class {
      */
     bindMessageKeyboardNav(msgsEl) {
         msgsEl.tabIndex = 0;
-        msgsEl.setAttribute('aria-label', 'Сообщения. Стрелки — выбор сообщения, Enter — действия');
+        msgsEl.setAttribute('aria-label', zt('Сообщения. Стрелки — выбор сообщения, Enter — действия'));
         const rows = () => [...msgsEl.querySelectorAll('.msg[data-message-id]:not(.notice)')];
         const focusRow = (el) => {
             if (!el) return;
@@ -1249,7 +1250,7 @@ ZaliMixin(ZaliInterface, class {
                 const authNote = document.getElementById('authNetworkNote');
                 const value = String(authApiBaseUrl.value || '').trim();
                 if (authNote) {
-                    authNote.textContent = value ? `Будет использован: ${value}` : 'Автоматически подставляется из настроек';
+                    authNote.textContent = value ? zt`Будет использован: ${value}` : zt('Автоматически подставляется из настроек');
                 }
             });
             authApiBaseUrl.addEventListener('blur', () => {
@@ -1262,7 +1263,7 @@ ZaliMixin(ZaliInterface, class {
                 if (!apiBaseUrl) {
                     this.addLogEntry({
                         type: 'ERROR',
-                        msg: 'Укажите адрес API сервера',
+                        msg: zt('Укажите адрес API сервера'),
                         ts: new Date().toLocaleTimeString(),
                     });
                     return;
@@ -1278,7 +1279,7 @@ ZaliMixin(ZaliInterface, class {
                 }
                 this.addLogEntry({
                     type: 'SUCCESS',
-                    msg: `Адрес сервера обновлён: ${apiBaseUrl}`,
+                    msg: zt`Адрес сервера обновлён: ${apiBaseUrl}`,
                     ts: new Date().toLocaleTimeString(),
                 });
                 this.updateAuthView();
@@ -1430,9 +1431,9 @@ ZaliMixin(ZaliInterface, class {
                         return;
                     }
                     await this.setProfileAvatar(cropped, this.myName());
-                    this.addLogEntry({ type: 'SUCCESS', msg: `Аватар обновлён: ${this.myName()}`, ts: new Date().toLocaleTimeString() });
+                    this.addLogEntry({ type: 'SUCCESS', msg: zt`Аватар обновлён: ${this.myName()}`, ts: new Date().toLocaleTimeString() });
                 } catch (err) {
-                    this.addLogEntry({ type: 'ERROR', msg: err?.message || 'Не удалось обновить аватар', ts: new Date().toLocaleTimeString() });
+                    this.addLogEntry({ type: 'ERROR', msg: err?.message || zt('Не удалось обновить аватар'), ts: new Date().toLocaleTimeString() });
                 } finally {
                     cleanup();
                 }
@@ -1549,7 +1550,7 @@ ZaliMixin(ZaliInterface, class {
             inputSettingsSync.addEventListener('change', () => this.setSettingsSyncEnabled(!!inputSettingsSync.checked));
         }
         document.getElementById('btnSettingsSyncNow')?.addEventListener('click', () => {
-            this.setSettingsSyncStatus('Синхронизируем…');
+            this.setSettingsSyncStatus(zt('Синхронизируем…'));
             void this.pullSettingsSync();
         });
         const inputMsgOneSide = document.getElementById('inputMsgOneSide');
@@ -1731,20 +1732,20 @@ ZaliMixin(ZaliInterface, class {
                 const server = (this.S.servers || []).find(item => item.id === serverId);
                 if (!server || this.normalizeMemberRole(server.myRole || server.my_role || '') !== 'owner') return;
                 const confirmDelete = await this.confirmAction({
-                    title: 'Удалить сервер?',
-                    message: `Сервер «${server.name}» будет удалён. Это нельзя отменить.`,
-                    confirmLabel: 'Удалить сервер',
+                    title: zt('Удалить сервер?'),
+                    message: zt`Сервер «${server.name}» будет удалён. Это нельзя отменить.`,
+                    confirmLabel: zt('Удалить сервер'),
                 });
                 if (!confirmDelete) return;
                 try {
                     const res = await this.apiFetch(this.apiRoutes.servers.byId(serverId), { method: 'DELETE' });
                     if (!res.ok && res.status !== 204) {
-                        throw new Error(await res.text() || 'Не удалось удалить сервер');
+                        throw new Error(await res.text() || zt('Не удалось удалить сервер'));
                     }
                     this.closeServerOverlay();
                     await this.loadServers({ silent: true });
                 } catch (e) {
-                    this.setServerModalState({ error: e?.message || 'Не удалось удалить сервер' });
+                    this.setServerModalState({ error: e?.message || zt('Не удалось удалить сервер') });
                     this.renderServerModal();
                 }
             });
@@ -1760,10 +1761,10 @@ ZaliMixin(ZaliInterface, class {
                 try {
                     const link = await this.generateServerJoinLink();
                     if (link) {
-                        this.addLogEntry({ type: 'SUCCESS', msg: `Код сервера обновлён`, ts: new Date().toLocaleTimeString() });
+                        this.addLogEntry({ type: 'SUCCESS', msg: zt`Код сервера обновлён`, ts: new Date().toLocaleTimeString() });
                     }
                 } catch (e) {
-                    this.setServerModalState({ error: e?.message || 'Не удалось обновить код' });
+                    this.setServerModalState({ error: e?.message || zt('Не удалось обновить код') });
                     this.renderServerModal();
                 }
             });
@@ -1774,9 +1775,9 @@ ZaliMixin(ZaliInterface, class {
                 if (!text) return;
                 try {
                     await navigator.clipboard.writeText(text);
-                    this.addLogEntry({ type: 'SUCCESS', msg: 'Код сервера скопирован', ts: new Date().toLocaleTimeString() });
+                    this.addLogEntry({ type: 'SUCCESS', msg: zt('Код сервера скопирован'), ts: new Date().toLocaleTimeString() });
                 } catch (e) {
-                    this.addLogEntry({ type: 'WARN', msg: 'Не удалось скопировать код сервера', ts: new Date().toLocaleTimeString() });
+                    this.addLogEntry({ type: 'WARN', msg: zt('Не удалось скопировать код сервера'), ts: new Date().toLocaleTimeString() });
                 }
             });
         }
@@ -1840,7 +1841,7 @@ ZaliMixin(ZaliInterface, class {
                 try {
                     await this.createServerChannel();
                 } catch (e) {
-                    this.setServerModalState({ error: e?.message || 'Не удалось создать канал' });
+                    this.setServerModalState({ error: e?.message || zt('Не удалось создать канал') });
                     this.renderServerModal();
                 }
             });
@@ -1852,11 +1853,11 @@ ZaliMixin(ZaliInterface, class {
                     await this.createServerRole();
                     this.addLogEntry({
                         type: 'SUCCESS',
-                        msg: 'Роль создана',
+                        msg: zt('Роль создана'),
                         ts: new Date().toLocaleTimeString(),
                     });
                 } catch (e) {
-                    this.setServerModalState({ error: e?.message || 'Не удалось создать роль' });
+                    this.setServerModalState({ error: e?.message || zt('Не удалось создать роль') });
                     this.renderServerModal();
                 }
             });
@@ -1895,10 +1896,10 @@ ZaliMixin(ZaliInterface, class {
                     }
                     const result = await this.uploadServerAsset(kind, toUpload);
                     if (result === 'uploaded') {
-                        this.addLogEntry({ type: 'SUCCESS', msg: `${kind === 'avatar' ? 'Аватар' : 'Баннер'} сервера обновлён`, ts: new Date().toLocaleTimeString() });
+                        this.addLogEntry({ type: 'SUCCESS', msg: zt`${kind === 'avatar' ? zt('Аватар') : zt('Баннер')} сервера обновлён`, ts: new Date().toLocaleTimeString() });
                     }
                 } catch (e) {
-                    this.setServerModalState({ error: e?.message || 'Не удалось обновить медиа сервера' });
+                    this.setServerModalState({ error: e?.message || zt('Не удалось обновить медиа сервера') });
                     this.renderServerModal();
                 } finally {
                     input.remove();
@@ -1913,7 +1914,7 @@ ZaliMixin(ZaliInterface, class {
                 try {
                     await this.removeServerAsset('avatar');
                 } catch (e) {
-                    this.setServerModalState({ error: e?.message || 'Не удалось удалить аватар' });
+                    this.setServerModalState({ error: e?.message || zt('Не удалось удалить аватар') });
                     this.renderServerModal();
                 }
             });
@@ -1923,7 +1924,7 @@ ZaliMixin(ZaliInterface, class {
                 try {
                     await this.removeServerAsset('banner');
                 } catch (e) {
-                    this.setServerModalState({ error: e?.message || 'Не удалось удалить баннер' });
+                    this.setServerModalState({ error: e?.message || zt('Не удалось удалить баннер') });
                     this.renderServerModal();
                 }
             });
@@ -1940,24 +1941,24 @@ ZaliMixin(ZaliInterface, class {
             };
             resetEncryptionKeysBtn.addEventListener('click', async () => {
                 const confirmReset = await this.confirmAction({
-                    title: 'Сбросить ключи шифрования?',
-                    message: 'Ключи всех переписок будут удалены на этом устройстве и на сервере. Новые ключи создадутся автоматически при следующей отправке сообщения.',
-                    confirmLabel: 'Сбросить ключи',
+                    title: zt('Сбросить ключи шифрования?'),
+                    message: zt('Ключи всех переписок будут удалены на этом устройстве и на сервере. Новые ключи создадутся автоматически при следующей отправке сообщения.'),
+                    confirmLabel: zt('Сбросить ключи'),
                 });
                 if (!confirmReset) return;
                 resetEncryptionKeysBtn.disabled = true;
-                resetEncryptionKeysBtn.textContent = 'Сбрасываем…';
+                resetEncryptionKeysBtn.textContent = zt('Сбрасываем…');
                 setResetStatus('');
                 try {
                     await this.resetEncryptionKeys();
-                    setResetStatus('Ключи сброшены и перевыпущены');
-                    this.addLogEntry({ type: 'SUCCESS', msg: 'Ключи шифрования сброшены и перевыпущены', ts: new Date().toLocaleTimeString() });
+                    setResetStatus(zt('Ключи сброшены и перевыпущены'));
+                    this.addLogEntry({ type: 'SUCCESS', msg: zt('Ключи шифрования сброшены и перевыпущены'), ts: new Date().toLocaleTimeString() });
                 } catch (e) {
-                    setResetStatus(`Ошибка: ${e?.message || e}`, false);
-                    this.addLogEntry({ type: 'ERROR', msg: `Сброс ключей не удался: ${e?.message || e}`, ts: new Date().toLocaleTimeString() });
+                    setResetStatus(zt`Ошибка: ${e?.message || e}`, false);
+                    this.addLogEntry({ type: 'ERROR', msg: zt`Сброс ключей не удался: ${e?.message || e}`, ts: new Date().toLocaleTimeString() });
                 } finally {
                     resetEncryptionKeysBtn.disabled = false;
-                    resetEncryptionKeysBtn.textContent = 'Сбросить ключи шифрования';
+                    resetEncryptionKeysBtn.textContent = zt('Сбросить ключи шифрования');
                     setTimeout(() => setResetStatus(''), 6000);
                 }
             });
@@ -1983,9 +1984,9 @@ ZaliMixin(ZaliInterface, class {
             avatarResetBtn.addEventListener('click', async () => {
                 try {
                     await this.resetProfileAvatar(this.myName());
-                    this.addLogEntry({ type: 'SUCCESS', msg: 'Аватар профиля удалён', ts: new Date().toLocaleTimeString() });
+                    this.addLogEntry({ type: 'SUCCESS', msg: zt('Аватар профиля удалён'), ts: new Date().toLocaleTimeString() });
                 } catch (err) {
-                    this.addLogEntry({ type: 'ERROR', msg: err?.message || 'Не удалось удалить аватар', ts: new Date().toLocaleTimeString() });
+                    this.addLogEntry({ type: 'ERROR', msg: err?.message || zt('Не удалось удалить аватар'), ts: new Date().toLocaleTimeString() });
                 }
             });
         }
@@ -2007,7 +2008,7 @@ ZaliMixin(ZaliInterface, class {
         // внутри этого метода, поэтому вешаем его на экземпляр — иначе
         // редактор профиля (profile_ui.js) до него не дотянется.
         this.openAvatarPicker = openAvatarPicker;
-        if (meAva) meAva.title = 'Мой профиль';
+        if (meAva) meAva.title = zt('Мой профиль');
         if (clearLogsBtn) {
             clearLogsBtn.addEventListener('click', () => {
                 this._pendingLogEntries = [];
@@ -2073,7 +2074,7 @@ ZaliMixin(ZaliInterface, class {
                 } catch (error) {
                     this.addLogEntry({
                         type: 'ERROR',
-                        msg: `Не удалось сохранить network config: ${error?.message || error}`,
+                        msg: zt`Не удалось сохранить network config: ${error?.message || error}`,
                         ts: new Date().toLocaleTimeString(),
                     });
                     return;
@@ -2085,7 +2086,7 @@ ZaliMixin(ZaliInterface, class {
                     } catch (error) {
                         this.addLogEntry({
                             type: 'ERROR',
-                            msg: `Не удалось добавить TURN: ${error?.message || error}`,
+                            msg: zt`Не удалось добавить TURN: ${error?.message || error}`,
                             ts: new Date().toLocaleTimeString(),
                         });
                         return;
@@ -2115,7 +2116,7 @@ ZaliMixin(ZaliInterface, class {
                 } catch (error) {
                     this.addLogEntry({
                         type: 'ERROR',
-                        msg: `Не удалось добавить TURN: ${error?.message || error}`,
+                        msg: zt`Не удалось добавить TURN: ${error?.message || error}`,
                         ts: new Date().toLocaleTimeString(),
                     });
                 }
@@ -2181,7 +2182,7 @@ ZaliMixin(ZaliInterface, class {
                         body: JSON.stringify({ username, role: roleSelect.value }),
                     });
                     if (!res.ok) {
-                        throw new Error(await res.text() || 'Не удалось изменить роль');
+                        throw new Error(await res.text() || zt('Не удалось изменить роль'));
                     }
                     const data = await res.json();
                     this.setServerModalState({
@@ -2191,7 +2192,7 @@ ZaliMixin(ZaliInterface, class {
                     this.renderServerModal();
                     await this.loadServers({ silent: true });
                 } catch (err) {
-                    this.setServerModalState({ error: err?.message || 'Не удалось изменить роль' });
+                    this.setServerModalState({ error: err?.message || zt('Не удалось изменить роль') });
                     this.renderServerModal();
                 }
             });
@@ -2207,7 +2208,7 @@ ZaliMixin(ZaliInterface, class {
                         method: 'DELETE',
                     });
                     if (!res.ok && res.status !== 204) {
-                        throw new Error(await res.text() || 'Не удалось удалить участника');
+                        throw new Error(await res.text() || zt('Не удалось удалить участника'));
                     }
                     if (res.status === 204) {
                         this.setServerModalState({
@@ -2226,7 +2227,7 @@ ZaliMixin(ZaliInterface, class {
                     this.renderServerModal();
                     await this.loadServers({ silent: true });
                 } catch (err) {
-                    this.setServerModalState({ error: err?.message || 'Не удалось удалить участника' });
+                    this.setServerModalState({ error: err?.message || zt('Не удалось удалить участника') });
                     this.renderServerModal();
                 }
             });
@@ -2245,7 +2246,7 @@ ZaliMixin(ZaliInterface, class {
                     try {
                         await this.quickCreateServerRole();
                     } catch (err) {
-                        this.setServerModalState({ error: err?.message || 'Не удалось создать роль' });
+                        this.setServerModalState({ error: err?.message || zt('Не удалось создать роль') });
                         this.renderServerModal();
                     }
                     return;
@@ -2263,9 +2264,9 @@ ZaliMixin(ZaliInterface, class {
                     const roleId = saveBtn.getAttribute('data-role-save');
                     try {
                         await this.saveServerRole(roleId);
-                        this.addLogEntry({ type: 'SUCCESS', msg: `Роль обновлена: ${roleId}`, ts: new Date().toLocaleTimeString() });
+                        this.addLogEntry({ type: 'SUCCESS', msg: zt`Роль обновлена: ${roleId}`, ts: new Date().toLocaleTimeString() });
                     } catch (err) {
-                        this.setServerModalState({ error: err?.message || 'Не удалось сохранить роль' });
+                        this.setServerModalState({ error: err?.message || zt('Не удалось сохранить роль') });
                         this.renderServerModal();
                     }
                     return;
@@ -2276,16 +2277,16 @@ ZaliMixin(ZaliInterface, class {
                     if (!roleId) return;
                     const role = (this.S.serverModal.roles || []).find(item => String(item.roleId || '') === roleId);
                     const confirmDelete = await this.confirmAction({
-                        title: 'Удалить роль?',
-                        message: `Роль «${role?.name || roleId}» будет удалена.`,
-                        confirmLabel: 'Удалить роль',
+                        title: zt('Удалить роль?'),
+                        message: zt`Роль «${role?.name || roleId}» будет удалена.`,
+                        confirmLabel: zt('Удалить роль'),
                     });
                     if (!confirmDelete) return;
                     try {
                         await this.deleteServerRole(roleId);
-                        this.addLogEntry({ type: 'SUCCESS', msg: `Роль удалена: ${role?.name || roleId}`, ts: new Date().toLocaleTimeString() });
+                        this.addLogEntry({ type: 'SUCCESS', msg: zt`Роль удалена: ${role?.name || roleId}`, ts: new Date().toLocaleTimeString() });
                     } catch (err) {
-                        this.setServerModalState({ error: err?.message || 'Не удалось удалить роль' });
+                        this.setServerModalState({ error: err?.message || zt('Не удалось удалить роль') });
                         this.renderServerModal();
                     }
                 }
@@ -2384,7 +2385,7 @@ ZaliMixin(ZaliInterface, class {
         }
 
         // Report app loaded
-        this.addLogEntry({ type: 'INFO', msg: 'ZaliMessenger v6.0 (Rust Backend) запущен — шифрование и сетевой стек работают в Rust', ts: new Date().toLocaleTimeString() });
+        this.addLogEntry({ type: 'INFO', msg: zt('ZaliMessenger v6.0 (Rust Backend) запущен — шифрование и сетевой стек работают в Rust'), ts: new Date().toLocaleTimeString() });
         this.resizeComposer();
         this.syncMobileChrome();
         this.setupMobileNavGestures();

@@ -175,21 +175,39 @@ mod imp {
             s.dialog_open = true;
         }
         let spawned = std::thread::Builder::new().name("zali-rc-consent".into()).spawn(move || {
-            let who = if peer.is_empty() { "собеседнику".to_string() } else { peer.clone() };
-            let text = format!(
-                "Отдать управление этим компьютером «{who}»?\n\n\
-                 Пока идёт демонстрация экрана, он сможет делать здесь всё, что можете вы: открывать \
-                 программы и файлы, печатать, нажимать любые кнопки — в том числе на экранах, которых \
-                 не видит. Отдавайте только тому, кому доверяете.\n\n\
-                 Забрать можно в любой момент: «Остановить» вверху окна ZaliMessenger, «Забрать \
-                 управление» на демонстрации или конец демонстрации.\n\n\
-                 «ОК» — отдать управление, «Отмена» — не отдавать."
-            );
+            let english = crate::native::l10n::english();
+            let who = match (peer.is_empty(), english) {
+                (true, false) => "собеседнику".to_string(),
+                (true, true) => "the other person".to_string(),
+                (false, _) => peer.clone(),
+            };
+            let text = if english {
+                format!(
+                    "Give control of this computer to “{who}”?\n\n\
+                     While you're sharing your screen, they can do anything you can here: open apps and files, \
+                     type and press any buttons, including on screens they can't see. Only hand control to \
+                     someone you trust.\n\n\
+                     You can take it back at any time: “Stop” at the top of the ZaliMessenger window, “Take back \
+                     control” on the screen share, or by ending the share.\n\n\
+                     “OK” gives control, “Cancel” doesn't."
+                )
+            } else {
+                format!(
+                    "Отдать управление этим компьютером «{who}»?\n\n\
+                     Пока идёт демонстрация экрана, он сможет делать здесь всё, что можете вы: открывать \
+                     программы и файлы, печатать, нажимать любые кнопки — в том числе на экранах, которых \
+                     не видит. Отдавайте только тому, кому доверяете.\n\n\
+                     Забрать можно в любой момент: «Остановить» вверху окна ZaliMessenger, «Забрать \
+                     управление» на демонстрации или конец демонстрации.\n\n\
+                     «ОК» — отдать управление, «Отмена» — не отдавать."
+                )
+            };
+            let title = crate::native::l10n::l("ZaliMessenger — удалённое управление", "ZaliMessenger: remote control");
             let asked = Instant::now();
             let mut allowed = false;
             for _ in 0..CONSENT_ATTEMPTS {
                 let shown = Instant::now();
-                if !confirm("ZaliMessenger — удалённое управление", &text) {
+                if !confirm(title, &text) {
                     allowed = false;
                     break;
                 }

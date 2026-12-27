@@ -43,7 +43,7 @@ ZaliMixin(ZaliInterface, class {
         if (this.nativeCaptureAvailable?.('camera')) {
             try {
                 const { videoinput } = await this.listNativeMediaDevices();
-                return videoinput.map((d, i) => ({ id: String(d.id || ''), label: d.label || `Камера ${i + 1}` }));
+                return videoinput.map((d, i) => ({ id: String(d.id || ''), label: d.label || zt`Камера ${i + 1}` }));
             } catch (error) {
                 this.voiceDiag?.('native-device-list-failed', { error: error?.message || String(error) }, 'WARN');
             }
@@ -54,7 +54,7 @@ ZaliMixin(ZaliInterface, class {
         let n = 0;
         return all.filter(d => d.kind === 'videoinput').map(d => {
             n += 1;
-            return { id: d.deviceId || '', label: d.label || `Камера ${n}` };
+            return { id: d.deviceId || '', label: d.label || zt`Камера ${n}` };
         });
     }
 
@@ -89,7 +89,7 @@ ZaliMixin(ZaliInterface, class {
             this.renderVoicePanel();
         } catch (error) {
             this.voiceTrace('camera-switch-failed', { error: error?.message || String(error) }, 'WARN');
-            this.addLogEntry({ type: 'WARN', msg: error?.message || 'Не удалось переключить камеру', ts: new Date().toLocaleTimeString() });
+            this.addLogEntry({ type: 'WARN', msg: error?.message || zt('Не удалось переключить камеру'), ts: new Date().toLocaleTimeString() });
         }
     }
 
@@ -123,13 +123,13 @@ ZaliMixin(ZaliInterface, class {
             <div class="voice-picker" role="dialog" aria-modal="true" aria-label="${this.esc(title)}">
                 <div class="voice-picker-head">
                     <div class="voice-picker-title">${this.esc(title)}</div>
-                    <button type="button" class="voice-picker-close" id="voicePickerClose" aria-label="Закрыть">
+                    <button type="button" class="voice-picker-close" id="voicePickerClose" aria-label="${zt`Закрыть`}">
                         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
                     </button>
                 </div>
                 <div class="voice-picker-body">${bodyHtml}</div>
                 <div class="voice-picker-actions">
-                    <button type="button" class="voice-picker-btn" id="voicePickerCancel">Отмена</button>
+                    <button type="button" class="voice-picker-btn" id="voicePickerCancel">${zt`Отмена`}</button>
                     <button type="button" class="voice-picker-btn is-primary" id="voicePickerConfirm">${this.esc(confirmLabel)}</button>
                 </div>
             </div>`;
@@ -165,11 +165,11 @@ ZaliMixin(ZaliInterface, class {
         };
 
         const overlay = this.mountVoicePicker({
-            title: 'Камера',
-            confirmLabel: cameraOn ? 'Переключить' : 'Включить камеру',
+            title: zt('Камера'),
+            confirmLabel: cameraOn ? zt('Переключить') : zt('Включить камеру'),
             bodyHtml: `
-                <div class="voice-picker-preview"><video id="voicePickerVideo" autoplay playsinline muted></video><span class="voice-picker-hint" id="voicePickerHint">Запрашиваю доступ к камере…</span></div>
-                <div class="voice-picker-list" id="voicePickerList" role="radiogroup" aria-label="Камеры"></div>`,
+                <div class="voice-picker-preview"><video id="voicePickerVideo" autoplay playsinline muted></video><span class="voice-picker-hint" id="voicePickerHint">${zt`Запрашиваю доступ к камере…`}</span></div>
+                <div class="voice-picker-list" id="voicePickerList" role="radiogroup" aria-label="${zt`Камеры`}"></div>`,
             onConfirm: () => {
                 const id = selected;
                 alive = false;
@@ -204,7 +204,7 @@ ZaliMixin(ZaliInterface, class {
             // на каждое переключение. Подсказка нужна только когда показывать нечего.
             if (!previewStream) {
                 hint.hidden = false;
-                hint.textContent = 'Запрашиваю доступ к камере…';
+                hint.textContent = zt('Запрашиваю доступ к камере…');
             }
             try {
                 let stream;
@@ -238,8 +238,8 @@ ZaliMixin(ZaliInterface, class {
                 video.srcObject = null;
                 hint.hidden = false;
                 hint.textContent = error?.name === 'NotAllowedError'
-                    ? 'Доступ к камере запрещён. Разрешите его в настройках системы или сайта.'
-                    : 'Не удалось открыть камеру';
+                    ? zt('Доступ к камере запрещён. Разрешите его в настройках системы или сайта.')
+                    : zt('Не удалось открыть камеру');
             }
         };
 
@@ -248,7 +248,7 @@ ZaliMixin(ZaliInterface, class {
             const devices = await this.listVoiceVideoInputs();
             if (!alive) return;
             if (!devices.length) {
-                list.innerHTML = '<div class="voice-picker-empty">Камеры не найдены</div>';
+                list.innerHTML = `<div class="voice-picker-empty">${zt`Камеры не найдены`}</div>`;
                 confirm.disabled = true;
                 return;
             }
@@ -297,14 +297,14 @@ ZaliMixin(ZaliInterface, class {
         let timer = null;
         const seg = (name, items, current) => `<div class="voice-picker-seg" data-seg="${this.esc(name)}" role="radiogroup">${items.map(it => `<button type="button" role="radio" class="voice-picker-seg-btn${it.v === current ? ' is-selected' : ''}" aria-checked="${this.esc(String(it.v === current))}" data-v="${this.esc(String(it.v))}">${this.esc(it.l)}</button>`).join('')}</div>`;
         const overlay = this.mountVoicePicker({
-            title: 'Что показать',
-            confirmLabel: 'Показать',
+            title: zt('Что показать'),
+            confirmLabel: zt('Показать'),
             bodyHtml: `
-                ${seg('tab', [{ v: 'display', l: 'Экраны' }, { v: 'window', l: 'Окна' }], tab)}
-                <div class="voice-src-grid" id="voiceSrcGrid" role="radiogroup" aria-label="Источник"></div>
-                <div class="voice-picker-field"><span class="voice-picker-label">Разрешение</span>${seg('height', [{ v: 720, l: '720p' }, { v: 1080, l: '1080p' }, { v: 1440, l: '1440p' }, { v: 2160, l: '4K' }, { v: 0, l: 'Оригинал' }], height)}</div>
-                <div class="voice-picker-field"><span class="voice-picker-label">Частота кадров</span>${seg('fps', [{ v: 15, l: '15' }, { v: 30, l: '30' }, { v: 60, l: '60' }, { v: 120, l: '120' }], fps)}</div>
-                ${audioSupported ? `<div class="voice-picker-field"><span class="voice-picker-label">Звук</span>${seg('audio', [{ v: 1, l: 'Передавать' }, { v: 0, l: 'Без звука' }], audio ? 1 : 0)}</div>` : ''}`,
+                ${seg('tab', [{ v: 'display', l: zt('Экраны') }, { v: 'window', l: zt('Окна') }], tab)}
+                <div class="voice-src-grid" id="voiceSrcGrid" role="radiogroup" aria-label="${zt`Источник`}"></div>
+                <div class="voice-picker-field"><span class="voice-picker-label">${zt`Разрешение`}</span>${seg('height', [{ v: 720, l: '720p' }, { v: 1080, l: '1080p' }, { v: 1440, l: '1440p' }, { v: 2160, l: '4K' }, { v: 0, l: zt('Оригинал') }], height)}</div>
+                <div class="voice-picker-field"><span class="voice-picker-label">${zt`Частота кадров`}</span>${seg('fps', [{ v: 15, l: '15' }, { v: 30, l: '30' }, { v: 60, l: '60' }, { v: 120, l: '120' }], fps)}</div>
+                ${audioSupported ? `<div class="voice-picker-field"><span class="voice-picker-label">${zt`Звук`}</span>${seg('audio', [{ v: 1, l: zt('Передавать') }, { v: 0, l: zt('Без звука') }], audio ? 1 : 0)}</div>` : ''}`,
             onMount: (ov, confirm) => {
                 ov.querySelector('.voice-picker')?.classList.add('voice-picker--wide');
                 confirm.disabled = true;
@@ -375,11 +375,11 @@ ZaliMixin(ZaliInterface, class {
             if (loadError || !list.length) {
                 grid.replaceChildren();
                 if (loadError?.code === 'permission') {
-                    grid.appendChild(emptyRow('display', 'Нет доступа к записи экрана. Разрешите его приложению в настройках системы и откройте окно ещё раз.'));
+                    grid.appendChild(emptyRow('display', zt('Нет доступа к записи экрана. Разрешите его приложению в настройках системы и откройте окно ещё раз.')));
                 } else if (loadError) {
-                    grid.appendChild(emptyRow('display', 'Не удалось получить список экранов и окон'));
+                    grid.appendChild(emptyRow('display', zt('Не удалось получить список экранов и окон')));
                 } else if (sources.length) {
-                    grid.appendChild(emptyRow(tab === 'window' ? 'window' : 'display', tab === 'window' ? 'Открытых окон нет' : 'Экраны не найдены'));
+                    grid.appendChild(emptyRow(tab === 'window' ? 'window' : 'display', tab === 'window' ? zt('Открытых окон нет') : zt('Экраны не найдены')));
                 }
                 syncSelection();
                 return;
@@ -401,7 +401,7 @@ ZaliMixin(ZaliInterface, class {
                     tile.dataset.id = id;
                     tile.innerHTML = `<span class="voice-src-thumb"><img alt="" draggable="false"></span><span class="voice-src-title"></span><span class="voice-src-meta"></span>`;
                 }
-                const title = src.title || (src.kind === 'window' ? 'Окно' : 'Экран');
+                const title = src.title || (src.kind === 'window' ? zt('Окно') : zt('Экран'));
                 const meta = [src.kind === 'window' ? (src.app || '') : '', src.width && src.height ? `${src.width}×${src.height}` : ''].filter(Boolean).join(' · ');
                 const titleEl = tile.querySelector('.voice-src-title');
                 const metaEl = tile.querySelector('.voice-src-meta');
@@ -448,8 +448,8 @@ ZaliMixin(ZaliInterface, class {
         }
         const pref = this.loadVoiceDevicePref(ZaliInterface.VOICE_SCREEN_PREF_KEY);
         const categories = [
-            { id: 'monitor', icon: 'screen', title: 'Весь экран', note: 'Всё, что видно на мониторе' },
-            { id: 'window', icon: 'window', title: 'Окно', note: 'Одно приложение' },
+            { id: 'monitor', icon: 'screen', title: zt('Весь экран'), note: zt('Всё, что видно на мониторе') },
+            { id: 'window', icon: 'window', title: zt('Окно'), note: zt('Одно приложение') },
         ];
         let surface = categories.some(c => c.id === pref.surface) ? pref.surface : 'monitor';
         let height = [0, 720, 1080, 1440, 2160].includes(Number(pref.height)) ? Number(pref.height) : 1080;
@@ -459,10 +459,10 @@ ZaliMixin(ZaliInterface, class {
         let audio = !(pref.audio === 0 || pref.audio === false);
         const seg = (name, items, current) => `<div class="voice-picker-seg" data-seg="${this.esc(name)}" role="radiogroup">${items.map(it => `<button type="button" role="radio" class="voice-picker-seg-btn${it.v === current ? ' is-selected' : ''}" aria-checked="${this.esc(String(it.v === current))}" data-v="${this.esc(String(it.v))}">${this.esc(it.l)}</button>`).join('')}</div>`;
         this.mountVoicePicker({
-            title: 'Что показать',
-            confirmLabel: 'Выбрать источник',
+            title: zt('Что показать'),
+            confirmLabel: zt('Выбрать источник'),
             bodyHtml: `
-                <div class="voice-picker-cats" data-seg="surface" role="radiogroup" aria-label="Категория">
+                <div class="voice-picker-cats" data-seg="surface" role="radiogroup" aria-label="${zt`Категория`}">
                     ${categories.map(c => `
                         <button type="button" role="radio" class="voice-picker-cat${c.id === surface ? ' is-selected' : ''}" aria-checked="${this.esc(String(c.id === surface))}" data-v="${this.esc(c.id)}">
                             <span class="voice-picker-cat-icon">${this.voiceIcon(c.icon)}</span>
@@ -470,10 +470,10 @@ ZaliMixin(ZaliInterface, class {
                             <span class="voice-picker-cat-note">${this.esc(c.note)}</span>
                         </button>`).join('')}
                 </div>
-                <div class="voice-picker-field"><span class="voice-picker-label">Разрешение</span>${seg('height', [{ v: 720, l: '720p' }, { v: 1080, l: '1080p' }, { v: 1440, l: '1440p' }, { v: 2160, l: '4K' }, { v: 0, l: 'Оригинал' }], height)}</div>
-                <div class="voice-picker-field"><span class="voice-picker-label">Частота кадров</span>${seg('fps', [{ v: 15, l: '15' }, { v: 30, l: '30' }, { v: 60, l: '60' }, { v: 120, l: '120' }], fps)}</div>
-                <div class="voice-picker-field"><span class="voice-picker-label">Звук</span>${seg('audio', [{ v: 1, l: 'Передавать' }, { v: 0, l: 'Без звука' }], audio ? 1 : 0)}</div>
-                <div class="voice-picker-note">Конкретный экран или окно вы выберете в следующем системном окне.</div>`,
+                <div class="voice-picker-field"><span class="voice-picker-label">${zt`Разрешение`}</span>${seg('height', [{ v: 720, l: '720p' }, { v: 1080, l: '1080p' }, { v: 1440, l: '1440p' }, { v: 2160, l: '4K' }, { v: 0, l: zt('Оригинал') }], height)}</div>
+                <div class="voice-picker-field"><span class="voice-picker-label">${zt`Частота кадров`}</span>${seg('fps', [{ v: 15, l: '15' }, { v: 30, l: '30' }, { v: 60, l: '60' }, { v: 120, l: '120' }], fps)}</div>
+                <div class="voice-picker-field"><span class="voice-picker-label">${zt`Звук`}</span>${seg('audio', [{ v: 1, l: zt('Передавать') }, { v: 0, l: zt('Без звука') }], audio ? 1 : 0)}</div>
+                <div class="voice-picker-note">${zt`Конкретный экран или окно вы выберете в следующем системном окне.`}</div>`,
             onMount: (overlay) => {
                 overlay.addEventListener('click', (e) => {
                     const btn = e.target.closest('[data-v]');

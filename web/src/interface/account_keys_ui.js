@@ -24,7 +24,7 @@ ZaliMixin(ZaliInterface, class {
         const busy = this.S.accountKeyBusy || '';
         const esc = (v) => this.esc(String(v ?? ''));
         const error = this.S.accountKeyError ? `<p class="settings-help account-key-error" role="status">${esc(this.S.accountKeyError)}</p>` : '';
-        const unlockBtn = (label) => `<button class="auth-btn primary email-link-btn" type="button" data-account-key-action="unlock"${busy ? ' disabled' : ''}>${busy === 'unlock' ? 'Открываю…' : label}</button>`;
+        const unlockBtn = (label) => `<button class="auth-btn primary email-link-btn" type="button" data-account-key-action="unlock"${busy ? ' disabled' : ''}>${busy === 'unlock' ? zt('Открываю…') : label}</button>`;
         if (!state) {
             // Нет связки на устройстве: либо сервер старый (тогда и показывать нечего),
             // либо её не открыли (вход до обновления, отложенное решение после сброса).
@@ -37,24 +37,24 @@ ZaliMixin(ZaliInterface, class {
                 <div class="email-row is-missing">
                     <span class="email-row-icon is-warn">${this.zaliSign('lock')}</span>
                     <div class="email-row-text">
-                        <strong>${locked ? 'Ключи аккаунта заперты прежним паролем' : 'Ключа аккаунта на этом устройстве нет'}</strong>
+                        <strong>${locked ? zt('Ключи аккаунта заперты прежним паролем') : zt('Ключа аккаунта на этом устройстве нет')}</strong>
                         <span>${locked
-                            ? 'Пароль сбрасывали. Откройте их ключом восстановления или выпустите новые.'
-                            : 'Без него новые переписки здесь не откроются. Нужен пароль.'}</span>
+                            ? zt('Пароль сбрасывали. Откройте их ключом восстановления или выпустите новые.')
+                            : zt('Без него новые переписки здесь не откроются. Нужен пароль.')}</span>
                     </div>
                 </div>
-                ${unlockBtn('Открыть ключи аккаунта')}${error}`);
+                ${unlockBtn(zt('Открыть ключи аккаунта'))}${error}`);
             return;
         }
         const staleRow = this.S.accountKeyStale
             ? `<div class="email-row is-missing">
                     <span class="email-row-icon is-warn">${this.zaliSign('lock')}</span>
                     <div class="email-row-text">
-                        <strong>Ключи сменили на другом устройстве</strong>
-                        <span>Здесь остались прежние — новые переписки не откроются, пока не введёте пароль.</span>
+                        <strong>${zt`Ключи сменили на другом устройстве`}</strong>
+                        <span>${zt`Здесь остались прежние — новые переписки не откроются, пока не введёте пароль.`}</span>
                     </div>
                 </div>
-                ${unlockBtn('Обновить ключи')}`
+                ${unlockBtn(zt('Обновить ключи'))}`
             : '';
         const material = this.currentAccountMaterial(state);
         const fingerprint = this._accountFingerprint?.sig === material?.public?.sig ? this._accountFingerprint.text : '';
@@ -64,31 +64,31 @@ ZaliMixin(ZaliInterface, class {
             <div class="email-row is-linked">
                 <span class="email-row-icon is-mine">${this.zaliSign('shield-check')}</span>
                 <div class="email-row-text">
-                    <strong>Ключ аккаунта · версия ${esc(state.keyVersion)}</strong>
+                    <strong>${zt`Ключ аккаунта · версия ${esc(state.keyVersion)}`}</strong>
                     <span class="account-key-fingerprint">${fingerprint ? esc(fingerprint) : '&nbsp;'}</span>
                 </div>
-                <button class="btn-flat email-btn" type="button" data-account-key-action="rotate"${busy ? ' disabled' : ''}>${busy === 'rotate' ? 'Меняю…' : 'Сменить'}</button>
+                <button class="btn-flat email-btn" type="button" data-account-key-action="rotate"${busy ? ' disabled' : ''}>${busy === 'rotate' ? zt('Меняю…') : zt('Сменить')}</button>
             </div>`;
         const recoveryRow = hasRecovery
             ? `<div class="email-row is-linked">
                     <span class="email-row-icon">${this.zaliSign('lock')}</span>
                     <div class="email-row-text">
-                        <strong>Ключ восстановления создан</strong>
-                        <span>Сброс пароля по почте сохранит переписку, если ввести этот ключ.</span>
+                        <strong>${zt`Ключ восстановления создан`}</strong>
+                        <span>${zt`Сброс пароля по почте сохранит переписку, если ввести этот ключ.`}</span>
                     </div>
                     <span class="account-key-actions">
-                        <button class="btn-flat email-btn" type="button" data-account-key-action="recovery-new"${busy ? ' disabled' : ''}>Новый</button>
-                        <button class="btn-flat email-btn" type="button" data-account-key-action="recovery-revoke"${busy ? ' disabled' : ''}>Отозвать</button>
+                        <button class="btn-flat email-btn" type="button" data-account-key-action="recovery-new"${busy ? ' disabled' : ''}>${zt`Новый`}</button>
+                        <button class="btn-flat email-btn" type="button" data-account-key-action="recovery-revoke"${busy ? ' disabled' : ''}>${zt`Отозвать`}</button>
                     </span>
                 </div>`
             : `<div class="email-row is-missing">
                     <span class="email-row-icon is-warn">${this.zaliSign('lock')}</span>
                     <div class="email-row-text">
-                        <strong>Ключа восстановления нет</strong>
-                        <span>Забудете пароль — после сброса по почте старая переписка не откроется.</span>
+                        <strong>${zt`Ключа восстановления нет`}</strong>
+                        <span>${zt`Забудете пароль — после сброса по почте старая переписка не откроется.`}</span>
                     </div>
                 </div>
-                <button class="auth-btn primary email-link-btn" type="button" data-account-key-action="recovery-new"${busy ? ' disabled' : ''}>${busy === 'recovery' ? 'Создаю…' : 'Создать ключ восстановления'}</button>`;
+                <button class="auth-btn primary email-link-btn" type="button" data-account-key-action="recovery-new"${busy ? ' disabled' : ''}>${busy === 'recovery' ? zt('Создаю…') : zt('Создать ключ восстановления')}</button>`;
         this.setHTMLIfChanged(host, staleRow + keyRow + recoveryRow + error);
     }
 
@@ -134,7 +134,7 @@ ZaliMixin(ZaliInterface, class {
                 for (let j = 0; j < 5; j++) n = (n * 256 + digest[i * 5 + j]) % 100000;
                 groups.push(String(n).padStart(5, '0'));
             }
-            this._accountFingerprint = { sig, text: `Отпечаток ${groups.join(' ')}` };
+            this._accountFingerprint = { sig, text: zt`Отпечаток ${groups.join(' ')}` };
         } finally {
             this._accountFingerprintPending = null;
         }
@@ -148,17 +148,17 @@ ZaliMixin(ZaliInterface, class {
             if (action === 'recovery-new') {
                 const replacing = !!(this.S.accountKeyRemote?.hasRecovery ?? this.loadAccountState?.()?.recovery);
                 if (replacing && !(await this.confirmAction({
-                    title: 'Заменить ключ восстановления?',
-                    message: 'Прежний ключ перестанет работать сразу. Новый покажем один раз.',
-                    confirmLabel: 'Заменить',
+                    title: zt('Заменить ключ восстановления?'),
+                    message: zt('Прежний ключ перестанет работать сразу. Новый покажем один раз.'),
+                    confirmLabel: zt('Заменить'),
                     danger: false,
                 }))) return;
                 await this.createAndShowRecoveryKey();
             } else if (action === 'recovery-revoke') {
                 if (!(await this.confirmAction({
-                    title: 'Отозвать ключ восстановления?',
-                    message: 'Если потом забудете пароль, после сброса по почте старая переписка не откроется.',
-                    confirmLabel: 'Отозвать',
+                    title: zt('Отозвать ключ восстановления?'),
+                    message: zt('Если потом забудете пароль, после сброса по почте старая переписка не откроется.'),
+                    confirmLabel: zt('Отозвать'),
                 }))) return;
                 this.S.accountKeyBusy = 'recovery';
                 this.renderAccountKeySettings();
@@ -169,8 +169,8 @@ ZaliMixin(ZaliInterface, class {
                 this.renderAccountKeySettings();
                 const state = await this.unlockAccountKeysWithPassword({
                     message: this.S.accountKeyStale
-                        ? 'Ключи аккаунта сменили на другом устройстве. Введите пароль, чтобы получить новые.'
-                        : 'Введите пароль, чтобы открыть ключи аккаунта',
+                        ? zt('Ключи аккаунта сменили на другом устройстве. Введите пароль, чтобы получить новые.')
+                        : zt('Введите пароль, чтобы открыть ключи аккаунта'),
                     reason: 'settings',
                 });
                 if (state) {
@@ -178,9 +178,9 @@ ZaliMixin(ZaliInterface, class {
                 }
             } else if (action === 'rotate') {
                 if (!(await this.confirmAction({
-                    title: 'Сменить ключи аккаунта?',
-                    message: 'Нужно, если потеряли устройство или отозвали его. Собеседники примут новый ключ без вопросов: его подписывает прежний. Ключ восстановления после смены придётся создать заново.',
-                    confirmLabel: 'Сменить',
+                    title: zt('Сменить ключи аккаунта?'),
+                    message: zt('Нужно, если потеряли устройство или отозвали его. Собеседники примут новый ключ без вопросов: его подписывает прежний. Ключ восстановления после смены придётся создать заново.'),
+                    confirmLabel: zt('Сменить'),
                     danger: false,
                 }))) return;
                 await this.rotateAccountKeyFromUi('manual');
@@ -205,10 +205,10 @@ ZaliMixin(ZaliInterface, class {
             this.renderAccountKeySettings();
         }
         await this.showSecretDialog({
-            title: 'Ключ восстановления',
-            message: 'Запишите его и храните отдельно от пароля: больше мы его не покажем. Без него сброс пароля по почте вернёт аккаунт, но не старую переписку.',
+            title: zt('Ключ восстановления'),
+            message: zt('Запишите его и храните отдельно от пароля: больше мы его не покажем. Без него сброс пароля по почте вернёт аккаунт, но не старую переписку.'),
             secret: recoveryKey,
-            doneLabel: 'Я записал',
+            doneLabel: zt('Я записал'),
         });
     }
 
@@ -218,7 +218,7 @@ ZaliMixin(ZaliInterface, class {
         try {
             await this.rotateAccountKey({ reason });
             this.S.accountKeyRemote = { ...(this.S.accountKeyRemote || {}), hasRecovery: false };
-            this.showToast?.({ title: 'Ключи аккаунта сменены', text: 'Создайте новый ключ восстановления.' });
+            this.showToast?.({ title: zt('Ключи аккаунта сменены'), text: zt('Создайте новый ключ восстановления.') });
         } finally {
             this.S.accountKeyBusy = '';
             this.renderAccountKeySettings();
@@ -245,17 +245,17 @@ ZaliMixin(ZaliInterface, class {
         this._recoveryOfferPending = '';
         if (this.loadAccountState?.()?.recovery) return;
         const ok = await this.confirmAction({
-            title: 'Создать ключ восстановления?',
-            message: 'Переписка шифруется ключами, которые открывает ваш пароль. Если забудете его, ключ восстановления сохранит переписку после сброса по почте. Можно сделать позже в настройках.',
-            confirmLabel: 'Создать',
-            cancelLabel: 'Позже',
+            title: zt('Создать ключ восстановления?'),
+            message: zt('Переписка шифруется ключами, которые открывает ваш пароль. Если забудете его, ключ восстановления сохранит переписку после сброса по почте. Можно сделать позже в настройках.'),
+            confirmLabel: zt('Создать'),
+            cancelLabel: zt('Позже'),
             danger: false,
         });
         if (!ok) return;
         try {
             await this.createAndShowRecoveryKey();
         } catch (e) {
-            this.showToast?.({ title: 'Ключ восстановления не создан', text: e?.message || String(e), tone: 'error' });
+            this.showToast?.({ title: zt('Ключ восстановления не создан'), text: e?.message || String(e), tone: 'error' });
         }
     }
 
@@ -263,17 +263,17 @@ ZaliMixin(ZaliInterface, class {
     async offerAccountKeyRotationAfterRevoke() {
         if (!this.loadAccountState?.()) return;
         const ok = await this.confirmAction({
-            title: 'Сменить ключи аккаунта?',
-            message: 'На отозванном устройстве остались ключи аккаунта. После смены оно не сможет открыть новые переписки. Понадобится пароль.',
-            confirmLabel: 'Сменить',
-            cancelLabel: 'Не сейчас',
+            title: zt('Сменить ключи аккаунта?'),
+            message: zt('На отозванном устройстве остались ключи аккаунта. После смены оно не сможет открыть новые переписки. Понадобится пароль.'),
+            confirmLabel: zt('Сменить'),
+            cancelLabel: zt('Не сейчас'),
             danger: false,
         });
         if (!ok) return;
         try {
             await this.rotateAccountKeyFromUi('revoke');
         } catch (e) {
-            this.showToast?.({ title: 'Ключи не сменены', text: e?.message || String(e), tone: 'error' });
+            this.showToast?.({ title: zt('Ключи не сменены'), text: e?.message || String(e), tone: 'error' });
         }
     }
 
@@ -320,14 +320,14 @@ ZaliMixin(ZaliInterface, class {
         if (safety.status === 'withheld') {
             return `<div class="ps-row is-warn">
                 <span class="ps-tile is-warn">${this.zaliSign('tier-warning')}</span>
-                <span class="ps-row-body"><span class="ps-label">Ключ шифрования</span><span class="ps-value">Скрыт сервером</span></span>
+                <span class="ps-row-body"><span class="ps-label">${zt`Ключ шифрования`}</span><span class="ps-value">${zt`Скрыт сервером`}</span></span>
             </div>`;
         }
         return this.profileSideRow(
             'shield-check',
-            'Код безопасности',
-            `<span class="ps-value${safety.verified ? '' : ' is-muted'}">${safety.verified ? 'Сверен' : 'Не сверен'}</span>`,
-            '<button class="ps-link-btn" type="button" data-ps-action="safety">Показать</button>',
+            zt('Код безопасности'),
+            `<span class="ps-value${safety.verified ? '' : ' is-muted'}">${safety.verified ? zt('Сверен') : zt('Не сверен')}</span>`,
+            `<button class="ps-link-btn" type="button" data-ps-action="safety">${zt`Показать`}</button>`,
         );
     }
 
@@ -341,7 +341,7 @@ ZaliMixin(ZaliInterface, class {
             safety = null;
         }
         if (!safety) {
-            this.showToast?.({ title: 'Код безопасности недоступен', text: 'У одного из вас ещё нет ключа аккаунта.' });
+            this.showToast?.({ title: zt('Код безопасности недоступен'), text: zt('У одного из вас ещё нет ключа аккаунта.') });
             return;
         }
         const name = this.messageSenderLabel?.(peer) || peer;
@@ -357,21 +357,21 @@ ZaliMixin(ZaliInterface, class {
                 <div class="coin-transfer-box confirm-dialog-box safety-dialog-box" role="dialog" aria-modal="true" aria-labelledby="safetyDialogTitle">
                     <div class="coin-transfer-head">
                         <h2 id="safetyDialogTitle"></h2>
-                        <button class="avatar-crop-close" type="button" aria-label="Закрыть" data-safety="close">×</button>
+                        <button class="avatar-crop-close" type="button" aria-label="${zt`Закрыть`}" data-safety="close">×</button>
                     </div>
                     <p class="confirm-dialog-text" data-safety-text></p>
-                    <div class="safety-code" aria-label="Код безопасности">${safety.groups.map(g => `<span>${g}</span>`).join('')}</div>
+                    <div class="safety-code" aria-label="${zt`Код безопасности`}">${safety.groups.map(g => `<span>${g}</span>`).join('')}</div>
                     <div class="coin-transfer-actions">
                         <button class="btn-flat" type="button" data-safety="secondary"></button>
                         <button class="auth-btn primary" type="button" data-safety="primary"></button>
                     </div>
                 </div>`;
-            overlay.querySelector('#safetyDialogTitle').textContent = 'Код безопасности';
-            overlay.querySelector('[data-safety-text]').textContent = `Сверьте эти цифры с ${name} лично или по звонку. Совпали — между вами никто не стоит.`;
+            overlay.querySelector('#safetyDialogTitle').textContent = zt('Код безопасности');
+            overlay.querySelector('[data-safety-text]').textContent = zt`Сверьте эти цифры с ${name} лично или по звонку. Совпали — между вами никто не стоит.`;
             const primary = overlay.querySelector('[data-safety="primary"]');
             const secondary = overlay.querySelector('[data-safety="secondary"]');
-            primary.textContent = safety.verified ? 'Готово' : 'Код совпал';
-            secondary.textContent = safety.verified ? 'Снять отметку' : 'Закрыть';
+            primary.textContent = safety.verified ? zt('Готово') : zt('Код совпал');
+            secondary.textContent = safety.verified ? zt('Снять отметку') : zt('Закрыть');
             const onKey = (e) => {
                 if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); finish(null); }
             };

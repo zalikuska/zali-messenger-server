@@ -53,7 +53,7 @@ ZaliMixin(ZaliInterface, class {
             if (activeRoomId && this.isInActiveCall()) {
                 this.addLogEntry({
                     type: 'INFO',
-                    msg: `Завершаем текущий звонок перед звонком ${target}`,
+                    msg: zt`Завершаем текущий звонок перед звонком ${target}`,
                     ts: new Date().toLocaleTimeString(),
                 });
                 await this.endCurrentVoiceSession({ reason: 'start-other-call' });
@@ -104,7 +104,7 @@ ZaliMixin(ZaliInterface, class {
             } catch (error) {
                 this.addLogEntry({
                     type: 'WARN',
-                    msg: error?.message || 'Не удалось подготовить микрофон для звонка',
+                    msg: error?.message || zt('Не удалось подготовить микрофон для звонка'),
                     ts: new Date().toLocaleTimeString(),
                 });
             }
@@ -159,8 +159,8 @@ ZaliMixin(ZaliInterface, class {
         this.recordVoiceCallHistory({ outcome: 'failed', endedAt: Date.now() });
         this.resetVoiceState({ preserveInvite: false });
         this.showToast?.({
-            title: 'Не удалось дозвониться',
-            text: 'Нет связи с сервером. Проверьте интернет и позвоните ещё раз.',
+            title: zt('Не удалось дозвониться'),
+            text: zt('Нет связи с сервером. Проверьте интернет и позвоните ещё раз.'),
             tone: 'error',
         });
     }
@@ -284,7 +284,7 @@ ZaliMixin(ZaliInterface, class {
         };
         this.addLogEntry({
             type: 'INFO',
-            msg: `Принимаем звонок ${this.voice.roomId} от ${invite.from}`,
+            msg: zt`Принимаем звонок ${this.voice.roomId} от ${invite.from}`,
             ts: new Date().toLocaleTimeString(),
         });
         this.renderVoicePanel();
@@ -307,7 +307,7 @@ ZaliMixin(ZaliInterface, class {
         } catch (error) {
             this.addLogEntry({
                 type: 'WARN',
-                msg: error?.message || 'Не удалось подготовить микрофон для ответа на звонок',
+                msg: error?.message || zt('Не удалось подготовить микрофон для ответа на звонок'),
                 ts: new Date().toLocaleTimeString(),
             });
         }
@@ -424,7 +424,7 @@ ZaliMixin(ZaliInterface, class {
             this.postNativeMessage({
                 type: NativeMessageTypes.SHOW_NOTIFICATION,
                 sender: from,
-                text: 'Входящий звонок',
+                text: zt('Входящий звонок'),
                 attachmentCount: 0,
                 serverId: null,
                 channelId: null,
@@ -436,7 +436,7 @@ ZaliMixin(ZaliInterface, class {
         if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
         if (!navigator.serviceWorker?.ready) return;
         navigator.serviceWorker.ready
-            .then(registration => registration.showNotification('Входящий звонок', {
+            .then(registration => registration.showNotification(zt('Входящий звонок'), {
                 body: from,
                 icon: './icon-192.png',
                 badge: './icon-192.png',
@@ -445,8 +445,8 @@ ZaliMixin(ZaliInterface, class {
                 requireInteraction: true,
                 vibrate: [400, 200, 400, 200, 400],
                 actions: [
-                    { action: 'accept', title: 'Принять' },
-                    { action: 'decline', title: 'Отклонить' },
+                    { action: 'accept', title: zt('Принять') },
+                    { action: 'decline', title: zt('Отклонить') },
                 ],
                 data: { kind: 'call', roomId, from, sender: from },
             }))
@@ -649,7 +649,7 @@ ZaliMixin(ZaliInterface, class {
             return true;
         } catch (error) {
             this.voiceDiag('mic-recover-failed', { reason, error: error?.message || String(error) }, 'ERROR');
-            this.addLogEntry({ type: 'ERROR', msg: this.describeMicError?.(error) || 'Не удалось вернуть микрофон', ts: new Date().toLocaleTimeString() });
+            this.addLogEntry({ type: 'ERROR', msg: this.describeMicError?.(error) || zt('Не удалось вернуть микрофон'), ts: new Date().toLocaleTimeString() });
             return false;
         } finally {
             this._voiceMicRecovering = false;
@@ -812,23 +812,23 @@ ZaliMixin(ZaliInterface, class {
     formatCallSummary(callInfo, direction) {
         const outcome = String(callInfo?.outcome || '').trim();
         const ms = Number(callInfo?.durationMs || 0);
-        if (outcome === 'missed') return direction === 'outgoing' ? 'Вызов без ответа' : 'Пропущенный звонок';
-        if (outcome === 'rejected') return direction === 'outgoing' ? 'Вызов отклонён' : 'Отклонённый звонок';
+        if (outcome === 'missed') return direction === 'outgoing' ? 'Вызов без ответа' : 'Пропущенный звонок'; // i18n-wire
+        if (outcome === 'rejected') return direction === 'outgoing' ? 'Вызов отклонён' : 'Отклонённый звонок'; // i18n-wire
         // Written when the client gives up on a call it can no longer recover (every
         // link exhausted, or the room gone from the server). Without its own label it
         // rendered as an ordinary completed call whose duration counted the whole
         // dead stretch — "Исходящий звонок · 8:30" for eight minutes of silence.
         if (outcome === 'failed') {
-            if (!ms) return 'Звонок прерван';
+            if (!ms) return 'Звонок прерван'; // i18n-wire
             const totalFailed = Math.round(ms / 1000);
-            return `Звонок прерван · ${Math.floor(totalFailed / 60)}:${String(totalFailed % 60).padStart(2, '0')}`;
+            return `Звонок прерван · ${Math.floor(totalFailed / 60)}:${String(totalFailed % 60).padStart(2, '0')}`; // i18n-wire
         }
-        if (!ms) return direction === 'outgoing' ? 'Исходящий звонок' : 'Входящий звонок';
+        if (!ms) return direction === 'outgoing' ? 'Исходящий звонок' : 'Входящий звонок'; // i18n-wire
         const total = Math.round(ms / 1000);
         const mm = Math.floor(total / 60);
         const ss = String(total % 60).padStart(2, '0');
-        const label = direction === 'outgoing' ? 'Исходящий звонок' : 'Входящий звонок';
-        return `${label} · ${mm}:${ss}`;
+        const label = direction === 'outgoing' ? 'Исходящий звонок' : 'Входящий звонок'; // i18n-wire
+        return `${label} · ${mm}:${ss}`; // i18n-wire
     }
 
     sendCallRecordMessage(message) {

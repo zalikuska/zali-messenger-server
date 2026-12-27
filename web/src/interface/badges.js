@@ -56,8 +56,8 @@ ZaliMixin(ZaliInterface, class {
     }
 
     badgeLabel(kind, tier) {
-        if (kind === 'server') return tier === 'developer' ? 'Сервер разработчиков Zali' : 'Подтверждённый сервер';
-        return tier === 'developer' ? 'Разработчик Zali' : 'Подтверждённый аккаунт';
+        if (kind === 'server') return tier === 'developer' ? zt('Сервер разработчиков Zali') : zt('Подтверждённый сервер');
+        return tier === 'developer' ? zt('Разработчик Zali') : zt('Подтверждённый аккаунт');
     }
 
     /**

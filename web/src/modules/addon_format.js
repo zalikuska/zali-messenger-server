@@ -66,20 +66,20 @@
      * система — при установке и при каждом запуске (только macOS и Windows).
      */
     const PERMISSIONS = Object.freeze({
-        cache: { level: 'normal', title: 'Кеш приложения', description: 'Хранить свои файлы в кеше приложения, до 256 МБ.' },
-        notifications: { level: 'normal', title: 'Уведомления', description: 'Показывать уведомления от своего имени.' },
-        clipboard: { level: 'normal', title: 'Буфер обмена', description: 'Копировать текст в буфер обмена.' },
-        files: { level: 'normal', title: 'Сохранение файлов', description: 'Сохранять файлы на компьютер через загрузки.' },
-        microphone: { level: 'normal', title: 'Микрофон', description: 'Записывать звук с микрофона, пока аддон открыт.' },
-        network: { level: 'normal', title: 'Интернет', description: 'Обмениваться данными с сайтами из списка.' },
-        cloud: { level: 'normal', title: 'Облако ZaliMessenger', description: 'Хранить данные аддона на серверах ZaliMessenger (до 10 МБ на весь аддон) для синхронизации между устройствами и людьми. Автор аддона может прочитать то, что аддон сохранит о вас. Только для подписанных аддонов.' },
-        coins: { level: 'normal', title: 'ZaliCoin', description: 'Видеть ваш баланс, предлагать перевести монеты на баланс аддона (каждый перевод — только после вашего подтверждения) и возвращать вам ваши монеты.' },
-        event: { level: 'normal', title: 'События приложения', description: 'Участвовать в идущем событии: общие счётчики и сообщения другим участникам.' },
-        'network.any': { level: 'elevated', title: 'Любые серверы в интернете', description: 'Обращаться к любым серверам, в том числе к тем, адрес которых вы укажете сами, и передавать им данные аддона.' },
-        'fs.read': { level: 'elevated', title: 'Чтение файлов на всём диске', description: 'Читать любые файлы и папки компьютера.' },
-        'fs.write': { level: 'elevated', title: 'Запись файлов на всём диске', description: 'Создавать, менять и удалять любые файлы компьютера.' },
-        launch: { level: 'elevated', title: 'Запуск программ', description: 'Открывать файлы и запускать программы компьютера.' },
-        process: { level: 'elevated', title: 'Собственная программа', description: 'Запускать свою программу с вашими правами.' },
+        cache: { level: 'normal', title: zt('Кеш приложения'), description: zt('Хранить свои файлы в кеше приложения, до 256 МБ.') },
+        notifications: { level: 'normal', title: zt('Уведомления'), description: zt('Показывать уведомления от своего имени.') },
+        clipboard: { level: 'normal', title: zt('Буфер обмена'), description: zt('Копировать текст в буфер обмена.') },
+        files: { level: 'normal', title: zt('Сохранение файлов'), description: zt('Сохранять файлы на компьютер через загрузки.') },
+        microphone: { level: 'normal', title: zt('Микрофон'), description: zt('Записывать звук с микрофона, пока аддон открыт.') },
+        network: { level: 'normal', title: zt('Интернет'), description: zt('Обмениваться данными с сайтами из списка.') },
+        cloud: { level: 'normal', title: zt('Облако ZaliMessenger'), description: zt('Хранить данные аддона на серверах ZaliMessenger (до 10 МБ на весь аддон) для синхронизации между устройствами и людьми. Автор аддона может прочитать то, что аддон сохранит о вас. Только для подписанных аддонов.') },
+        coins: { level: 'normal', title: 'ZaliCoin', description: zt('Видеть ваш баланс, предлагать перевести монеты на баланс аддона (каждый перевод — только после вашего подтверждения) и возвращать вам ваши монеты.') },
+        event: { level: 'normal', title: zt('События приложения'), description: zt('Участвовать в идущем событии: общие счётчики и сообщения другим участникам.') },
+        'network.any': { level: 'elevated', title: zt('Любые серверы в интернете'), description: zt('Обращаться к любым серверам, в том числе к тем, адрес которых вы укажете сами, и передавать им данные аддона.') },
+        'fs.read': { level: 'elevated', title: zt('Чтение файлов на всём диске'), description: zt('Читать любые файлы и папки компьютера.') },
+        'fs.write': { level: 'elevated', title: zt('Запись файлов на всём диске'), description: zt('Создавать, менять и удалять любые файлы компьютера.') },
+        launch: { level: 'elevated', title: zt('Запуск программ'), description: zt('Открывать файлы и запускать программы компьютера.') },
+        process: { level: 'elevated', title: zt('Собственная программа'), description: zt('Запускать свою программу с вашими правами.') },
     });
 
     const MIME_BY_EXT = Object.freeze({
@@ -109,7 +109,7 @@
         if (input instanceof Uint8Array) return input;
         if (input instanceof ArrayBuffer) return new Uint8Array(input);
         if (ArrayBuffer.isView(input)) return new Uint8Array(input.buffer, input.byteOffset, input.byteLength);
-        return fail('Нужны байты файла.');
+        return fail(zt('Нужны байты файла.'));
     }
 
     const utf8Strict = new TextDecoder('utf-8', { fatal: true });
@@ -120,7 +120,7 @@
         try {
             return utf8Strict.decode(bytes);
         } catch (e) {
-            return fail(`${what}: не UTF-8.`);
+            return fail(zt`${what}: не UTF-8.`);
         }
     }
 
@@ -142,16 +142,16 @@
      */
     function pathError(path) {
         const value = String(path ?? '');
-        if (!value) return 'пустой путь';
-        if (utf8Encoder.encode(value).length > LIMITS.pathBytes) return 'путь длиннее 255 байт';
-        if (value.startsWith('/') || value.endsWith('/')) return 'путь начинается или кончается «/»';
+        if (!value) return zt('пустой путь');
+        if (utf8Encoder.encode(value).length > LIMITS.pathBytes) return zt('путь длиннее 255 байт');
+        if (value.startsWith('/') || value.endsWith('/')) return zt('путь начинается или кончается «/»');
         for (const segment of value.split('/')) {
-            if (!segment) return 'пустой сегмент пути';
-            if (segment === '.' || segment === '..') return 'сегмент «.» или «..»';
-            if (!SEGMENT_RE.test(segment)) return 'недопустимые символы в пути';
+            if (!segment) return zt('пустой сегмент пути');
+            if (segment === '.' || segment === '..') return zt('сегмент «.» или «..»');
+            if (!SEGMENT_RE.test(segment)) return zt('недопустимые символы в пути');
             // Как в Windows-шелле и на сервере: такие имена там не создать или не установить.
-            if (segment.endsWith('.')) return 'имя заканчивается точкой';
-            if (RESERVED_WINDOWS_STEM_RE.test(segment.split('.')[0])) return 'имя, зарезервированное в Windows';
+            if (segment.endsWith('.')) return zt('имя заканчивается точкой');
+            if (RESERVED_WINDOWS_STEM_RE.test(segment.split('.')[0])) return zt('имя, зарезервированное в Windows');
         }
         return '';
     }
@@ -173,24 +173,24 @@
      */
     function parseContainer(input) {
         const bytes = toBytes(input);
-        if (bytes.length > LIMITS.fileBytes) fail('Файл больше 32 МБ.');
+        if (bytes.length > LIMITS.fileBytes) fail(zt('Файл больше 32 МБ.'));
         const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
         let offset = 0;
         const need = (count) => {
-            if (offset + count > bytes.length) fail('Файл обрезан.');
+            if (offset + count > bytes.length) fail(zt('Файл обрезан.'));
         };
 
         need(8);
         let magic = '';
         for (let i = 0; i < 8; i += 1) magic += String.fromCharCode(bytes[i]);
         if (magic !== MAGIC) {
-            fail(magic.startsWith('ZALI') ? `Это не аддон, а файл ${magic}.` : 'Это не файл аддона ZaliMessenger.');
+            fail(magic.startsWith('ZALI') ? zt`Это не аддон, а файл ${magic}.` : zt('Это не файл аддона ZaliMessenger.'));
         }
         offset = 8;
         need(1);
         const version = bytes[offset];
         offset += 1;
-        if (version !== FORMAT_VERSION) fail(`Версия формата ${version} не поддерживается — обновите приложение.`);
+        if (version !== FORMAT_VERSION) fail(zt`Версия формата ${version} не поддерживается — обновите приложение.`);
 
         const readShortString = (what) => {
             need(1);
@@ -201,18 +201,18 @@
             offset += len;
             return value;
         };
-        const headerId = readShortString('Заголовок');
-        readShortString('Заголовок');
+        const headerId = readShortString(zt('Заголовок'));
+        readShortString(zt('Заголовок'));
 
         need(1);
         const flags = bytes[offset];
         offset += 1;
-        if (flags !== 0) fail('Файл аддона зашифрован — так нельзя: его нужно проверить до установки.');
+        if (flags !== 0) fail(zt('Файл аддона зашифрован — так нельзя: его нужно проверить до установки.'));
 
         need(4);
         const count = readU32(view, offset);
         offset += 4;
-        if (count > LIMITS.entries) fail(`В файле больше ${LIMITS.entries} записей.`);
+        if (count > LIMITS.entries) fail(zt`В файле больше ${LIMITS.entries} записей.`);
 
         /** @type {Map<string, Uint8Array>} */
         const files = new Map();
@@ -222,47 +222,47 @@
             const nameLen = view.getUint16(offset, true);
             offset += 2;
             need(nameLen);
-            const name = decodeUtf8(bytes.subarray(offset, offset + nameLen), 'Имя файла');
+            const name = decodeUtf8(bytes.subarray(offset, offset + nameLen), zt('Имя файла'));
             offset += nameLen;
             const problem = pathError(name);
-            if (problem) fail(`Файл «${name.slice(0, 80)}»: ${problem}.`);
+            if (problem) fail(zt`Файл «${name.slice(0, 80)}»: ${problem}.`);
             const folded = name.toLowerCase();
-            if (seen.has(folded)) fail(`Файл «${name}» встречается дважды.`);
+            if (seen.has(folded)) fail(zt`Файл «${name}» встречается дважды.`);
             seen.add(folded);
 
             need(16);
             const size = readU64(view, offset);
             const stored = readU64(view, offset + 8);
             offset += 16;
-            if (stored !== size) fail(`Файл «${name}»: размеры не сходятся.`);
+            if (stored !== size) fail(zt`Файл «${name}»: размеры не сходятся.`);
             need(size);
             files.set(name, bytes.subarray(offset, offset + size));
             offset += size;
         }
-        if (offset !== bytes.length) fail('После последнего файла лишние данные.');
+        if (offset !== bytes.length) fail(zt('После последнего файла лишние данные.'));
         return { headerId, files };
     }
 
     function optionalText(value, field, max) {
         if (value === undefined || value === null) return '';
-        if (typeof value !== 'string') fail(`Манифест: «${field}» должно быть строкой.`);
+        if (typeof value !== 'string') fail(zt`Манифест: «${field}» должно быть строкой.`);
         const text = value.trim();
-        if (text.length > max) fail(`Манифест: «${field}» длиннее ${max} символов.`);
-        if (CONTROL_RE.test(text.replace(/\n/g, ''))) fail(`Манифест: «${field}» содержит управляющие символы.`);
+        if (text.length > max) fail(zt`Манифест: «${field}» длиннее ${max} символов.`);
+        if (CONTROL_RE.test(text.replace(/\n/g, ''))) fail(zt`Манифест: «${field}» содержит управляющие символы.`);
         return text;
     }
 
     function requiredText(value, field, max) {
         const text = optionalText(value, field, max);
-        if (!text) fail(`Манифест: нет «${field}».`);
+        if (!text) fail(zt`Манифест: нет «${field}».`);
         return text;
     }
 
     function fileRef(value, field, files) {
-        if (typeof value !== 'string') fail(`Манифест: «${field}» должно быть путём к файлу.`);
+        if (typeof value !== 'string') fail(zt`Манифест: «${field}» должно быть путём к файлу.`);
         const problem = pathError(value);
-        if (problem) fail(`Манифест: «${field}»: ${problem}.`);
-        if (!files.has(value)) fail(`Манифест: «${field}» ссылается на «${value}», а его нет в файле.`);
+        if (problem) fail(zt`Манифест: «${field}»: ${problem}.`);
+        if (!files.has(value)) fail(zt`Манифест: «${field}» ссылается на «${value}», а его нет в файле.`);
         return value;
     }
 
@@ -274,52 +274,52 @@
      */
     function parseManifest(files) {
         const raw = files.get(MANIFEST_PATH);
-        if (!raw) fail('В файле нет manifest.json.');
-        if (raw.length > LIMITS.manifestBytes) fail('manifest.json больше 64 КБ.');
+        if (!raw) fail(zt('В файле нет manifest.json.'));
+        if (raw.length > LIMITS.manifestBytes) fail(zt('manifest.json больше 64 КБ.'));
         let data;
         try {
             data = JSON.parse(decodeUtf8(raw, 'manifest.json'));
         } catch (e) {
             if (e instanceof AddonFormatError) throw e;
-            fail('manifest.json — не JSON.');
+            fail(zt('manifest.json — не JSON.'));
         }
-        if (!data || typeof data !== 'object' || Array.isArray(data)) fail('manifest.json должен быть объектом.');
-        if (data.zaliAddon !== 1) fail('Манифест: нужно "zaliAddon": 1.');
+        if (!data || typeof data !== 'object' || Array.isArray(data)) fail(zt('manifest.json должен быть объектом.'));
+        if (data.zaliAddon !== 1) fail(zt('Манифест: нужно "zaliAddon": 1.'));
 
         const id = requiredText(data.id, 'id', 64);
         if (!ID_RE.test(id) || id.includes('..')) {
-            fail('Манифест: id — от 3 до 64 символов a-z, 0-9, «.», «_», «-», начинается с буквы или цифры.');
+            fail(zt('Манифест: id — от 3 до 64 символов a-z, 0-9, «.», «_», «-», начинается с буквы или цифры.'));
         }
         const name = requiredText(data.name, 'name', 64);
         const version = requiredText(data.version, 'version', 32);
-        if (!VERSION_RE.test(version)) fail('Манифест: version — например 1.0.0.');
+        if (!VERSION_RE.test(version)) fail(zt('Манифест: version — например 1.0.0.'));
         const description = optionalText(data.description, 'description', 300);
         const author = optionalText(data.author, 'author', 80);
 
         const entry = fileRef(data.entry ?? 'index.html', 'entry', files);
-        if (!['html', 'htm'].includes(extOf(entry))) fail('Манифест: entry должен быть .html.');
+        if (!['html', 'htm'].includes(extOf(entry))) fail(zt('Манифест: entry должен быть .html.'));
 
         let icon = '';
         if (data.icon !== undefined && data.icon !== null && data.icon !== '') {
             icon = fileRef(data.icon, 'icon', files);
-            if (!ICON_EXTS.includes(extOf(icon))) fail('Манифест: icon — png, svg, webp или jpeg.');
+            if (!ICON_EXTS.includes(extOf(icon))) fail(zt('Манифест: icon — png, svg, webp или jpeg.'));
         }
 
         // Фон плашки аддона на главной хаба: картинка во всю ширину плашки.
         let background = '';
         if (data.background !== undefined && data.background !== null && data.background !== '') {
             background = fileRef(data.background, 'background', files);
-            if (!ICON_EXTS.includes(extOf(background))) fail('Манифест: background — png, svg, webp или jpeg.');
-            if (files.get(background).length > LIMITS.backgroundBytes) fail('Манифест: background больше 512 КБ.');
+            if (!ICON_EXTS.includes(extOf(background))) fail(zt('Манифест: background — png, svg, webp или jpeg.'));
+            if (files.get(background).length > LIMITS.backgroundBytes) fail(zt('Манифест: background больше 512 КБ.'));
         }
 
         const permissionsRaw = data.permissions ?? [];
-        if (!Array.isArray(permissionsRaw)) fail('Манифест: permissions должен быть списком.');
+        if (!Array.isArray(permissionsRaw)) fail(zt('Манифест: permissions должен быть списком.'));
         const permissions = [];
         for (const item of permissionsRaw) {
             const key = String(item);
             if (!Object.prototype.hasOwnProperty.call(PERMISSIONS, key)) {
-                fail(`Манифест: неизвестное разрешение «${key.slice(0, 40)}». Возможно, нужно обновить приложение.`);
+                fail(zt`Манифест: неизвестное разрешение «${key.slice(0, 40)}». Возможно, нужно обновить приложение.`);
             }
             if (!permissions.includes(key)) permissions.push(key);
         }
@@ -328,51 +328,51 @@
 
         const network = [];
         if (data.network !== undefined && data.network !== null) {
-            if (!Array.isArray(data.network)) fail('Манифест: network должен быть списком хостов.');
+            if (!Array.isArray(data.network)) fail(zt('Манифест: network должен быть списком хостов.'));
             for (const item of data.network) {
                 const host = String(item || '').trim().toLowerCase();
-                if (!HOST_RE.test(host)) fail(`Манифест: «${host.slice(0, 80)}» — не имя хоста (без схемы и пути).`);
+                if (!HOST_RE.test(host)) fail(zt`Манифест: «${host.slice(0, 80)}» — не имя хоста (без схемы и пути).`);
                 if (!network.includes(host)) network.push(host);
             }
-            if (network.length > LIMITS.networkHosts) fail(`Манифест: в network больше ${LIMITS.networkHosts} хостов.`);
+            if (network.length > LIMITS.networkHosts) fail(zt`Манифест: в network больше ${LIMITS.networkHosts} хостов.`);
         }
-        if (network.length && !permissions.includes('network')) fail('Манифест: network указан без разрешения «network».');
-        if (permissions.includes('network') && !network.length) fail('Манифест: разрешение «network» без списка хостов в network.');
+        if (network.length && !permissions.includes('network')) fail(zt('Манифест: network указан без разрешения «network».'));
+        if (permissions.includes('network') && !network.length) fail(zt('Манифест: разрешение «network» без списка хостов в network.'));
         // «network.any» снимает потребность в списке: аддон ходит на любые серверы.
         // Лишний список рядом с ним не ошибка, но смысла не имеет.
 
         let backend = null;
         if (data.backend !== undefined && data.backend !== null) {
             const b = data.backend;
-            if (typeof b !== 'object' || Array.isArray(b)) fail('Манифест: backend должен быть объектом.');
-            if (b.type !== 'process') fail('Манифест: backend.type — только "process".');
-            if (!permissions.includes('process')) fail('Манифест: backend без разрешения «process».');
+            if (typeof b !== 'object' || Array.isArray(b)) fail(zt('Манифест: backend должен быть объектом.'));
+            if (b.type !== 'process') fail(zt('Манифест: backend.type — только "process".'));
+            if (!permissions.includes('process')) fail(zt('Манифест: backend без разрешения «process».'));
             const commandsRaw = b.commands;
             if (!commandsRaw || typeof commandsRaw !== 'object' || Array.isArray(commandsRaw)) {
-                fail('Манифест: backend.commands — объект «платформа → путь».');
+                fail(zt('Манифест: backend.commands — объект «платформа → путь».'));
             }
             /** @type {Record<string, string>} */
             const commands = {};
             for (const [platform, path] of Object.entries(commandsRaw)) {
                 if (!BACKEND_PLATFORMS.includes(platform)) {
-                    fail(`Манифест: платформа «${platform.slice(0, 40)}» в backend.commands не поддерживается.`);
+                    fail(zt`Манифест: платформа «${platform.slice(0, 40)}» в backend.commands не поддерживается.`);
                 }
                 commands[platform] = fileRef(path, `backend.commands.${platform}`, files);
             }
-            if (!Object.keys(commands).length) fail('Манифест: backend.commands пуст.');
+            if (!Object.keys(commands).length) fail(zt('Манифест: backend.commands пуст.'));
             const argsRaw = b.args ?? [];
             if (!Array.isArray(argsRaw) || argsRaw.length > LIMITS.backendArgs) {
-                fail(`Манифест: backend.args — список до ${LIMITS.backendArgs} строк.`);
+                fail(zt`Манифест: backend.args — список до ${LIMITS.backendArgs} строк.`);
             }
             const args = argsRaw.map((arg, i) => {
                 if (typeof arg !== 'string' || arg.length > 256 || arg.includes('\u0000')) {
-                    fail(`Манифест: backend.args[${i}] — строка до 256 символов.`);
+                    fail(zt`Манифест: backend.args[${i}] — строка до 256 символов.`);
                 }
                 return arg;
             });
             backend = { type: 'process', commands, args };
         }
-        if (permissions.includes('process') && !backend) fail('Манифест: разрешение «process» без backend.');
+        if (permissions.includes('process') && !backend) fail(zt('Манифест: разрешение «process» без backend.'));
 
         return { zaliAddon: 1, id, name, version, description, author, entry, icon, background, permissions, network, backend };
     }
@@ -496,15 +496,15 @@
     function readSignature(files) {
         const raw = files.get(SIGNATURE_PATH);
         if (!raw) return null;
-        if (raw.length > LIMITS.signatureBytes) fail('zali-signature.json больше 16 КБ.');
+        if (raw.length > LIMITS.signatureBytes) fail(zt('zali-signature.json больше 16 КБ.'));
         let data;
         try {
             data = JSON.parse(decodeUtf8(raw, SIGNATURE_PATH));
         } catch (e) {
             if (e instanceof AddonFormatError) throw e;
-            fail('zali-signature.json — не JSON.');
+            fail(zt('zali-signature.json — не JSON.'));
         }
-        if (!data || typeof data !== 'object' || Array.isArray(data)) fail('zali-signature.json должен быть объектом.');
+        if (!data || typeof data !== 'object' || Array.isArray(data)) fail(zt('zali-signature.json должен быть объектом.'));
         return data;
     }
 
@@ -534,16 +534,16 @@
         }
         if (!sig) return { state: 'none' };
         const invalid = (reason) => ({ state: 'invalid', reason, kind: String(sig.kind || ''), owner: String(sig.owner || '') });
-        if (sig.zaliSignature !== SIGNATURE_VERSION) return invalid('неизвестная версия подписи');
-        if (sig.alg !== 'ES256') return invalid('неизвестный алгоритм подписи');
+        if (sig.zaliSignature !== SIGNATURE_VERSION) return invalid(zt('неизвестная версия подписи'));
+        if (sig.alg !== 'ES256') return invalid(zt('неизвестный алгоритм подписи'));
         const kind = String(sig.kind || '');
-        if (kind !== 'self' && kind !== 'official') return invalid('неизвестный вид подписи');
-        if (sig.id !== manifest.id) return invalid('подпись выдана другому аддону');
-        if (sig.version !== manifest.version) return invalid('подпись выдана для другой версии');
+        if (kind !== 'self' && kind !== 'official') return invalid(zt('неизвестный вид подписи'));
+        if (sig.id !== manifest.id) return invalid(zt('подпись выдана другому аддону'));
+        if (sig.version !== manifest.version) return invalid(zt('подпись выдана для другой версии'));
         const owner = String(sig.owner || '');
-        if (!owner || owner.length > 64) return invalid('в подписи нет автора');
+        if (!owner || owner.length > 64) return invalid(zt('в подписи нет автора'));
         const digest = await contentDigest(files);
-        if (sig.digest !== digest) return invalid('файл изменён после подписания');
+        if (sig.digest !== digest) return invalid(zt('файл изменён после подписания'));
 
         let publicKeyBytes;
         let signatureBytes;
@@ -551,17 +551,17 @@
             publicKeyBytes = bytesFromBase64(sig.publicKey);
             signatureBytes = bytesFromBase64(sig.signature);
         } catch (e) {
-            return invalid('подпись повреждена');
+            return invalid(zt('подпись повреждена'));
         }
         const fingerprint = await sha256Hex(publicKeyBytes);
 
         if (kind === 'official') {
-            if (sig.publicKey !== OFFICIAL_PUBLIC_KEY) return invalid('подпись сделана не официальным ключом');
+            if (sig.publicKey !== OFFICIAL_PUBLIC_KEY) return invalid(zt('подпись сделана не официальным ключом'));
         } else if (!keys.selfPublicKey || sig.publicKey !== keys.selfPublicKey) {
-            return { state: 'unverified', kind, owner, fingerprint, signedAt: Number(sig.signedAt) || 0, reason: keys.selfPublicKey ? 'файл подписан ключом другого сервера' : 'ключ проверки подписей недоступен' };
+            return { state: 'unverified', kind, owner, fingerprint, signedAt: Number(sig.signedAt) || 0, reason: keys.selfPublicKey ? zt('файл подписан ключом другого сервера') : zt('ключ проверки подписей недоступен') };
         }
         const subtle = globalThis.crypto?.subtle;
-        if (!subtle) return { state: 'unverified', kind, owner, fingerprint, reason: 'проверка подписей недоступна в этом окружении' };
+        if (!subtle) return { state: 'unverified', kind, owner, fingerprint, reason: zt('проверка подписей недоступна в этом окружении') };
         let ok = false;
         try {
             const key = await subtle.importKey('raw', publicKeyBytes, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
@@ -570,7 +570,7 @@
         } catch (e) {
             ok = false;
         }
-        if (!ok) return invalid('подпись не сходится');
+        if (!ok) return invalid(zt('подпись не сходится'));
         return { state: kind, kind, owner, fingerprint, signedAt: Number(sig.signedAt) || 0, digest };
     }
 

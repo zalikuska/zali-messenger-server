@@ -29,6 +29,7 @@
 //!
 //! Коды и токены в лог не попадают никогда, адрес — только маской.
 
+use crate::lang::Lang;
 use crate::mail_templates;
 use hickory_resolver::TokioResolver;
 use lettre::{
@@ -739,10 +740,10 @@ fn cli_preview(dir: Option<PathBuf>) -> i32 {
         return 1;
     }
     let letters = [
-        ("link-code", mail_templates::link_code("alexander", "482915", 900)),
-        ("reset-code", mail_templates::reset_code("alexander", "730264", 900)),
-        ("email-changed", mail_templates::email_changed_notice("alexander", "alexander.new@example.org")),
-        ("password-reset", mail_templates::password_reset_notice("alexander")),
+        ("link-code", mail_templates::link_code(Lang::Ru, "alexander", "482915", 900)),
+        ("reset-code", mail_templates::reset_code(Lang::Ru, "alexander", "730264", 900)),
+        ("email-changed", mail_templates::email_changed_notice(Lang::Ru, "alexander", "alexander.new@example.org")),
+        ("password-reset", mail_templates::password_reset_notice(Lang::Ru, "alexander")),
         ("test", mail_templates::test_letter("123456")),
     ];
     for (name, letter) in letters {

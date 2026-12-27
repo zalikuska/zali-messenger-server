@@ -34,9 +34,9 @@ ZaliMixin(ZaliInterface, class {
             <div class="media-sheet-scrim" data-media-act="close"></div>
             <section class="media-sheet" role="dialog" aria-modal="true" aria-labelledby="mediaSheetTitle">
                 <header class="media-sheet-head">
-                    <h2 class="media-sheet-title" id="mediaSheetTitle">Фото и видео</h2>
-                    <button class="media-sheet-link" type="button" data-media-act="system">Альбомы</button>
-                    <button class="media-sheet-close" type="button" data-media-act="close" aria-label="Закрыть">${this.uiIcon('close')}</button>
+                    <h2 class="media-sheet-title" id="mediaSheetTitle">${zt`Фото и видео`}</h2>
+                    <button class="media-sheet-link" type="button" data-media-act="system">${zt`Альбомы`}</button>
+                    <button class="media-sheet-close" type="button" data-media-act="close" aria-label="${zt`Закрыть`}">${this.uiIcon('close')}</button>
                 </header>
                 <div class="media-sheet-body" id="mediaSheetBody"></div>
                 <footer class="media-sheet-foot" id="mediaSheetFoot" hidden>
@@ -117,7 +117,7 @@ ZaliMixin(ZaliInterface, class {
         if (!st || !body) return;
         const tiles = [
             `<button class="media-tile media-tile-action" type="button" data-media-act="camera">
-                ${this.uiIcon('camera')}<span>Камера</span>
+                ${this.uiIcon('camera')}<span>${zt`Камера`}</span>
             </button>`,
         ];
         // Пока список в пути — тишина: только камера (гайдлайны §2 п. 3).
@@ -125,26 +125,26 @@ ZaliMixin(ZaliInterface, class {
             const denied = st.asked;
             tiles.push(`<div class="media-sheet-ask">
                 <p>${denied
-                    ? 'Доступ к фото выключен в настройках Android. Включите его, чтобы выбирать фото здесь.'
-                    : 'Разрешите доступ к фото, чтобы выбирать их прямо здесь.'}</p>
+                    ? zt('Доступ к фото выключен в настройках Android. Включите его, чтобы выбирать фото здесь.')
+                    : zt('Разрешите доступ к фото, чтобы выбирать их прямо здесь.')}</p>
                 <button class="media-sheet-ask-btn" type="button" data-media-act="${denied ? 'settings' : 'access'}">
-                    ${denied ? 'Открыть настройки' : 'Разрешить'}
+                    ${denied ? zt('Открыть настройки') : zt('Разрешить')}
                 </button>
             </div>`);
         } else if (st.loaded && st.access === 'partial') {
             tiles.push(`<button class="media-tile media-tile-action" type="button" data-media-act="access">
-                ${this.uiIcon('plus')}<span>Выбрать ещё</span>
+                ${this.uiIcon('plus')}<span>${zt`Выбрать ещё`}</span>
             </button>`);
         }
         // Не-медиа (документы, архивы, .tgs) Photo Picker не покажет, поэтому плитка
         // открывает файловый менеджер (#anyFileInput без accept).
         tiles.push(`<button class="media-tile media-tile-action" type="button" data-media-act="file">
-            ${this.uiIcon('paperclip')}<span>Файл</span>
+            ${this.uiIcon('paperclip')}<span>${zt`Файл`}</span>
         </button>`);
         for (const item of st.items) tiles.push(this.mediaSheetTileHTML(item));
         let html = `<div class="media-sheet-grid">${tiles.join('')}</div>`;
         if (st.loaded && st.access !== 'none' && st.items.length === 0) {
-            html += '<p class="media-sheet-empty">В галерее пока нет фото и видео.</p>';
+            html += `<p class="media-sheet-empty">${zt`В галерее пока нет фото и видео.`}</p>`;
         }
         this.setHTMLIfChanged(body, html);
         this.updateMediaSheetSelection();
@@ -155,7 +155,7 @@ ZaliMixin(ZaliInterface, class {
         const duration = video && Number(item.durationMs) > 0
             ? `<span class="media-tile-dur">${this.esc(this.formatMediaDuration(item.durationMs))}</span>`
             : '';
-        const label = video ? 'Видео' : 'Фото';
+        const label = video ? zt('Видео') : zt('Фото');
         return `<button class="media-tile" type="button" data-media-act="toggle" data-media-id="${this.esc(String(item.id || ''))}" aria-pressed="false" aria-label="${this.esc(label)}">
             <img src="${this.esc(String(item.thumb || ''))}" alt="" loading="lazy" decoding="async" draggable="false">
             ${duration}
@@ -199,7 +199,7 @@ ZaliMixin(ZaliInterface, class {
         const count = st.selected.length;
         if (foot) foot.hidden = count === 0;
         if (button) {
-            const text = st.busy ? 'Прикрепляем…' : `Прикрепить ${count}`;
+            const text = st.busy ? zt('Прикрепляем…') : zt`Прикрепить ${count}`;
             if (button.textContent !== text) button.textContent = text;
             button.disabled = st.busy;
         }
@@ -232,7 +232,7 @@ ZaliMixin(ZaliInterface, class {
             this.closeMediaSheet();
             await this.handleFiles(files);
         } catch (e) {
-            this.addLogEntry?.({ type: 'WARN', msg: `Галерея: не удалось прочитать файл (${e?.message || e})`, ts: new Date().toLocaleTimeString() });
+            this.addLogEntry?.({ type: 'WARN', msg: zt`Галерея: не удалось прочитать файл (${e?.message || e})`, ts: new Date().toLocaleTimeString() });
             if (this._mediaSheet === st) {
                 st.busy = false;
                 this.updateMediaSheetSelection();

@@ -260,12 +260,12 @@ pub(crate) fn notification_body(text: &str, attachment_count: usize) -> String {
         return trimmed.chars().take(180).collect();
     }
     if attachment_count == 1 {
-        return "Вложение".to_string();
+        return super::l10n::l("Вложение", "Attachment").to_string();
     }
     if attachment_count > 1 {
-        return format!("Вложения: {}", attachment_count);
+        return format!("{}: {}", super::l10n::l("Вложения", "Attachments"), attachment_count);
     }
-    "Новое сообщение".to_string()
+    super::l10n::l("Новое сообщение", "New message").to_string()
 }
 
 pub(crate) fn show_message_notification(rendered: &Value, current_username: &str) {
@@ -304,7 +304,7 @@ pub(crate) fn show_message_notification(rendered: &Value, current_username: &str
     let title = if let Some(title) = ready_title {
         title.to_string()
     } else if has_channel {
-        format!("{} в канале", sender)
+        format!("{} {}", sender, super::l10n::l("в канале", "in a channel"))
     } else {
         sender.to_string()
     };

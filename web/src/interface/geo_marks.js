@@ -43,17 +43,17 @@ const GEO_MARK_MUTE_KEY = 'zali_geo_mark_mute_v1';
 const GEO_REPEAT_HOLD_MS = 60 * 60 * 1000;
 const GEO_REPEATS = ['daily', 'weekdays', 'weekly', 'monthly'];
 const GEO_REPEAT_OPTIONS = [
-    { label: 'Нет', value: null },
-    { label: 'День', value: 'daily' },
-    { label: 'Будни', value: 'weekdays' },
-    { label: 'Неделя', value: 'weekly' },
-    { label: 'Месяц', value: 'monthly' },
+    { label: zt('Нет'), value: null },
+    { label: zt('День'), value: 'daily' },
+    { label: zt('Будни'), value: 'weekdays' },
+    { label: zt('Неделя'), value: 'weekly' },
+    { label: zt('Месяц'), value: 'monthly' },
 ];
 const GEO_REMIND_OPTIONS = [
-    { label: 'Нет', min: null },
-    { label: '15 мин', min: 15 },
-    { label: '1 час', min: 60 },
-    { label: 'За день', min: 1440 },
+    { label: zt('Нет'), min: null },
+    { label: zt('15 мин'), min: 15 },
+    { label: zt('1 час'), min: 60 },
+    { label: zt('За день'), min: 1440 },
 ];
 
 ZaliMixin(ZaliInterface, class {
@@ -132,7 +132,7 @@ ZaliMixin(ZaliInterface, class {
                 author: item.author,
                 mine,
                 createdAt: Number(item.createdAt) || 0,
-                title: String(value.title || '').slice(0, GEO_MARK_TITLE_MAX) || 'Метка',
+                title: String(value.title || '').slice(0, GEO_MARK_TITLE_MAX) || zt('Метка'),
                 lat: value.lat,
                 lon: value.lon,
                 eventAt: Number.isFinite(value.eventAt) ? value.eventAt : null,
@@ -185,7 +185,7 @@ ZaliMixin(ZaliInterface, class {
     async geoMarkBlobs(circleId, payload) {
         const me = this.myName();
         const own = await this.geoEncryptSelf(circleId, payload);
-        if (!own) throw new Error('На этом устройстве нет ключа аккаунта — метку не зашифровать. Войдите заново.');
+        if (!own) throw new Error(zt('На этом устройстве нет ключа аккаунта — метку не зашифровать. Войдите заново.'));
         const blobs = { [me]: own };
         const skipped = [];
         if (circleId) {
@@ -208,7 +208,7 @@ ZaliMixin(ZaliInterface, class {
 
     async geoCreateMark({ circleId = null, ...fields }) {
         const payload = this.geoMarkPayload(fields);
-        if (!payload.title) throw new Error('Назовите метку.');
+        if (!payload.title) throw new Error(zt('Назовите метку.'));
         const { blobs, skipped } = await this.geoMarkBlobs(circleId, payload);
         const res = await this.geoApi('/api/geo/marks', {
             method: 'POST',
@@ -220,9 +220,9 @@ ZaliMixin(ZaliInterface, class {
 
     async geoUpdateMark(id, fields) {
         const mark = this.geo?.marks?.get(id);
-        if (!mark) throw new Error('Метка не найдена.');
+        if (!mark) throw new Error(zt('Метка не найдена.'));
         const payload = this.geoMarkPayload({ ...mark, ...fields });
-        if (!payload.title) throw new Error('Назовите метку.');
+        if (!payload.title) throw new Error(zt('Назовите метку.'));
         const { blobs, skipped } = await this.geoMarkBlobs(mark.circleId, payload);
         await this.geoApi(`/api/geo/marks/${encodeURIComponent(id)}`, {
             method: 'PUT',
@@ -324,12 +324,12 @@ ZaliMixin(ZaliInterface, class {
     /** «каждый день в 19:00», «по средам в 19:00», «каждый месяц 5-го в 19:00». */
     geoRepeatLabel(mark) {
         const d = new Date(mark.eventAt);
-        const time = d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+        const time = d.toLocaleTimeString(ZaliI18n.locale, { hour: '2-digit', minute: '2-digit' });
         switch (mark.repeat) {
-            case 'daily': return `каждый день в ${time}`;
-            case 'weekdays': return `по будням в ${time}`;
-            case 'weekly': return `${['по воскресеньям', 'по понедельникам', 'по вторникам', 'по средам', 'по четвергам', 'по пятницам', 'по субботам'][d.getDay()]} в ${time}`;
-            case 'monthly': return `каждый месяц ${d.getDate()}-го в ${time}`;
+            case 'daily': return zt`каждый день в ${time}`;
+            case 'weekdays': return zt`по будням в ${time}`;
+            case 'weekly': return zt`${[zt('по воскресеньям'), zt('по понедельникам'), zt('по вторникам'), zt('по средам'), zt('по четвергам'), zt('по пятницам'), zt('по субботам')][d.getDay()]} в ${time}`;
+            case 'monthly': return zt`каждый месяц ${d.getDate()}-го в ${time}`;
             default: return '';
         }
     }
@@ -339,14 +339,14 @@ ZaliMixin(ZaliInterface, class {
         // До события — вверх (14:59 осталось → «15 мин», как на карте минуту назад), после — вниз.
         const raw = Math.abs(ms) / 60000;
         const totalMin = up && raw >= 1 ? Math.ceil(raw) : Math.floor(raw);
-        if (totalMin < 1) return 'меньше минуты';
-        if (totalMin < 60) return `${totalMin} мин`;
+        if (totalMin < 1) return zt('меньше минуты');
+        if (totalMin < 60) return zt`${totalMin} мин`;
         const h = Math.floor(totalMin / 60);
         const m = totalMin % 60;
-        if (h < 24) return m ? `${h} ч ${m} мин` : `${h} ч`;
+        if (h < 24) return m ? zt`${h} ч ${m} мин` : zt`${h} ч`;
         const d = Math.floor(h / 24);
         const hh = h % 24;
-        return hh ? `${d} д ${hh} ч` : `${d} д`;
+        return hh ? zt`${d} д ${hh} ч` : zt`${d} д`;
     }
 
     /** Подпись отсчёта на карте и в списке: «через 1 ч 20 мин» / «идёт 15 мин» / null. */
@@ -354,32 +354,32 @@ ZaliMixin(ZaliInterface, class {
         const at = this.geoEventAt(mark, now);
         if (!at) return null;
         const diff = at - now;
-        if (diff > 0) return { text: `через ${this.geoSpan(diff, { up: true })}`, soon: diff <= 60 * 60 * 1000, past: false };
-        return { text: `началось ${this.geoSpan(diff)} назад`, soon: false, past: true };
+        if (diff > 0) return { text: zt`через ${this.geoSpan(diff, { up: true })}`, soon: diff <= 60 * 60 * 1000, past: false };
+        return { text: zt`началось ${this.geoSpan(diff)} назад`, soon: false, past: true };
     }
 
     geoEventLabel(eventAt) {
         const d = new Date(Number(eventAt));
         const now = new Date();
-        const time = d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+        const time = d.toLocaleTimeString(ZaliI18n.locale, { hour: '2-digit', minute: '2-digit' });
         const tomorrow = new Date(now);
         tomorrow.setDate(now.getDate() + 1);
-        if (d.toDateString() === now.toDateString()) return `сегодня в ${time}`;
-        if (d.toDateString() === tomorrow.toDateString()) return `завтра в ${time}`;
-        return `${d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })}, ${time}`;
+        if (d.toDateString() === now.toDateString()) return zt`сегодня в ${time}`;
+        if (d.toDateString() === tomorrow.toDateString()) return zt`завтра в ${time}`;
+        return `${d.toLocaleDateString(ZaliI18n.locale, { day: 'numeric', month: 'long' })}, ${time}`;
     }
 
     /** Подсказка под выбором повтора: «Каждый день в 19:00, ближайшее — завтра в 19:00». */
     geoRepeatHint(repeat, at) {
         const mark = { eventAt: at, repeat };
         const next = this.geoEventAt(mark);
-        return `${this.geoRepeatLabel(mark).replace(/^./, c => c.toUpperCase())}, ближайшее — ${this.geoEventLabel(next)}.`;
+        return zt`${this.geoRepeatLabel(mark).replace(/^./, c => c.toUpperCase())}, ближайшее — ${this.geoEventLabel(next)}.`;
     }
 
     geoDistanceLabel(meters) {
-        if (meters < 1000) return `${Math.round(meters / 10) * 10} м`;
+        if (meters < 1000) return zt`${Math.round(meters / 10) * 10} м`;
         const km = meters / 1000;
-        return `${km < 10 ? km.toFixed(1).replace('.', ',') : Math.round(km)} км`;
+        return zt`${km < 10 ? km.toFixed(1).replace('.', ',') : Math.round(km)} км`;
     }
 
     // ---- Напоминания ---------------------------------------------------------------------
@@ -486,15 +486,15 @@ ZaliMixin(ZaliInterface, class {
             let text;
             if (r.kind === 'pre') {
                 const left = r.start - Date.now();
-                title = `«${mark.title}» ${left > 0 ? `через ${this.geoSpan(left, { up: true })}` : 'скоро'}`;
-                text = dist === null ? `Начало ${this.geoEventLabel(r.start)}.`
-                    : (there ? 'Вы уже на месте.' : `Вы в ${this.geoDistanceLabel(dist)} от места — пора выходить.`);
+                title = `«${mark.title}» ${left > 0 ? zt`через ${this.geoSpan(left, { up: true })}` : zt('скоро')}`;
+                text = dist === null ? zt`Начало ${this.geoEventLabel(r.start)}.`
+                    : (there ? zt('Вы уже на месте.') : zt`Вы в ${this.geoDistanceLabel(dist)} от места — пора выходить.`);
             } else {
                 // В момент начала — только если человек не на месте (или где он, неизвестно, но
                 // напоминание «за N минут» он мог пропустить).
                 if (there) continue;
-                title = `«${mark.title}» начинается`;
-                text = dist === null ? 'Место отмечено на карте.' : `А вы в ${this.geoDistanceLabel(dist)} от места.`;
+                title = zt`«${mark.title}» начинается`;
+                text = dist === null ? zt('Место отмечено на карте.') : zt`А вы в ${this.geoDistanceLabel(dist)} от места.`;
             }
             this.geoPresentReminder(mark, title, text);
         }
@@ -545,12 +545,12 @@ ZaliMixin(ZaliInterface, class {
         };
         if (state.circleId && !circles.some(c => c.id === state.circleId)) state.circleId = null;
         const where = mark
-            ? `<p class="gm-dialog-where">${this.esc(mark.circleId ? `Видна кругу «${this.geoCircleTitle(this.geoCircle(mark.circleId))}»` : 'Видна только вам')}</p>`
+            ? `<p class="gm-dialog-where">${this.esc(mark.circleId ? zt`Видна кругу «${this.geoCircleTitle(this.geoCircle(mark.circleId))}»` : zt('Видна только вам'))}</p>`
             : `<label class="coin-transfer-field">
-                    <span>Кто видит</span>
+                    <span>${zt`Кто видит`}</span>
                     <select data-geo-field="circle">
-                        <option value="">Только я</option>
-                        ${circles.map(c => `<option value="${this.esc(c.id)}"${state.circleId === c.id ? ' selected' : ''}>${this.esc(c.kind === 'personal' ? `Я и ${this.geoCircleTitle(c)}` : `Круг «${this.geoCircleTitle(c)}»`)}</option>`).join('')}
+                        <option value="">${zt`Только я`}</option>
+                        ${circles.map(c => `<option value="${this.esc(c.id)}"${state.circleId === c.id ? ' selected' : ''}>${this.esc(c.kind === 'personal' ? zt`Я и ${this.geoCircleTitle(c)}` : zt`Круг «${this.geoCircleTitle(c)}»`)}</option>`).join('')}
                     </select>
                </label>`;
         const overlay = document.createElement('div');
@@ -558,26 +558,26 @@ ZaliMixin(ZaliInterface, class {
         overlay.innerHTML = `
             <div class="coin-transfer-box" role="dialog" aria-modal="true" aria-labelledby="geoMarkTitle">
                 <div class="coin-transfer-head">
-                    <h2 id="geoMarkTitle">${mark ? 'Метка' : 'Новая метка'}</h2>
-                    <button class="avatar-crop-close" type="button" data-geo-dialog="close" aria-label="Закрыть">×</button>
+                    <h2 id="geoMarkTitle">${mark ? zt('Метка') : zt('Новая метка')}</h2>
+                    <button class="avatar-crop-close" type="button" data-geo-dialog="close" aria-label="${zt`Закрыть`}">×</button>
                 </div>
                 <label class="coin-transfer-field">
-                    <span>Название</span>
-                    <input type="text" maxlength="${this.esc(String(GEO_MARK_TITLE_MAX))}" placeholder="Например, Встреча у фонтана" data-geo-field="title" autocomplete="off" value="${this.esc(mark?.title || '')}">
+                    <span>${zt`Название`}</span>
+                    <input type="text" maxlength="${this.esc(String(GEO_MARK_TITLE_MAX))}" placeholder="${zt`Например, Встреча у фонтана`}" data-geo-field="title" autocomplete="off" value="${this.esc(mark?.title || '')}">
                 </label>
                 ${where}
                 <label class="gm-check">
                     <input type="checkbox" data-geo-field="event"${state.withEvent ? ' checked' : ''}>
-                    <span>Событие ко времени — отсчёт на карте</span>
+                    <span>${zt`Событие ко времени — отсчёт на карте`}</span>
                 </label>
                 <div class="gm-event" data-geo-event${state.withEvent ? '' : ' hidden'}>
                     <label class="coin-transfer-field">
-                        <span>Начало</span>
+                        <span>${zt`Начало`}</span>
                         <input type="datetime-local" data-geo-field="at" value="${this.esc(this.geoLocalInputValue(mark?.eventAt || defaultAt))}">
                     </label>
                     <div class="gm-remind">
-                        <span class="gm-remind-label">Повторять</span>
-                        <div class="tr-seg gm-remind-seg gm-repeat-seg" role="radiogroup" aria-label="Повторять">
+                        <span class="gm-remind-label">${zt`Повторять`}</span>
+                        <div class="tr-seg gm-remind-seg gm-repeat-seg" role="radiogroup" aria-label="${zt`Повторять`}">
                             ${GEO_REPEAT_OPTIONS.map(o => {
                                 const on = (state.repeat ?? null) === o.value;
                                 return `<button type="button" role="radio" class="${on ? 'is-active' : ''}" aria-checked="${on ? 'true' : 'false'}" data-geo-repeat="${this.esc(String(o.value))}">${this.esc(o.label)}</button>`;
@@ -585,8 +585,8 @@ ZaliMixin(ZaliInterface, class {
                         </div>
                     </div>
                     <div class="gm-remind">
-                        <span class="gm-remind-label">Напомнить</span>
-                        <div class="tr-seg gm-remind-seg" role="radiogroup" aria-label="Напомнить">
+                        <span class="gm-remind-label">${zt`Напомнить`}</span>
+                        <div class="tr-seg gm-remind-seg" role="radiogroup" aria-label="${zt`Напомнить`}">
                             ${GEO_REMIND_OPTIONS.map(o => {
                                 const on = (state.remindMin ?? null) === o.min;
                                 return `<button type="button" role="radio" class="${on ? 'is-active' : ''}" aria-checked="${on ? 'true' : 'false'}" data-geo-remind="${this.esc(String(o.min))}">${this.esc(o.label)}</button>`;
@@ -594,12 +594,12 @@ ZaliMixin(ZaliInterface, class {
                         </div>
                     </div>
                     <p class="gm-dialog-hint" data-geo-repeat-hint${state.repeat ? '' : ' hidden'}>${this.esc(state.repeat ? this.geoRepeatHint(state.repeat, mark?.eventAt || defaultAt) : '')}</p>
-                    <p class="gm-dialog-hint">Напоминание приходит каждому, кто видит метку, пока приложение открыто. Если к началу вы дальше 200 м от места — придёт ещё одно.</p>
+                    <p class="gm-dialog-hint">${zt`Напоминание приходит каждому, кто видит метку, пока приложение открыто. Если к началу вы дальше 200 м от места — придёт ещё одно.`}</p>
                 </div>
                 <p class="coin-transfer-status" data-geo-error role="status" hidden></p>
                 <div class="coin-transfer-actions">
-                    <button class="btn-flat" type="button" data-geo-dialog="close">Отмена</button>
-                    <button class="auth-btn primary" type="button" data-geo-dialog="submit">${mark ? 'Сохранить' : 'Поставить'}</button>
+                    <button class="btn-flat" type="button" data-geo-dialog="close">${zt`Отмена`}</button>
+                    <button class="auth-btn primary" type="button" data-geo-dialog="submit">${mark ? zt('Сохранить') : zt('Поставить')}</button>
                 </div>
             </div>`;
         host.appendChild(overlay);
@@ -664,7 +664,7 @@ ZaliMixin(ZaliInterface, class {
             const eventAt = state.withEvent ? new Date(atInput.value).getTime() : null;
             // Повторяющемуся событию первое начало в прошлом не мешает: отсчёт идёт до следующего.
             if (state.withEvent && (!Number.isFinite(eventAt) || (eventAt <= Date.now() && !state.repeat))) {
-                showError('Время события уже прошло — выберите будущее.');
+                showError(zt('Время события уже прошло — выберите будущее.'));
                 return;
             }
             submit.disabled = true;
@@ -681,7 +681,7 @@ ZaliMixin(ZaliInterface, class {
                 }
                 this.closeGeoCircleDialog();
                 if (res?.skipped?.length) {
-                    this.showToast?.({ title: 'Карта', text: `Метку не увидят: ${res.skipped.join(', ')} — нет ключа переписки. Она дойдёт, когда ключ появится.` });
+                    this.showToast?.({ title: zt('Карта'), text: zt`Метку не увидят: ${res.skipped.join(', ')} — нет ключа переписки. Она дойдёт, когда ключ появится.` });
                 }
             } catch (err) {
                 showError(String(err?.message || err));
@@ -750,19 +750,19 @@ ZaliMixin(ZaliInterface, class {
             const open = geo.selectedMark === mark.id;
             const cd = this.geoCountdown(mark, now);
             const circle = mark.circleId ? this.geoCircle(mark.circleId) : null;
-            const whose = mark.circleId ? `${mark.mine ? 'вы' : mark.author} · ${this.geoCircleTitle(circle)}` : 'только вы';
+            const whose = mark.circleId ? `${mark.mine ? zt('вы') : mark.author} · ${this.geoCircleTitle(circle)}` : zt('только вы');
             const when = mark.eventAt
                 ? `${mark.repeat ? this.geoRepeatLabel(mark) : this.geoEventLabel(mark.eventAt)} · ${cd.text}` : whose;
             const canDelete = mark.mine || (circle && circle.owner === me);
             const isMuted = muted.has(mark.id);
             const remind = mark.eventAt && mark.remindMin !== null
-                ? (isMuted ? 'вам не напомним' : `напомним за ${this.geoSpan(mark.remindMin * 60000)}`) : '';
+                ? (isMuted ? zt('вам не напомним') : zt`напомним за ${this.geoSpan(mark.remindMin * 60000)}`) : '';
             const details = open ? `
                 <div class="gm-mark-info">${this.esc([mark.eventAt ? whose : '', remind].filter(Boolean).join(' · ') || whose)}</div>
                 <div class="gm-circle-actions">
-                    ${mark.mine ? '<button class="btn-flat gm-btn" type="button" data-geo-act="mark-edit">Изменить</button>' : ''}
-                    ${mark.eventAt && mark.remindMin !== null ? `<button class="btn-flat gm-btn" type="button" data-geo-act="mark-mute">${isMuted ? 'Напоминать мне' : 'Не напоминать мне'}</button>` : ''}
-                    ${canDelete ? '<button class="btn-flat gm-btn is-danger" type="button" data-geo-act="mark-delete">Удалить</button>' : ''}
+                    ${mark.mine ? `<button class="btn-flat gm-btn" type="button" data-geo-act="mark-edit">${zt`Изменить`}</button>` : ''}
+                    ${mark.eventAt && mark.remindMin !== null ? `<button class="btn-flat gm-btn" type="button" data-geo-act="mark-mute">${isMuted ? zt('Напоминать мне') : zt('Не напоминать мне')}</button>` : ''}
+                    ${canDelete ? `<button class="btn-flat gm-btn is-danger" type="button" data-geo-act="mark-delete">${zt`Удалить`}</button>` : ''}
                 </div>` : '';
             return `
                 <div class="gm-circle gm-mark-row${open ? ' is-open' : ''}${cd?.soon ? ' is-soon' : ''}" data-geo-mark-row="${this.esc(mark.id)}">
@@ -775,12 +775,12 @@ ZaliMixin(ZaliInterface, class {
                     ${details}
                 </div>`;
         }).join('');
-        const failed = geo.marksFailed ? `<p class="gm-note">Ещё ${geo.marksFailed} не открылись: нет ключа от автора.</p>` : '';
+        const failed = geo.marksFailed ? `<p class="gm-note">${zt`Ещё ${geo.marksFailed} не открылись: нет ключа от автора.`}</p>` : '';
         const empty = !marks.length
-            ? '<p class="gm-note">Место встречи, дом, событие со временем — метку видите вы или весь круг, с отсчётом до начала.</p>' : '';
+            ? `<p class="gm-note">${zt`Место встречи, дом, событие со временем — метку видите вы или весь круг, с отсчётом до начала.`}</p>` : '';
         return `
             <div class="gm-section gm-marks">
-                <div class="gm-section-head"><h3>Метки</h3><button class="gm-link" type="button" data-geo-act="add-mark">Поставить</button></div>
+                <div class="gm-section-head"><h3>${zt`Метки`}</h3><button class="gm-link" type="button" data-geo-act="add-mark">${zt`Поставить`}</button></div>
                 ${rows}${empty}${failed}
             </div>`;
     }
@@ -897,9 +897,9 @@ ZaliMixin(ZaliInterface, class {
         const mark = this.geo?.marks?.get(id);
         if (!mark) return;
         const ok = await this.confirmAction({
-            title: `Удалить метку «${mark.title}»?`,
-            message: mark.circleId ? 'Она пропадёт с карты у всех участников круга.' : 'Она пропадёт со всех ваших устройств.',
-            confirmLabel: 'Удалить',
+            title: zt`Удалить метку «${mark.title}»?`,
+            message: mark.circleId ? zt('Она пропадёт с карты у всех участников круга.') : zt('Она пропадёт со всех ваших устройств.'),
+            confirmLabel: zt('Удалить'),
         });
         if (!ok) return;
         try { await this.geoDeleteMark(id); } catch (e) { this.geoToast(e); }

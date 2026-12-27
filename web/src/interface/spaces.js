@@ -16,13 +16,14 @@ ZaliMixin(ZaliInterface, class {
         return this.S.navMode === 'servers' && !this.inSpaceView() ? 'servers' : 'dm';
     }
 
-    /** Непрочитанное по каналам, разложенное: группы/каналы (вкладка «Чаты») и настоящие серверы. */
+    /** Непрочитанное по каналам без заглушённых: группы/каналы (вкладка «Чаты») и настоящие серверы. */
     spaceUnreadSplit() {
         const ids = (this.S.servers || []).filter(s => s?.space).map(s => `${s.id}:`);
         let spaces = 0;
         let servers = 0;
-        for (const [key, value] of Object.entries(this.S.channelUnread || {})) {
-            const n = Number(value || 0);
+        const map = this.S.channelUnread || {};
+        for (const key of Object.keys(map)) {
+            const n = this.audibleUnread(map, key);
             if (ids.some(prefix => key.startsWith(prefix))) spaces += n;
             else servers += n;
         }
@@ -156,7 +157,7 @@ ZaliMixin(ZaliInterface, class {
 
     renderSpaceProfileBody(state) {
         const server = (this.S.servers || []).find(s => s.id === state.spaceId);
-        if (!server?.space) return '<p class="ps-empty">Не найдено</p>';
+        if (!server?.space) return `<p class="ps-empty">${zt`Не найдено`}</p>`;
         const isChannel = server.space.kind === 'channel';
         const canManage = !!server.canManage;
         const handle = server.space.handle ? `@${server.space.handle}` : '';
@@ -164,29 +165,29 @@ ZaliMixin(ZaliInterface, class {
         // Поддержать канал может любой подписчик (кроме владельца — свой донат не нужен):
         // пополнение — обычный взнос в казну канала, см. treasury.js.
         const isOwner = this.normalizeMemberRole(server.myRole || server.my_role || '') === 'owner';
-        const donate = isChannel && !isOwner ? '<button class="ps-btn ps-btn-main" type="button" data-ps-action="sp-donate">Поддержать</button>' : '';
-        const invite = (server.canInvite || canManage) ? '<button class="ps-btn" type="button" data-ps-action="sp-invite">Пригласить</button>' : '';
-        const actions = [donate, canManage ? '<button class="ps-btn ps-btn-main" type="button" data-ps-action="sp-edit">Редактировать</button>' : '', invite].filter(Boolean).join('');
+        const donate = isChannel && !isOwner ? `<button class="ps-btn ps-btn-main" type="button" data-ps-action="sp-donate">${zt`Поддержать`}</button>` : '';
+        const invite = (server.canInvite || canManage) ? `<button class="ps-btn" type="button" data-ps-action="sp-invite">${zt`Пригласить`}</button>` : '';
+        const actions = [donate, canManage ? `<button class="ps-btn ps-btn-main" type="button" data-ps-action="sp-edit">${zt`Редактировать`}</button>` : '', invite].filter(Boolean).join('');
         const hero = `<div class="ps-cover">
-                <button class="ps-close" type="button" data-ps-action="close" title="Закрыть" aria-label="Закрыть профиль">×</button>
+                <button class="ps-close" type="button" data-ps-action="close" title="${zt`Закрыть`}" aria-label="${zt`Закрыть профиль`}">×</button>
             </div>
             <div class="ps-hero">
                 <div class="ps-ava">${this.renderServerAvatarHTML(server, 'avatar-img')}</div>
-                <div class="ps-name">${this.esc(server.name || 'Без названия')}</div>
-                ${handle && link ? `<button class="ps-login" type="button" data-ps-action="sp-copy-link" title="Скопировать ссылку">${state.copied ? 'Ссылка скопирована' : this.esc(handle)}</button>` : (handle ? `<div class="ps-login">${this.esc(handle)}</div>` : '')}
+                <div class="ps-name">${this.esc(server.name || zt('Без названия'))}</div>
+                ${handle && link ? `<button class="ps-login" type="button" data-ps-action="sp-copy-link" title="${zt`Скопировать ссылку`}">${state.copied ? zt('Ссылка скопирована') : this.esc(handle)}</button>` : (handle ? `<div class="ps-login">${this.esc(handle)}</div>` : '')}
                 <div class="ps-status">${this.esc(this.spaceSummary(server))}</div>
                 ${actions ? `<div class="ps-hero-actions">${actions}</div>` : ''}
             </div>`;
         const about = String(server.description || '').trim();
         const cards = [];
-        if (about) cards.push(`<section class="ps-card"><h3 class="ps-title">${isChannel ? 'О канале' : 'О группе'}</h3><p class="ps-bio">${this.esc(about)}</p></section>`);
+        if (about) cards.push(`<section class="ps-card"><h3 class="ps-title">${isChannel ? zt('О канале') : zt('О группе')}</h3><p class="ps-bio">${this.esc(about)}</p></section>`);
         const members = Array.isArray(state.members) ? state.members : [];
         if (isChannel) {
             // Администраторы канала анонимны: подписчику имена не показываем, управляющему — только число
             // и вход в настройки, где их назначают.
             const staff = members.filter(m => ['owner', 'admin'].includes(this.normalizeMemberRole(m.role)));
             if (canManage && staff.length) {
-                cards.push(`<section class="ps-card"><h3 class="ps-title">Администраторы</h3><p class="ps-bio">${staff.length} ${this.ruPlural(staff.length, 'администратор', 'администратора', 'администраторов')}. Подписчики их не видят: посты выходят от имени канала.</p><button class="ps-link-btn" type="button" data-ps-action="sp-members">Назначить администраторов</button></section>`);
+                cards.push(`<section class="ps-card"><h3 class="ps-title">${zt`Администраторы`}</h3><p class="ps-bio">${zt`${staff.length} ${this.ruPlural(staff.length, 'администратор', 'администратора', 'администраторов')}. Подписчики их не видят: посты выходят от имени канала.`}</p><button class="ps-link-btn" type="button" data-ps-action="sp-members">${zt`Назначить администраторов`}</button></section>`);
             }
         } else {
             // В группе не больше 25 участников — показываем всех.
@@ -198,8 +199,8 @@ ZaliMixin(ZaliInterface, class {
                     <span class="ps-row-body"><span class="ps-value">${this.esc(this.messageSenderLabel(name))}</span><span class="ps-hint">${this.esc(this.roleLabel(m.role))}</span></span>
                 </button>`;
                 }).join('');
-                const more = canManage ? '<button class="ps-link-btn" type="button" data-ps-action="sp-members">Управлять участниками</button>' : '';
-                cards.push(`<section class="ps-card"><h3 class="ps-title">Участники</h3>${rows}${more}</section>`);
+                const more = canManage ? `<button class="ps-link-btn" type="button" data-ps-action="sp-members">${zt`Управлять участниками`}</button>` : '';
+                cards.push(`<section class="ps-card"><h3 class="ps-title">${zt`Участники`}</h3>${rows}${more}</section>`);
             }
         }
         return `<div class="ps-scroll">${hero}<div class="ps-content">${cards.join('')}</div></div>`;
@@ -434,23 +435,23 @@ ZaliMixin(ZaliInterface, class {
 
     /** Пустая лента группы, канала или ветки: [заголовок, подсказка]. */
     spaceEmptyText(server) {
-        if (this.activeSpaceThread()) return ['Комментариев пока нет', 'Напишите первый'];
-        if (this.activeSpaceDiscussion()) return ['Пока тихо', 'Напишите первым'];
-        if (server.space.kind === 'group') return ['Сообщений пока нет', 'Вы можете быть первым'];
-        return ['Постов пока нет', server.canManage ? 'Опубликуйте первый' : 'Здесь появятся посты канала'];
+        if (this.activeSpaceThread()) return [zt('Комментариев пока нет'), zt('Напишите первый')];
+        if (this.activeSpaceDiscussion()) return [zt('Пока тихо'), zt('Напишите первым')];
+        if (server.space.kind === 'group') return [zt('Сообщений пока нет'), zt('Вы можете быть первым')];
+        return [zt('Постов пока нет'), server.canManage ? zt('Опубликуйте первый') : zt('Здесь появятся посты канала')];
     }
 
     /** Подзаголовок шапки, как в Telegram: «12 подписчиков · описание». Плашка рядом с названием его обрезала. */
     spaceHeaderSub(server) {
         const members = Number(server.memberCount || 0);
-        const words = server.space.kind === 'channel' ? ['подписчик', 'подписчика', 'подписчиков'] : ['участник', 'участника', 'участников'];
+        const words = server.space.kind === 'channel' ? [zt('подписчик'), zt('подписчика'), zt('подписчиков')] : [zt('участник'), zt('участника'), zt('участников')];
         return [members > 0 ? `${members} ${this.ruPlural(members, ...words)}` : '', String(server.description || '').trim()]
             .filter(Boolean).join(' · ');
     }
 
     /** Подпись под постом, пока комментариев нет. */
     spaceThreadEmptyHTML() {
-        return this.spaceThreadSepHTML('Комментариев пока нет');
+        return this.spaceThreadSepHTML(zt('Комментариев пока нет'));
     }
 
     /** Плашка между постом и комментариями. */
@@ -463,7 +464,7 @@ ZaliMixin(ZaliInterface, class {
         const thread = this.activeSpaceThread();
         if (!thread) return '';
         const count = this.spaceCommentsOf(this.currentServer(), thread.postId).length;
-        return count ? `${count} ${this.ruPlural(count, 'комментарий', 'комментария', 'комментариев')}` : 'Комментарии';
+        return count ? `${count} ${this.ruPlural(count, 'комментарий', 'комментария', 'комментариев')}` : zt('Комментарии');
     }
 
     /**
@@ -537,10 +538,10 @@ ZaliMixin(ZaliInterface, class {
         const faces = senders.map(name => `<span class="space-comments-ava">${this.renderAvatarHTML(name, 'avatar-img', name)}</span>`).join('');
         const label = count > 0
             ? `${count} ${this.ruPlural(count, 'комментарий', 'комментария', 'комментариев')}`
-            : 'Оставить комментарий';
+            : zt('Оставить комментарий');
         // Точка — есть непрочитанные чужие комментарии под этим постом (отметка на этом устройстве).
         const dot = this.spaceCommentsUnread(server, postId) > 0
-            ? '<span class="space-comments-dot" role="img" aria-label="Есть непрочитанные комментарии"></span>'
+            ? `<span class="space-comments-dot" role="img" aria-label="${zt`Есть непрочитанные комментарии`}"></span>`
             : '';
         return `<span class="space-comments" role="button" tabindex="0" data-space-comments="${this.esc(postId)}">${dot}<span class="space-comments-faces">${faces}</span><span class="space-comments-label">${this.esc(label)}</span><span class="space-comments-arrow" aria-hidden="true">›</span></span>`;
     }
@@ -780,9 +781,9 @@ ZaliMixin(ZaliInterface, class {
     composerSpacePlaceholder() {
         const space = this.currentServer()?.space;
         if (!space) return '';
-        if (this.activeSpaceThread()) return 'Комментарий...';
-        if (this.activeSpaceDiscussion()) return 'Сообщение...';
-        return space.kind === 'channel' ? 'Новый пост...' : '';
+        if (this.activeSpaceThread()) return zt('Комментарий...');
+        if (this.activeSpaceDiscussion()) return zt('Сообщение...');
+        return space.kind === 'channel' ? zt('Новый пост...') : '';
     }
 
     /** Ветка открыта сейчас: комментарии именно этого поста. */
@@ -808,33 +809,33 @@ ZaliMixin(ZaliInterface, class {
         const onSpace = !!info && [info.space.postChannelId, info.space.commentChannelId].includes(this.S.activeChannel);
         btn.hidden = !onSpace;
         if (!onSpace) return;
-        const label = !state ? 'Обсуждение' : (state.from ? 'К комментариям поста' : 'К постам');
+        const label = !state ? zt('Обсуждение') : (state.from ? zt('К комментариям поста') : zt('К постам'));
         btn.title = label;
         btn.setAttribute('aria-label', label);
         btn.setAttribute('aria-pressed', String(!!state));
     }
 
     spaceKindLabel(space) {
-        return space?.kind === 'channel' ? 'Канал' : 'Группа';
+        return space?.kind === 'channel' ? zt('Канал') : zt('Группа');
     }
 
     /** «Канал · 12 подписчиков» / «Группа · 3 участника». */
     spaceSummary(server) {
         const space = server.space || {};
         const n = Math.max(0, Number(server.memberCount) || 0);
-        if (space.maxMembers) return `${this.spaceKindLabel(space)} · ${n} из ${space.maxMembers}`;
+        if (space.maxMembers) return zt`${this.spaceKindLabel(space)} · ${n} из ${space.maxMembers}`;
         const word = space.kind === 'channel'
             ? this.ruPlural(n, 'подписчик', 'подписчика', 'подписчиков')
             : this.ruPlural(n, 'участник', 'участника', 'участников');
         return `${this.spaceKindLabel(space)} · ${n} ${word}`;
     }
 
-    /** Непрочитанное по всем текстовым каналам группы или канала. */
+    /** Непрочитанное по всем текстовым каналам группы или канала; заглушённые не в счёт. */
     spaceUnread(server) {
         return (server.channels || []).reduce((sum, ch) => (
             this.normalizeChannelKind(ch.kind) === 'voice'
                 ? sum
-                : sum + Number(this.S.channelUnread?.[`${server.id}:${ch.id}`] || 0)
+                : sum + this.audibleUnread(this.S.channelUnread, `${server.id}:${ch.id}`)
         ), 0);
     }
 
@@ -870,7 +871,7 @@ ZaliMixin(ZaliInterface, class {
         const summary = this.messageSummary(last);
         // Пост выходит от имени канала — без «Вы:» и без разметки.
         if (server.space.kind === 'channel') return this.plainPostText(summary);
-        const who = this.spaceSameUser(last.sender, this.myName()) ? 'Вы' : this.messageSenderLabel(last.sender);
+        const who = this.spaceSameUser(last.sender, this.myName()) ? zt('Вы') : this.messageSenderLabel(last.sender);
         return who ? `${who}: ${summary}` : summary;
     }
 
@@ -912,7 +913,7 @@ ZaliMixin(ZaliInterface, class {
                 const unread = this.spaceUnread(server);
                 const last = this.spaceLastMessage(server);
                 const pinnedAt = pins[this.spacePinKey(server.id)] || 0;
-                const name = String(server.name || '') || 'Без названия';
+                const name = String(server.name || '') || zt('Без названия');
                 const isChannel = server.space.kind === 'channel';
                 const time = last ? this.chatRowTimeLabel(last.timestamp) : '';
                 const html = () => `<div class="contact space-row${server.id === activeId ? ' active' : ''}${unread > 0 ? ' has-unread' : ''}${pinnedAt ? ' is-pinned' : ''}" data-space-id="${this.esc(server.id)}" data-space-kind="${this.esc(server.space.kind)}">
@@ -925,7 +926,7 @@ ZaliMixin(ZaliInterface, class {
                         ${time ? `<span class="contact-time">${this.esc(time)}</span>` : ''}
                         ${unread > 0 ? `<div class="badge">${unread > 99 ? '99+' : unread}</div>` : ''}
                         ${this.isSpaceMuted(server) ? this.contactMuteIndicatorHTML() : ''}
-                        <button class="contact-more" type="button" data-space-more="${this.esc(server.id)}" title="Действия" aria-label="${this.esc(`Действия: ${name}`)}" aria-haspopup="menu">${this.uiIcon('more')}</button>
+                        <button class="contact-more" type="button" data-space-more="${this.esc(server.id)}" title="${zt`Действия`}" aria-label="${this.esc(zt`Действия: ${name}`)}" aria-haspopup="menu">${this.uiIcon('more')}</button>
                     </div>
                 </div>`;
                 return {
@@ -950,7 +951,7 @@ ZaliMixin(ZaliInterface, class {
         if (this._leavingSpaceId === server.id) return;
         this.showToast?.({
             title: String(server.name || this.spaceKindLabel(server.space)),
-            text: server.space.kind === 'channel' ? 'Канал больше недоступен' : 'Группа больше недоступна',
+            text: server.space.kind === 'channel' ? zt('Канал больше недоступен') : zt('Группа больше недоступна'),
             tone: 'warn',
         });
     }
@@ -1002,7 +1003,7 @@ ZaliMixin(ZaliInterface, class {
         this._leavingSpaceId = server.id;
         try {
             const res = await this.apiFetch(this.apiRoutes.servers.membership(server.id), { method: 'DELETE' });
-            if (!res.ok && res.status !== 204) throw new Error(await this.responseErrorText(res, 'Не удалось выйти'));
+            if (!res.ok && res.status !== 204) throw new Error(await this.responseErrorText(res, zt('Не удалось выйти')));
             await this.loadServers({ silent: true });
         } finally {
             this._leavingSpaceId = '';
@@ -1055,46 +1056,46 @@ ZaliMixin(ZaliInterface, class {
         overlay.innerHTML = `
             <div class="coin-transfer-box" role="dialog" aria-modal="true" aria-labelledby="spaceCreateTitle">
                 <div class="coin-transfer-head">
-                    <h2 id="spaceCreateTitle">Новая группа или канал</h2>
-                    <button class="avatar-crop-close" type="button" data-space-close aria-label="Закрыть">×</button>
+                    <h2 id="spaceCreateTitle">${zt`Новая группа или канал`}</h2>
+                    <button class="avatar-crop-close" type="button" data-space-close aria-label="${zt`Закрыть`}">×</button>
                 </div>
-                <div class="space-kind-pick" role="radiogroup" aria-label="Что создать">
+                <div class="space-kind-pick" role="radiogroup" aria-label="${zt`Что создать`}">
                     <button type="button" class="space-kind-card is-active" role="radio" aria-checked="true" data-space-kind-pick="group">
                         <span class="space-kind-card-icon">${this.uiIcon('users')}</span>
-                        <span class="space-kind-card-title">Группа</span>
-                        <span class="space-kind-card-sub">Общий чат, пишут все участники</span>
+                        <span class="space-kind-card-title">${zt`Группа`}</span>
+                        <span class="space-kind-card-sub">${zt`Общий чат, пишут все участники`}</span>
                     </button>
                     <button type="button" class="space-kind-card" role="radio" aria-checked="false" data-space-kind-pick="channel">
                         <span class="space-kind-card-icon">${this.uiIcon('megaphone')}</span>
-                        <span class="space-kind-card-title">Канал</span>
-                        <span class="space-kind-card-sub">Пишут только админы, подписчики читают</span>
+                        <span class="space-kind-card-title">${zt`Канал`}</span>
+                        <span class="space-kind-card-sub">${zt`Пишут только админы, подписчики читают`}</span>
                     </button>
                 </div>
                 <label class="coin-transfer-field">
-                    <span>Название</span>
-                    <input type="text" id="spaceCreateName" maxlength="64" placeholder="Например, Семья" autocomplete="off" enterkeyhint="next">
+                    <span>${zt`Название`}</span>
+                    <input type="text" id="spaceCreateName" maxlength="64" placeholder="${zt`Например, Семья`}" autocomplete="off" enterkeyhint="next">
                 </label>
                 <label class="coin-transfer-field">
-                    <span>Описание <i class="space-optional">необязательно</i></span>
-                    <input type="text" id="spaceCreateDescription" maxlength="240" placeholder="О чём этот чат" autocomplete="off" enterkeyhint="next">
+                    <span>${zt`Описание`} <i class="space-optional">${zt`необязательно`}</i></span>
+                    <input type="text" id="spaceCreateDescription" maxlength="240" placeholder="${zt`О чём этот чат`}" autocomplete="off" enterkeyhint="next">
                 </label>
                 <label class="space-check" id="spaceCommentsRow" hidden>
                     <input type="checkbox" id="spaceCreateComments" checked>
-                    <span>Комментарии подписчиков</span>
+                    <span>${zt`Комментарии подписчиков`}</span>
                 </label>
                 <label class="space-check">
                     <input type="checkbox" id="spaceCreatePublic">
-                    <span>Публичная ссылка: вступить может любой</span>
+                    <span>${zt`Публичная ссылка: вступить может любой`}</span>
                 </label>
                 <label class="coin-transfer-field" id="spaceHandleRow" hidden>
-                    <span>Адрес</span>
+                    <span>${zt`Адрес`}</span>
                     <input type="text" id="spaceCreateHandle" maxlength="32" placeholder="zali_news" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="go">
                     <small class="space-handle-preview" id="spaceHandlePreview"></small>
                 </label>
                 <p class="coin-transfer-status" id="spaceCreateStatus" role="status"></p>
                 <div class="coin-transfer-actions">
-                    <button type="button" class="btn-flat" data-space-close>Отмена</button>
-                    <button type="button" class="auth-btn primary" id="spaceCreateSubmit" disabled>Создать</button>
+                    <button type="button" class="btn-flat" data-space-close>${zt`Отмена`}</button>
+                    <button type="button" class="auth-btn primary" id="spaceCreateSubmit" disabled>${zt`Создать`}</button>
                 </div>
             </div>`;
         host.appendChild(overlay);
@@ -1118,8 +1119,8 @@ ZaliMixin(ZaliInterface, class {
             const preview = $('spaceHandlePreview');
             if (isPublic) {
                 preview.textContent = handle
-                    ? (handleValid(handle) ? `…/${kind === 'channel' ? 'c/@' : 'g/'}${handle}` : '4–32 символа: латиница, цифры и «_», первая — буква')
-                    : 'Ссылка появится здесь';
+                    ? (handleValid(handle) ? `…/${kind === 'channel' ? 'c/@' : 'g/'}${handle}` : zt('4–32 символа: латиница, цифры и «_», первая — буква'))
+                    : zt('Ссылка появится здесь');
             }
             const ready = !!nameInput.value.trim() && (!isPublic || handleValid(handle));
             submitBtn.disabled = !ready;
@@ -1167,7 +1168,7 @@ ZaliMixin(ZaliInterface, class {
         const submit = async () => {
             if (submitBtn.disabled) return;
             submitBtn.disabled = true;
-            setStatus('Создаём…');
+            setStatus(zt('Создаём…'));
             const isPublic = publicBox.checked;
             const result = await this.createSpace({
                 kind,
@@ -1205,7 +1206,7 @@ ZaliMixin(ZaliInterface, class {
             if (!res.ok) {
                 let message = '';
                 try { message = (await res.json())?.error || ''; } catch (e) { /* тело не JSON */ }
-                return { ok: false, error: message || (res.status === 409 ? 'Этот адрес уже занят' : 'Не удалось создать. Попробуйте ещё раз') };
+                return { ok: false, error: message || (res.status === 409 ? zt('Этот адрес уже занят') : zt('Не удалось создать. Попробуйте ещё раз')) };
             }
             const server = await res.json();
             this.ensureServersState();
@@ -1214,7 +1215,7 @@ ZaliMixin(ZaliInterface, class {
             this.renderContacts();
             return { ok: true, server };
         } catch (e) {
-            return { ok: false, error: 'Нет связи с сервером' };
+            return { ok: false, error: zt('Нет связи с сервером') };
         }
     }
 });

@@ -43,7 +43,7 @@ ZaliMixin(ZaliInterface, class {
         // аватарка в ленте ведёт в неё. Из списка диалогов слева атрибут не ставят —
         // там клик по строке открывает чат.
         const name = String(username || '');
-        return ` data-profile-open="${this.esc(name)}" title="${this.esc(title || `Профиль: ${name}`)}"`;
+        return ` data-profile-open="${this.esc(name)}" title="${this.esc(title || zt`Профиль: ${name}`)}"`;
     }
 
     /** Пустое состояние. Одна точка правды для конструктора и для закрытия. */
@@ -88,16 +88,16 @@ ZaliMixin(ZaliInterface, class {
     /** Варианты аудитории — один список для всех трёх селекторов политики. */
     static get audienceOptions() {
         return [
-            { value: 'anyone', label: 'Любые' },
-            { value: 'contacts', label: 'Контакты' },
-            { value: 'followers', label: 'Отслеживающие' },
-            { value: 'friends', label: 'Друзья' },
+            { value: 'anyone', label: zt('Любые') },
+            { value: 'contacts', label: zt('Контакты') },
+            { value: 'followers', label: zt('Отслеживающие') },
+            { value: 'friends', label: zt('Друзья') },
         ];
     }
 
     /** То же плюс «решаю сам» — только для автоодобрения автографов. */
     static get autoApproveOptions() {
-        return ZaliInterface.audienceOptions.concat([{ value: 'nobody', label: 'Одобряю сам' }]);
+        return ZaliInterface.audienceOptions.concat([{ value: 'nobody', label: zt('Одобряю сам') }]);
     }
 
     ensureProfileState() {
@@ -112,7 +112,7 @@ ZaliMixin(ZaliInterface, class {
 
     audienceLabel(value) {
         const found = ZaliInterface.autoApproveOptions.find(option => option.value === value);
-        return found ? found.label : 'Любые';
+        return found ? found.label : zt('Любые');
     }
 
     // ------------------------------------------------------------
@@ -134,7 +134,7 @@ ZaliMixin(ZaliInterface, class {
             return;
         }
         if (!this.S.session?.token) {
-            this.addLogEntry({ type: 'WARN', msg: 'Профили доступны только после входа', ts: new Date().toLocaleTimeString() });
+            this.addLogEntry({ type: 'WARN', msg: zt('Профили доступны только после входа'), ts: new Date().toLocaleTimeString() });
             return;
         }
 
@@ -227,7 +227,7 @@ ZaliMixin(ZaliInterface, class {
                 // Профиля больше нет — кешированная карточка обязана уйти
                 // вместе с ним, иначе следующее открытие снова покажет её.
                 void this.cacheDelete('profile', String(name).trim().toLowerCase());
-                this.setProfileState({ loading: false, error: 'Пользователь не найден', data: null });
+                this.setProfileState({ loading: false, error: zt('Пользователь не найден'), data: null });
                 return;
             }
             if (!res.ok) {
@@ -238,7 +238,7 @@ ZaliMixin(ZaliInterface, class {
                     this.setProfileState({ loading: false });
                     return;
                 }
-                this.setProfileState({ loading: false, error: 'Не удалось загрузить профиль' });
+                this.setProfileState({ loading: false, error: zt('Не удалось загрузить профиль') });
                 return;
             }
             const data = await res.json();
@@ -259,7 +259,7 @@ ZaliMixin(ZaliInterface, class {
                 this.setProfileState({ loading: false });
                 return;
             }
-            this.setProfileState({ loading: false, error: 'Не удалось загрузить профиль' });
+            this.setProfileState({ loading: false, error: zt('Не удалось загрузить профиль') });
         }
     }
 
@@ -381,7 +381,7 @@ ZaliMixin(ZaliInterface, class {
             });
             if (!res.ok) {
                 const message = await res.text().catch(() => '');
-                this.setProfileState({ saving: false, error: message || 'Не удалось сохранить профиль' });
+                this.setProfileState({ saving: false, error: message || zt('Не удалось сохранить профиль') });
                 return;
             }
             const data = await res.json();
@@ -396,14 +396,14 @@ ZaliMixin(ZaliInterface, class {
                     saving: false,
                     data,
                     draft: this.profileDraftFrom(data),
-                    error: `Профиль сохранён, но ${dropped} ${this.ruPlural(dropped, 'ссылка отклонена', 'ссылки отклонены', 'ссылок отклонено')}: принимаются только http/https-адреса.`,
+                    error: zt`Профиль сохранён, но ${dropped} ${this.ruPlural(dropped, 'ссылка отклонена', 'ссылки отклонены', 'ссылок отклонено')}: принимаются только http/https-адреса.`,
                 });
                 return;
             }
             this.setProfileState({ saving: false, editing: false, data, draft: this.profileDraftFrom(data), error: '' });
-            this.addLogEntry({ type: 'SUCCESS', msg: 'Профиль сохранён', ts: new Date().toLocaleTimeString() });
+            this.addLogEntry({ type: 'SUCCESS', msg: zt('Профиль сохранён'), ts: new Date().toLocaleTimeString() });
         } catch (e) {
-            this.setProfileState({ saving: false, error: 'Не удалось сохранить профиль' });
+            this.setProfileState({ saving: false, error: zt('Не удалось сохранить профиль') });
         }
     }
 
@@ -428,7 +428,7 @@ ZaliMixin(ZaliInterface, class {
                 interactive: true,
             });
             if (!res.ok) {
-                this.setProfileState({ busy: '', error: 'Не удалось изменить подписку' });
+                this.setProfileState({ busy: '', error: zt('Не удалось изменить подписку') });
                 return;
             }
             const data = await res.json();
@@ -440,11 +440,11 @@ ZaliMixin(ZaliInterface, class {
             }
             this.addLogEntry({
                 type: 'INFO',
-                msg: following ? `Вы отписались от ${name}` : `Вы подписались на ${name}`,
+                msg: following ? zt`Вы отписались от ${name}` : zt`Вы подписались на ${name}`,
                 ts: new Date().toLocaleTimeString(),
             });
         } catch (e) {
-            this.setProfileState({ busy: '', error: 'Не удалось изменить подписку' });
+            this.setProfileState({ busy: '', error: zt('Не удалось изменить подписку') });
         }
     }
 
@@ -460,8 +460,8 @@ ZaliMixin(ZaliInterface, class {
             this.addLogEntry({
                 type: res.ok ? 'SUCCESS' : 'ERROR',
                 msg: res.ok
-                    ? (unfollow ? `Вы отписались от ${name}` : `Вы подписались на ${name}`)
-                    : `Не удалось изменить подписку на ${name}`,
+                    ? (unfollow ? zt`Вы отписались от ${name}` : zt`Вы подписались на ${name}`)
+                    : zt`Не удалось изменить подписку на ${name}`,
                 ts: new Date().toLocaleTimeString(),
             });
             if (res.ok) {
@@ -473,7 +473,7 @@ ZaliMixin(ZaliInterface, class {
             }
             if (res.ok && this.ensureProfileState().username === name) await this.refreshProfile();
         } catch (e) {
-            this.addLogEntry({ type: 'ERROR', msg: `Не удалось изменить подписку на ${name}`, ts: new Date().toLocaleTimeString() });
+            this.addLogEntry({ type: 'ERROR', msg: zt`Не удалось изменить подписку на ${name}`, ts: new Date().toLocaleTimeString() });
         }
     }
 
@@ -495,13 +495,13 @@ ZaliMixin(ZaliInterface, class {
             });
             if (!res.ok) {
                 const message = await res.text().catch(() => '');
-                this.setProfileState({ busy: '', error: message || 'Не удалось отправить заявку' });
+                this.setProfileState({ busy: '', error: message || zt('Не удалось отправить заявку') });
                 return;
             }
             const body = await res.json().catch(() => ({}));
             this.addLogEntry({
                 type: 'SUCCESS',
-                msg: body?.status === 'accepted' ? `Теперь вы друзья с ${name}` : `Заявка в друзья отправлена: ${name}`,
+                msg: body?.status === 'accepted' ? zt`Теперь вы друзья с ${name}` : zt`Заявка в друзья отправлена: ${name}`,
                 ts: new Date().toLocaleTimeString(),
             });
             this.rememberContactRelation(name, body?.status === 'accepted'
@@ -511,7 +511,7 @@ ZaliMixin(ZaliInterface, class {
             if (this.ensureProfileState().username === name) await this.refreshProfile();
             void this.loadFriendRequests();
         } catch (e) {
-            this.setProfileState({ busy: '', error: 'Не удалось отправить заявку' });
+            this.setProfileState({ busy: '', error: zt('Не удалось отправить заявку') });
         }
     }
 
@@ -526,18 +526,18 @@ ZaliMixin(ZaliInterface, class {
                 body: JSON.stringify({ action }),
             });
             if (!res.ok) {
-                this.setProfileState({ error: 'Не удалось обработать заявку' });
+                this.setProfileState({ error: zt('Не удалось обработать заявку') });
                 return;
             }
             const body = await res.json().catch(() => ({}));
             if (body?.status === 'accepted' && body?.friend) {
-                this.addLogEntry({ type: 'SUCCESS', msg: `Теперь вы друзья с ${body.friend}`, ts: new Date().toLocaleTimeString() });
+                this.addLogEntry({ type: 'SUCCESS', msg: zt`Теперь вы друзья с ${body.friend}`, ts: new Date().toLocaleTimeString() });
                 this.rememberContactRelation(body.friend, { ...this.getCachedContactRelation(body.friend), isFriend: true, friendRequest: null });
             }
             await this.loadFriendRequests();
             if (this.ensureProfileState().username) await this.refreshProfile();
         } catch (e) {
-            this.setProfileState({ error: 'Не удалось обработать заявку' });
+            this.setProfileState({ error: zt('Не удалось обработать заявку') });
         }
     }
 
@@ -585,10 +585,10 @@ ZaliMixin(ZaliInterface, class {
         const name = String(state.inviteDraft || '').trim();
         if (!name) return;
         if (name === this.myName()) {
-            this.setProfileState({ inviteStatus: 'Нельзя пригласить самого себя' });
+            this.setProfileState({ inviteStatus: zt('Нельзя пригласить самого себя') });
             return;
         }
-        this.setProfileState({ inviteStatus: 'Отправляем...' });
+        this.setProfileState({ inviteStatus: zt('Отправляем...') });
         try {
             const res = await this.apiFetch(this.apiRoutes.friends.requests, {
                 method: 'POST',
@@ -598,17 +598,17 @@ ZaliMixin(ZaliInterface, class {
             });
             if (!res.ok) {
                 const message = await res.text().catch(() => '');
-                this.setProfileState({ inviteStatus: message || 'Не удалось отправить приглашение' });
+                this.setProfileState({ inviteStatus: message || zt('Не удалось отправить приглашение') });
                 return;
             }
             const body = await res.json().catch(() => ({}));
             this.setProfileState({
                 inviteDraft: '',
-                inviteStatus: body?.status === 'accepted' ? `Теперь вы друзья с ${name}` : `Приглашение отправлено: ${name}`,
+                inviteStatus: body?.status === 'accepted' ? zt`Теперь вы друзья с ${name}` : zt`Приглашение отправлено: ${name}`,
             });
             await this.loadFriendRequests();
         } catch (e) {
-            this.setProfileState({ inviteStatus: 'Не удалось отправить приглашение' });
+            this.setProfileState({ inviteStatus: zt('Не удалось отправить приглашение') });
         }
     }
 
@@ -664,11 +664,11 @@ ZaliMixin(ZaliInterface, class {
                 body: JSON.stringify({ body }),
             });
             if (res.status === 403) {
-                this.setProfileState({ busy: '', commentError: 'Владелец закрыл комментарии для вас' });
+                this.setProfileState({ busy: '', commentError: zt('Владелец закрыл комментарии для вас') });
                 return;
             }
             if (!res.ok) {
-                this.setProfileState({ busy: '', commentError: 'Не удалось отправить комментарий' });
+                this.setProfileState({ busy: '', commentError: zt('Не удалось отправить комментарий') });
                 return;
             }
             const payload = await res.json();
@@ -679,7 +679,7 @@ ZaliMixin(ZaliInterface, class {
                 comments: Array.isArray(payload?.comments) ? payload.comments : state.comments,
             });
         } catch (e) {
-            this.setProfileState({ busy: '', commentError: 'Не удалось отправить комментарий' });
+            this.setProfileState({ busy: '', commentError: zt('Не удалось отправить комментарий') });
         }
     }
 
@@ -715,13 +715,13 @@ ZaliMixin(ZaliInterface, class {
         const state = this.ensureProfileState();
 
         if (type === 'friend_request') {
-            this.addLogEntry({ type: 'INFO', msg: `Заявка в друзья от ${from}`, ts: new Date().toLocaleTimeString() });
+            this.addLogEntry({ type: 'INFO', msg: zt`Заявка в друзья от ${from}`, ts: new Date().toLocaleTimeString() });
             void this.loadFriendRequests();
         } else if (type === 'friend_accepted') {
-            this.addLogEntry({ type: 'SUCCESS', msg: `${from} теперь ваш друг`, ts: new Date().toLocaleTimeString() });
+            this.addLogEntry({ type: 'SUCCESS', msg: zt`${from} теперь ваш друг`, ts: new Date().toLocaleTimeString() });
             void this.loadFriendRequests();
         } else if (type === 'autograph_approved') {
-            this.addLogEntry({ type: 'SUCCESS', msg: `Ваш автограф одобрен: ${event?.wall || ''}`, ts: new Date().toLocaleTimeString() });
+            this.addLogEntry({ type: 'SUCCESS', msg: zt`Ваш автограф одобрен: ${event?.wall || ''}`, ts: new Date().toLocaleTimeString() });
         }
 
         if (!state.open) return;

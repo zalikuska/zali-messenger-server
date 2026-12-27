@@ -78,7 +78,7 @@ ZaliMixin(ZaliInterface, class {
 
     async openBytes(keyBytes, sealed, aad) {
         const box = typeof sealed === 'string' ? JSON.parse(sealed) : sealed;
-        if (box?.v !== 1) throw new Error('Неизвестный формат обёртки');
+        if (box?.v !== 1) throw new Error(zt('Неизвестный формат обёртки'));
         const key = await crypto.subtle.importKey('raw', keyBytes, { name: 'AES-GCM' }, false, ['decrypt']);
         const plain = await crypto.subtle.decrypt(
             { name: 'AES-GCM', iv: this.bytesFromB64u(box.iv), additionalData: new TextEncoder().encode(aad) },
@@ -134,7 +134,7 @@ ZaliMixin(ZaliInterface, class {
         });
         // Сервер без новой схемы (старая версия) — вход как раньше.
         if (res.status === 404 || res.status === 405) return { scheme: 'password', legacyServer: true };
-        if (!res.ok) throw new Error((await res.text().catch(() => '')) || 'Не удалось получить параметры входа');
+        if (!res.ok) throw new Error((await res.text().catch(() => '')) || zt('Не удалось получить параметры входа'));
         return await res.json();
     }
 
@@ -145,7 +145,7 @@ ZaliMixin(ZaliInterface, class {
         const memory = this.loadAuthKdfMemory(username);
         if (params?.scheme !== 'derived-v1') {
             if (memory?.scheme === 'derived-v1') {
-                throw new Error('Сервер предлагает войти по-старому, с отправкой пароля, хотя этот аккаунт уже переведён на защищённый вход. Вход отменён.');
+                throw new Error(zt('Сервер предлагает войти по-старому, с отправкой пароля, хотя этот аккаунт уже переведён на защищённый вход. Вход отменён.'));
             }
             return;
         }
@@ -156,10 +156,10 @@ ZaliMixin(ZaliInterface, class {
             || !(m >= ACCOUNT_KDF_FLOOR.m && m <= ACCOUNT_KDF_CEIL.m)
             || !(t >= ACCOUNT_KDF_FLOOR.t && t <= ACCOUNT_KDF_CEIL.t)
             || !(p >= 1 && p <= ACCOUNT_KDF_CEIL.p)) {
-            throw new Error('Сервер прислал недопустимые параметры защиты пароля. Вход отменён.');
+            throw new Error(zt('Сервер прислал недопустимые параметры защиты пароля. Вход отменён.'));
         }
         if (memory?.scheme === 'derived-v1' && (m < memory.m || t < memory.t)) {
-            throw new Error('Сервер прислал более слабые параметры защиты пароля, чем раньше. Вход отменён.');
+            throw new Error(zt('Сервер прислал более слабые параметры защиты пароля, чем раньше. Вход отменён.'));
         }
     }
 
@@ -172,7 +172,7 @@ ZaliMixin(ZaliInterface, class {
     }
 
     async deriveLoginKeys(password, params) {
-        if (typeof ZaliKdf === 'undefined') throw new Error('Argon2id недоступен');
+        if (typeof ZaliKdf === 'undefined') throw new Error(zt('Argon2id недоступен'));
         const started = this.nowMs ? this.nowMs() : Date.now();
         const pw = new TextEncoder().encode(String(password || '').normalize('NFC'));
         const { key: master, impl } = await ZaliKdf.argon2idAsync(pw, this.bytesFromB64u(params.salt), {
@@ -190,11 +190,11 @@ ZaliMixin(ZaliInterface, class {
     // Политика пароля — та же, что у сервера (сервер больше её не видит).
     localPasswordPolicyError(username, password) {
         const value = String(password || '');
-        if (Array.from(value).length < 8) return 'Пароль должен быть не менее 8 символов';
-        if (new TextEncoder().encode(value).length > 72) return 'Пароль не должен превышать 72 байта';
+        if (Array.from(value).length < 8) return zt('Пароль должен быть не менее 8 символов');
+        if (new TextEncoder().encode(value).length > 72) return zt('Пароль не должен превышать 72 байта');
         const lower = value.toLowerCase();
-        if (lower === String(username || '').trim().toLowerCase()) return 'Пароль не должен совпадать с логином';
-        if (ACCOUNT_COMMON_PASSWORDS.has(lower)) return 'Этот пароль слишком распространён — выберите другой';
+        if (lower === String(username || '').trim().toLowerCase()) return zt('Пароль не должен совпадать с логином');
+        if (ACCOUNT_COMMON_PASSWORDS.has(lower)) return zt('Этот пароль слишком распространён — выберите другой');
         return '';
     }
 
@@ -287,7 +287,7 @@ ZaliMixin(ZaliInterface, class {
     }
 
     async generateAccountKeyMaterial(owner, version, previous = null) {
-        if (typeof ZaliMlKem768 === 'undefined') throw new Error('ML-KEM недоступен');
+        if (typeof ZaliMlKem768 === 'undefined') throw new Error(zt('ML-KEM недоступен'));
         const ecdh = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']);
         const ecdhPrivateJwk = await crypto.subtle.exportKey('jwk', ecdh.privateKey);
         const ecdhPublicJwk = await crypto.subtle.exportKey('jwk', ecdh.publicKey);
@@ -327,7 +327,7 @@ ZaliMixin(ZaliInterface, class {
     async openAccountBundle(dek, owner, sealed) {
         const plain = await this.openBytes(dek, sealed, `zali-account-bundle-v1|${owner}`);
         const parsed = JSON.parse(new TextDecoder().decode(plain));
-        if (parsed?.owner !== owner || !Array.isArray(parsed.keys)) throw new Error('Связка ключей повреждена');
+        if (parsed?.owner !== owner || !Array.isArray(parsed.keys)) throw new Error(zt('Связка ключей повреждена'));
         const keys = {};
         for (const material of parsed.keys) {
             if (material?.version && material?.public) keys[material.version] = material;
@@ -373,7 +373,7 @@ ZaliMixin(ZaliInterface, class {
 
     async fetchOwnAccountBundle() {
         const res = await this.apiFetch(this.apiRoutes.account.keyBundle, { timeoutMs: 20000, interactive: true });
-        if (!res.ok) throw new Error((await res.text().catch(() => '')) || 'Не удалось загрузить связку ключей');
+        if (!res.ok) throw new Error((await res.text().catch(() => '')) || zt('Не удалось загрузить связку ключей'));
         return res.json();
     }
 
@@ -386,11 +386,11 @@ ZaliMixin(ZaliInterface, class {
             interactive: true,
         });
         if (res.status === 409) {
-            const error = new Error('Связку ключей только что изменило другое устройство');
+            const error = new Error(zt('Связку ключей только что изменило другое устройство'));
             error.code = 'bundle_revision_conflict';
             throw error;
         }
-        if (!res.ok) throw new Error((await res.text().catch(() => '')) || 'Не удалось сохранить связку ключей');
+        if (!res.ok) throw new Error((await res.text().catch(() => '')) || zt('Не удалось сохранить связку ключей'));
         return res.json();
     }
 
@@ -403,13 +403,13 @@ ZaliMixin(ZaliInterface, class {
         try {
             dek = await this.unwrapDek(vaultKey, remote.wrapVault, me, 'vault');
         } catch (e) {
-            const error = new Error('Связка ключей аккаунта не открывается этим паролем');
+            const error = new Error(zt('Связка ключей аккаунта не открывается этим паролем'));
             error.code = 'bundle_locked';
             error.remote = remote;
             throw error;
         }
         const keys = await this.openAccountBundle(dek, me, remote.bundle);
-        if (!keys[remote.keyVersion]) throw new Error('В связке нет текущей версии ключа аккаунта');
+        if (!keys[remote.keyVersion]) throw new Error(zt('В связке нет текущей версии ключа аккаунта'));
         const state = {
             owner: me,
             dek: this.b64uFromBytes(dek),
@@ -520,7 +520,7 @@ ZaliMixin(ZaliInterface, class {
         this.saveAccountState(state);
         this.addLogEntry({
             type: 'WARN',
-            msg: 'Ключ аккаунта выпущен заново: прежний не открывается этим паролем. Собеседники увидят, что ключ сменился.',
+            msg: zt('Ключ аккаунта выпущен заново: прежний не открывается этим паролем. Собеседники увидят, что ключ сменился.'),
             ts: new Date().toLocaleTimeString(),
         });
         return state;
@@ -555,10 +555,10 @@ ZaliMixin(ZaliInterface, class {
                 this._pendingLockedBundle = null;
                 await this.afterAccountStateReplaced(state, { reason: `${reason}:${restored ? 'recovered' : 'new-key'}` });
                 this.showToast?.({
-                    title: restored ? 'Ключи аккаунта восстановлены' : 'Выпущены новые ключи аккаунта',
+                    title: restored ? zt('Ключи аккаунта восстановлены') : zt('Выпущены новые ключи аккаунта'),
                     text: restored
-                        ? 'Ключ восстановления подошёл — ключ аккаунта и переписка сохранены.'
-                        : 'Собеседники увидят, что ключ сменился. Создайте ключ восстановления в настройках.',
+                        ? zt('Ключ восстановления подошёл — ключ аккаунта и переписка сохранены.')
+                        : zt('Собеседники увидят, что ключ сменился. Создайте ключ восстановления в настройках.'),
                     tone: 'success',
                     timeoutMs: 9000,
                 });
@@ -572,7 +572,7 @@ ZaliMixin(ZaliInterface, class {
                     this.renderAccountKeySettings?.();
                     return null;
                 }
-                this.addLogEntry({ type: 'WARN', msg: `Ключи аккаунта не открыты: ${e?.message || e}`, ts: new Date().toLocaleTimeString() });
+                this.addLogEntry({ type: 'WARN', msg: zt`Ключи аккаунта не открыты: ${e?.message || e}`, ts: new Date().toLocaleTimeString() });
                 return null;
             } finally {
                 this._lockedBundleInFlight = null;
@@ -587,10 +587,10 @@ ZaliMixin(ZaliInterface, class {
         try {
             dek = await this.unwrapDek(await this.recoveryKek(recoveryKey), remote.wrapRecovery, me, 'recovery');
         } catch (e) {
-            throw new Error(e?.message?.startsWith('Ключ восстановления') ? e.message : 'Ключ восстановления не подходит');
+            throw new Error(e?.message?.startsWith(zt('Ключ восстановления')) ? e.message : zt('Ключ восстановления не подходит'));
         }
         const keys = await this.openAccountBundle(dek, me, remote.bundle);
-        if (!keys[remote.keyVersion]) throw new Error('В связке нет текущей версии ключа аккаунта');
+        if (!keys[remote.keyVersion]) throw new Error(zt('В связке нет текущей версии ключа аккаунта'));
         const saved = await this.putAccountBundle({
             wrapVault: await this.wrapDek(vaultKey, dek, me, 'vault'),
             expectedRevision: Number(remote.revision),
@@ -616,12 +616,12 @@ ZaliMixin(ZaliInterface, class {
             for (let i = 0; i < 5; i++) {
                 if (!attempt) {
                     attempt = String(await this.promptAction?.({
-                        title: 'Ключ восстановления',
-                        message: `${problem ? `${problem}. ` : ''}Ключи аккаунта заперты прежним паролем. Введите ключ восстановления — тогда сохранятся ключ аккаунта и старая переписка.`,
+                        title: zt('Ключ восстановления'),
+                        message: zt`${problem ? `${problem}. ` : ''}Ключи аккаунта заперты прежним паролем. Введите ключ восстановления — тогда сохранятся ключ аккаунта и старая переписка.`,
                         placeholder: 'XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX',
                         inputType: 'text',
-                        confirmLabel: 'Открыть',
-                        cancelLabel: 'Без ключа',
+                        confirmLabel: zt('Открыть'),
+                        cancelLabel: zt('Без ключа'),
                     }) || '').trim();
                 }
                 if (!attempt) break;
@@ -629,22 +629,22 @@ ZaliMixin(ZaliInterface, class {
                     return { state: await this.restoreBundleWithRecovery(vaultKey, remote, attempt), restored: true };
                 } catch (e) {
                     if (e?.code === 'bundle_revision_conflict') throw e;
-                    problem = e?.message || 'Ключ восстановления не подходит';
+                    problem = e?.message || zt('Ключ восстановления не подходит');
                     attempt = '';
                 }
             }
         }
         const ok = await this.confirmAction?.({
-            title: 'Выпустить новые ключи аккаунта?',
+            title: zt('Выпустить новые ключи аккаунта?'),
             message: remote?.wrapRecovery
-                ? 'Без ключа восстановления прежние ключи аккаунта не открыть. Новые заменят их насовсем: старая переписка на этом и новых устройствах не откроется, собеседники увидят, что ключ сменился.'
-                : 'Прежние ключи аккаунта заперты старым паролем — его сбрасывали. Новые ключи заменят их: собеседники увидят, что ключ сменился, старую переписку вернут другие устройства или собеседники.',
-            confirmLabel: 'Выпустить новые',
-            cancelLabel: 'Не сейчас',
+                ? zt('Без ключа восстановления прежние ключи аккаунта не открыть. Новые заменят их насовсем: старая переписка на этом и новых устройствах не откроется, собеседники увидят, что ключ сменился.')
+                : zt('Прежние ключи аккаунта заперты старым паролем — его сбрасывали. Новые ключи заменят их: собеседники увидят, что ключ сменился, старую переписку вернут другие устройства или собеседники.'),
+            confirmLabel: zt('Выпустить новые'),
+            cancelLabel: zt('Не сейчас'),
             danger: true,
         });
         if (!ok) {
-            const error = new Error('Ключи аккаунта не открыты — решение отложено');
+            const error = new Error(zt('Ключи аккаунта не открыты — решение отложено'));
             error.code = 'bundle_locked_deferred';
             throw error;
         }
@@ -661,19 +661,19 @@ ZaliMixin(ZaliInterface, class {
             timeoutMs: 20000,
             interactive: true,
         });
-        if (res.status === 401 || res.status === 403) throw new Error('Неверный пароль');
-        if (!res.ok) throw new Error((await res.text().catch(() => '')) || 'Не удалось проверить пароль');
+        if (res.status === 401 || res.status === 403) throw new Error(zt('Неверный пароль'));
+        if (!res.ok) throw new Error((await res.text().catch(() => '')) || zt('Не удалось проверить пароль'));
     }
 
     // Открыть ключи аккаунта паролем посреди сеанса: их сменило другое устройство
     // (ротация), или после сброса решение отложили, или их на устройстве не было.
-    async unlockAccountKeysWithPassword({ message = 'Введите пароль, чтобы открыть ключи аккаунта', reason = 'unlock' } = {}) {
+    async unlockAccountKeysWithPassword({ message = zt('Введите пароль, чтобы открыть ключи аккаунта'), reason = 'unlock' } = {}) {
         const password = await this.promptAccountPassword(message);
         if (!password) return null;
         const me = String(this.myName() || '').trim();
         const params = await this.fetchAuthParams(me);
         this.checkAuthParams(me, params);
-        if (params.scheme !== 'derived-v1') throw new Error('Аккаунт не переведён на защищённый вход — войдите заново');
+        if (params.scheme !== 'derived-v1') throw new Error(zt('Аккаунт не переведён на защищённый вход — войдите заново'));
         const keys = await this.deriveLoginKeys(password, params);
         await this.verifyAuthKeyWithServer(keys.authKey);
         this.rememberAuthKdf(me, params);
@@ -744,7 +744,7 @@ ZaliMixin(ZaliInterface, class {
             if (!this.S.accountKeyStale) {
                 this.addLogEntry({
                     type: 'WARN',
-                    msg: `Ключ аккаунта сменили на другом устройстве (v${state.keyVersion} → v${remoteVersion}) — нужен пароль, чтобы получить новый`,
+                    msg: zt`Ключ аккаунта сменили на другом устройстве (v${state.keyVersion} → v${remoteVersion}) — нужен пароль, чтобы получить новый`,
                     ts: new Date().toLocaleTimeString(),
                 });
             }
@@ -754,11 +754,11 @@ ZaliMixin(ZaliInterface, class {
                 this._accountStalePrompted = true;
                 try {
                     return await this.unlockAccountKeysWithPassword({
-                        message: 'Ключи аккаунта сменили на другом устройстве. Введите пароль, чтобы получить новые — без них новые переписки здесь не откроются.',
+                        message: zt('Ключи аккаунта сменили на другом устройстве. Введите пароль, чтобы получить новые — без них новые переписки здесь не откроются.'),
                         reason: `stale:${reason}`,
                     }) || state;
                 } catch (e) {
-                    this.showToast?.({ title: 'Ключи аккаунта не обновлены', text: e?.message || String(e), tone: 'error' });
+                    this.showToast?.({ title: zt('Ключи аккаунта не обновлены'), text: e?.message || String(e), tone: 'error' });
                 }
             }
             return state;
@@ -774,11 +774,11 @@ ZaliMixin(ZaliInterface, class {
     // новая обёртка завернула бы старый DEK и связка перестала бы открываться.
     async freshAccountStateForWrite() {
         const state = this.loadAccountState();
-        if (!state) throw new Error('На этом устройстве нет ключа аккаунта');
+        if (!state) throw new Error(zt('На этом устройстве нет ключа аккаунта'));
         const remote = await this.fetchOwnAccountBundle();
         if (!remote?.revision || Number(remote.keyVersion) !== state.keyVersion) {
             this.S.accountKeyStale = true;
-            const error = new Error('Ключи аккаунта сменили на другом устройстве — сначала обновите их паролем');
+            const error = new Error(zt('Ключи аккаунта сменили на другом устройстве — сначала обновите их паролем'));
             error.code = 'account_state_stale';
             throw error;
         }
@@ -805,19 +805,19 @@ ZaliMixin(ZaliInterface, class {
                 // Перевело другое устройство: тот же пароль, его соль.
                 const current = await this.fetchAuthParams(me);
                 this.checkAuthParams(me, current);
-                if (current.scheme !== 'derived-v1') throw new Error('Перевод аккаунта не удался');
+                if (current.scheme !== 'derived-v1') throw new Error(zt('Перевод аккаунта не удался'));
                 const keys = await this.deriveLoginKeys(password, current);
                 this.rememberAuthKdf(me, current);
                 const unlocked = await this.unlockAccountBundle(keys.vaultKey);
-                if (!unlocked) throw new Error('Связка ключей аккаунта не найдена');
+                if (!unlocked) throw new Error(zt('Связка ключей аккаунта не найдена'));
                 return unlocked;
             }
-            if (!res.ok) throw new Error((await res.text().catch(() => '')) || 'Не удалось перевести аккаунт на защищённый вход');
+            if (!res.ok) throw new Error((await res.text().catch(() => '')) || zt('Не удалось перевести аккаунт на защищённый вход'));
             this.rememberAuthKdf(me, params);
             this.saveAccountState(state);
             this.addLogEntry({
                 type: 'SUCCESS',
-                msg: `Аккаунт переведён на защищённый вход: сервер больше не получает пароль (${reason})`,
+                msg: zt`Аккаунт переведён на защищённый вход: сервер больше не получает пароль (${reason})`,
                 ts: new Date().toLocaleTimeString(),
             });
             return state;
@@ -1044,7 +1044,7 @@ ZaliMixin(ZaliInterface, class {
     async _loadAccountKeysOf(owner) {
         const res = await this.apiFetch(this.apiRoutes.account.keysOf(owner));
         if (res.status === 404) return { status: 'none', versions: [] };
-        if (!res.ok) throw new Error((await res.text().catch(() => '')) || 'Не удалось получить ключ аккаунта');
+        if (!res.ok) throw new Error((await res.text().catch(() => '')) || zt('Не удалось получить ключ аккаунта'));
         const body = await res.json();
         const versions = [];
         for (const row of Array.isArray(body?.keys) ? body.keys : []) {
@@ -1098,7 +1098,7 @@ ZaliMixin(ZaliInterface, class {
             info.pin = this.loadAccountKeyPins()[owner];
             this.addLogEntry({
                 type: 'WARN',
-                msg: `Ключи: ключ аккаунта ${owner} сменился без подписи прежним${pin.verified ? ' (код безопасности был сверен)' : ''} — принят новый`,
+                msg: zt`Ключи: ключ аккаунта ${owner} сменился без подписи прежним${pin.verified ? zt(' (код безопасности был сверен)') : ''} — принят новый`,
                 ts: new Date().toLocaleTimeString(),
             });
         }
@@ -1121,7 +1121,7 @@ ZaliMixin(ZaliInterface, class {
     async markAccountKeyVerified(user, verified = true) {
         const owner = String(user || '').trim().toLowerCase();
         const info = await this.accountKeysOf(owner);
-        if (info.status !== 'ok' || !info.pin) throw new Error('Ключ собеседника не закреплён');
+        if (info.status !== 'ok' || !info.pin) throw new Error(zt('Ключ собеседника не закреплён'));
         this.saveAccountKeyPin(owner, { ...info.pin, verified: !!verified });
         this.invalidateAccountKeysCache(owner);
         return true;
@@ -1170,7 +1170,7 @@ ZaliMixin(ZaliInterface, class {
         const state = this.loadAccountState();
         const mine = this.currentAccountMaterial(state);
         const target = recipientInfo?.current;
-        if (!mine || !target) throw new Error('Нет ключа аккаунта для конверта v4');
+        if (!mine || !target) throw new Error(zt('Нет ключа аккаунта для конверта v4'));
         const recipientPublic = await crypto.subtle.importKey(
             'jwk', { ...target.publicKey.ecdh, ext: true }, { name: 'ECDH', namedCurve: 'P-256' }, false, []
         );
@@ -1225,16 +1225,16 @@ ZaliMixin(ZaliInterface, class {
 
     async openConversationKeyEnvelopeV4(envelope, attestedSender = '') {
         if (envelope.alg !== ENVELOPE_ALG || envelope.sigAlg !== ENVELOPE_SIG_ALG) {
-            throw new Error('Неподдерживаемый алгоритм key envelope v4');
+            throw new Error(zt('Неподдерживаемый алгоритм key envelope v4'));
         }
         const state = this.loadAccountState();
-        if (!state) throw new Error('На этом устройстве нет ключа аккаунта');
+        if (!state) throw new Error(zt('На этом устройстве нет ключа аккаунта'));
         if (String(envelope.recipient || '').toLowerCase() !== state.owner) {
-            throw new Error('Конверт v4 адресован другому аккаунту');
+            throw new Error(zt('Конверт v4 адресован другому аккаунту'));
         }
         const claimed = String(envelope.sender || '').trim().toLowerCase();
         const attested = String(attestedSender || '').trim().toLowerCase();
-        if (attested && claimed !== attested) throw new Error('Отправитель в конверте не совпадает с отправителем по серверу');
+        if (attested && claimed !== attested) throw new Error(zt('Отправитель в конверте не совпадает с отправителем по серверу'));
         const owner = attested || claimed;
         let senderPublic;
         if (owner === state.owner) {
@@ -1242,13 +1242,13 @@ ZaliMixin(ZaliInterface, class {
         } else {
             const info = await this.accountKeysOf(owner);
             if (!this.accountKeyVersionTrusted(info, envelope.senderKeyVersion)) {
-                throw new Error(`Ключ аккаунта ${owner} v${envelope.senderKeyVersion} не доверен (${info?.status || '?'})`);
+                throw new Error(zt`Ключ аккаунта ${owner} v${envelope.senderKeyVersion} не доверен (${info?.status || '?'})`);
             }
             senderPublic = info.versions.find(v => v.version === Number(envelope.senderKeyVersion))?.publicKey;
         }
         if (!senderPublic?.sig
             || !(await this.verifyDeviceSignature(senderPublic.sig, String(envelope.signature || ''), this.envelopeV4SignedBytes(envelope)))) {
-            throw new Error('Подпись key envelope v4 не сходится');
+            throw new Error(zt('Подпись key envelope v4 не сходится'));
         }
         const material = state.keys?.[envelope.recipientKeyVersion];
         if (!material) {
@@ -1256,7 +1256,7 @@ ZaliMixin(ZaliInterface, class {
             if (Number(envelope.recipientKeyVersion) > Number(state.keyVersion)) {
                 void this.refreshOwnAccountState({ reason: 'v4-newer-version', interactive: true });
             }
-            throw new Error(`Нет закрытой части ключа аккаунта v${envelope.recipientKeyVersion}`);
+            throw new Error(zt`Нет закрытой части ключа аккаунта v${envelope.recipientKeyVersion}`);
         }
         const kemCiphertext = this.bytesFromBase64(envelope.kem);
         const ephRaw = this.bytesFromBase64(envelope.eph);
@@ -1279,7 +1279,7 @@ ZaliMixin(ZaliInterface, class {
         const payload = JSON.parse(new TextDecoder().decode(new Uint8Array(plain)));
         if (String(payload.scope || '') !== String(envelope.scope || '')
             || String(payload.recipient || '').toLowerCase() !== state.owner) {
-            throw new Error('Содержимое key envelope v4 не совпадает с заголовком');
+            throw new Error(zt('Содержимое key envelope v4 не совпадает с заголовком'));
         }
         return {
             scope: String(payload.scope || '').trim(),
@@ -1382,7 +1382,7 @@ ZaliMixin(ZaliInterface, class {
                     encryptedKey,
                 }),
             });
-            if (!post.ok) throw new Error(await post.text().catch(() => 'Не удалось сохранить key envelope v4'));
+            if (!post.ok) throw new Error(await post.text().catch(() => zt('Не удалось сохранить key envelope v4')));
         }));
         const ok = results.filter(r => r.status === 'fulfilled').length;
         if (!ok) {
@@ -1408,17 +1408,17 @@ ZaliMixin(ZaliInterface, class {
         if (params.scheme !== 'derived-v1') return null;
         const current = await this.deriveLoginKeys(currentPassword, params);
         const remote = await this.fetchOwnAccountBundle();
-        if (!remote?.revision) throw new Error('Ключи аккаунта ещё не созданы — войдите заново по паролю');
+        if (!remote?.revision) throw new Error(zt('Ключи аккаунта ещё не созданы — войдите заново по паролю'));
         let dek;
         try {
             dek = await this.unwrapDek(current.vaultKey, remote.wrapVault, owner, 'vault');
         } catch (e) {
             throw new Error(this.S.accountKeyLocked
-                ? 'Ключи аккаунта заперты прежним паролем — сначала откройте их в «Ключах аккаунта»'
-                : 'Неверный текущий пароль');
+                ? zt('Ключи аккаунта заперты прежним паролем — сначала откройте их в «Ключах аккаунта»')
+                : zt('Неверный текущий пароль'));
         }
         const keys = await this.openAccountBundle(dek, owner, remote.bundle);
-        if (!keys[remote.keyVersion]) throw new Error('В связке нет текущей версии ключа аккаунта');
+        if (!keys[remote.keyVersion]) throw new Error(zt('В связке нет текущей версии ключа аккаунта'));
         const nextParams = this.newAuthKdfParams();
         const next = await this.deriveLoginKeys(nextPassword, nextParams);
         const revision = Number(remote.revision);
@@ -1476,7 +1476,7 @@ ZaliMixin(ZaliInterface, class {
                 return { state: await this.restoreBundleWithRecovery(prepared.keys.vaultKey, remote, recoveryKey), restored: true };
             } catch (e) {
                 if (e?.code === 'bundle_revision_conflict') throw e;
-                this.addLogEntry({ type: 'WARN', msg: `Сброс пароля: ${e?.message || e}`, ts: new Date().toLocaleTimeString() });
+                this.addLogEntry({ type: 'WARN', msg: zt`Сброс пароля: ${e?.message || e}`, ts: new Date().toLocaleTimeString() });
             }
         }
         this.deferLockedAccountBundle(prepared.keys.vaultKey, remote);
@@ -1515,12 +1515,12 @@ ZaliMixin(ZaliInterface, class {
         const alphabet = this.recoveryAlphabet();
         const clean = String(text || '').toUpperCase().replace(/[^0-9A-Z]/g, '')
             .replace(/O/g, '0').replace(/[IL]/g, '1').replace(/U/g, 'V');
-        if (clean.length !== 32) throw new Error('Ключ восстановления — 32 символа (8 групп по 4)');
+        if (clean.length !== 32) throw new Error(zt('Ключ восстановления — 32 символа (8 групп по 4)'));
         const bytes = new Uint8Array(20);
         let bits = 0, value = 0, idx = 0;
         for (const ch of clean) {
             const v = alphabet.indexOf(ch);
-            if (v < 0) throw new Error('В ключе восстановления лишний символ');
+            if (v < 0) throw new Error(zt('В ключе восстановления лишний символ'));
             value = ((value << 5) | v) & 0xffff;
             bits += 5;
             if (bits >= 8) {
@@ -1530,7 +1530,7 @@ ZaliMixin(ZaliInterface, class {
         }
         const entropy = bytes.subarray(0, 16);
         const check = new Uint8Array(await crypto.subtle.digest('SHA-256', entropy)).subarray(0, 4);
-        if (!check.every((b, i) => b === bytes[16 + i])) throw new Error('Ключ восстановления введён с ошибкой');
+        if (!check.every((b, i) => b === bytes[16 + i])) throw new Error(zt('Ключ восстановления введён с ошибкой'));
         return entropy.slice();
     }
 
@@ -1578,10 +1578,10 @@ ZaliMixin(ZaliInterface, class {
 
     async promptAccountPassword(message) {
         return this.promptAction?.({
-            title: 'Пароль аккаунта',
+            title: zt('Пароль аккаунта'),
             message,
-            placeholder: 'Пароль',
-            confirmLabel: 'Продолжить',
+            placeholder: zt('Пароль'),
+            confirmLabel: zt('Продолжить'),
         });
     }
 
@@ -1618,16 +1618,16 @@ ZaliMixin(ZaliInterface, class {
     // пароля — спрашиваем пароль.
     async requestVaultKeyForRotation() {
         const me = String(this.myName() || '').trim();
-        const password = await this.promptAccountPassword?.('Чтобы сменить ключи аккаунта, введите пароль');
-        if (!password) throw new Error('Без пароля ключи аккаунта не сменить');
+        const password = await this.promptAccountPassword?.(zt('Чтобы сменить ключи аккаунта, введите пароль'));
+        if (!password) throw new Error(zt('Без пароля ключи аккаунта не сменить'));
         const params = await this.fetchAuthParams(me);
         this.checkAuthParams(me, params);
-        if (params.scheme !== 'derived-v1') throw new Error('Аккаунт не переведён на защищённый вход');
+        if (params.scheme !== 'derived-v1') throw new Error(zt('Аккаунт не переведён на защищённый вход'));
         const keys = await this.deriveLoginKeys(password, params);
         const remote = await this.fetchOwnAccountBundle();
         // Проверка пароля: прежняя обёртка должна открываться.
         await this.unwrapDek(keys.vaultKey, remote.wrapVault, me.toLowerCase(), 'vault').catch(() => {
-            throw new Error('Неверный пароль');
+            throw new Error(zt('Неверный пароль'));
         });
         return keys.vaultKey;
     }

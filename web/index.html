@@ -46,7 +46,7 @@
     <link rel="manifest" href="manifest.json">
     <link rel="icon" href="icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
-    <link rel="stylesheet" href="style.css?v=20261223-mic1">
+    <link rel="stylesheet" href="style.css?v=20261227-i18n">
     <title>ZaliMessenger</title>
 </head>
 <body data-design-mode="focus">
@@ -85,8 +85,21 @@
         var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         var splash = document.getElementById('bootSplash');
         var statusEl = document.getElementById('bootStatusText');
-        var LOOP_TEXT = 'Авторизация...';
-        var SUCCESS_TEXT = 'Готово';
+        // app.js (и ZaliI18n) ещё не загружен — язык определяется здесь по тем же правилам.
+        var english = (function () {
+            try {
+                var chosen = localStorage.getItem('zali_lang_v1') || window.__ZALI_LANG_PREF;
+                if (chosen === 'ru' || chosen === 'en') return chosen === 'en';
+                var tag = window.__ZALI_SYSTEM_LANG || (navigator.languages && navigator.languages[0]) || navigator.language;
+                return !!tag && !/^(ru|be|kk|ky|tg|uz)(-|_|$)/i.test(tag);
+            } catch (e) { return false; }
+        })();
+        var LOOP_TEXT = english ? 'Signing in...' : 'Авторизация...';
+        var SUCCESS_TEXT = english ? 'Done' : 'Готово';
+        if (english) {
+            statusEl.textContent = LOOP_TEXT;
+            splash.firstElementChild.setAttribute('aria-label', 'ZaliMessenger. Signing in.');
+        }
         var GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ01#*+-/\\<>';
         var STATIC_MS = 500;
         var SCRAMBLE_MS = 550;
@@ -656,6 +669,22 @@
                                         </div>
                                     </div>
                                 </div>
+                            </section>
+
+                            <section class="settings-card" data-settings-section="language">
+                                <div class="settings-card-head">
+                                    <div>
+                                        <span class="settings-kicker">Language</span>
+                                        <h3 class="settings-card-title">Язык интерфейса</h3>
+                                    </div>
+                                    <span class="settings-card-note">i18n</span>
+                                </div>
+                                <div class="appearance-seg" role="radiogroup" aria-label="Язык интерфейса">
+                                    <button type="button" data-lang-option="auto" role="radio" aria-checked="false">Как в системе</button>
+                                    <button type="button" data-lang-option="ru" role="radio" aria-checked="false" lang="ru" translate="no">Русский</button>
+                                    <button type="button" data-lang-option="en" role="radio" aria-checked="false" lang="en" translate="no">English</button>
+                                </div>
+                                <p class="settings-help" id="languageStatus" role="status"></p>
                             </section>
 
                             <section class="settings-card" data-settings-section="navigation">
@@ -2219,6 +2248,8 @@
                     <p class="auth-network-help">Если сервер не найден, укажите его публичный адрес, начиная с https://, и попробуйте снова.</p>
                 </div>
                 <div class="auth-error" id="authError"></div>
+                <button id="authLangBtn" class="auth-lang" type="button" translate="no"></button>
+                <p class="auth-network-help" id="authLangNote" role="status"></p>
             </form>
         </div>
     </div>
@@ -2227,7 +2258,7 @@
         <button class="a2hs-banner-close" id="a2hsBannerClose" type="button" aria-label="Закрыть">&times;</button>
     </div>
 
-    <script src="app.js?v=20261223-mic1"></script>
+    <script src="app.js?v=20261227-i18n"></script>
 
 
 </body>

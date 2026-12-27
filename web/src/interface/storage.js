@@ -116,7 +116,7 @@ ZaliMixin(ZaliInterface, class {
     // the values the native shells inject at document-start (they come from native
     // storage, not from localStorage, so clearing localStorage alone would leave the
     // old crypto key and message cache live for this session), and the native copies
-    // themselves via CLEAR_LOCAL_DATA. Network settings survive on purpose — a client
+    // themselves via CLEAR_LOCAL_DATA. Network settings (and the UI language) survive on purpose — a client
     // pointed at a non-default server must not silently jump back to the default.
     applyLocalDataResetIfNeeded() {
         const epoch = this.localResetEpoch();
@@ -130,7 +130,8 @@ ZaliMixin(ZaliInterface, class {
         if (stored === epoch) return false;
 
         const preserved = new Map();
-        const keepKeys = ['zali_network_config_v1'];
+        // Язык интерфейса — тоже: его могли выбрать ещё на сайте, до первого запуска клиента.
+        const keepKeys = ['zali_network_config_v1', 'zali_lang_v1'];
         for (const key of keepKeys) {
             try {
                 const value = localStorage.getItem(key);
@@ -464,7 +465,7 @@ ZaliMixin(ZaliInterface, class {
             if (!this._attStoreWarned) {
                 this._attStoreWarned = true;
                 this.trace(`storeAttachmentBytes localStorage full reason=${e?.name || e?.message || e}`);
-                this.warnStorageFallback('message_cache', 'Вложения не помещаются в локальный кеш — сохраняются только тексты сообщений.');
+                this.warnStorageFallback('message_cache', zt('Вложения не помещаются в локальный кеш — сохраняются только тексты сообщений.'));
             }
             return false;
         }

@@ -130,7 +130,7 @@ ZaliMixin(ZaliInterface, class {
         const text = document.getElementById('a2hsBannerText');
         const closeBtn = document.getElementById('a2hsBannerClose');
         if (!banner || !text || !closeBtn) return;
-        text.innerHTML = 'Установите <b>ZaliMessenger</b> на экран «Домой»: нажмите <b>Поделиться</b>&nbsp;↑ внизу экрана, затем «На экран «Домой»».';
+        text.innerHTML = `${zt`Установите`} <b>ZaliMessenger</b> ${zt`на экран «Домой»: нажмите`} <b>${zt`Поделиться`}</b>${zt`&nbsp;↑ внизу экрана, затем «На экран «Домой»».`}`;
         banner.classList.add('visible');
         closeBtn.addEventListener('click', () => {
             banner.classList.remove('visible');
@@ -666,7 +666,7 @@ ZaliMixin(ZaliInterface, class {
             // Метки этапов бывают с псевдографикой дерева («  ├ devices.register») — в ключ
             // сводки только слово.
             this.noteDuration?.(`stage_${String(label).replace(/[^\w.()-]+/g, '_').replace(/^_+|_+$/g, '')}`, ms);
-            this.addLogEntry({ type: ms > 1500 ? 'WARN' : 'INFO', msg: `⏱ ${label}: ${ms} мс`, ts: new Date().toLocaleTimeString() });
+            this.addLogEntry({ type: ms > 1500 ? 'WARN' : 'INFO', msg: zt`⏱ ${label}: ${ms} мс`, ts: new Date().toLocaleTimeString() });
         }
     }
 

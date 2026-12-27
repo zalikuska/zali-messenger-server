@@ -45,7 +45,7 @@ export function stateSliceSourceFiles() {
     const manifest = JSON.parse(fs.readFileSync(path.join(WEB_SRC, 'manifest.json'), 'utf8'));
     return manifest.modules
         .map((rel) => path.join(WEB_SRC, ...rel.split('/')))
-        .filter((file) => fs.readFileSync(file, 'utf8').includes('ZaliStateSlices'));
+        .filter((file) => file.endsWith(`${path.sep}i18n.js`) || fs.readFileSync(file, 'utf8').includes('ZaliStateSlices'));
 }
 
 // `blocked()` models autoplay policy: play() rejects with NotAllowedError and the

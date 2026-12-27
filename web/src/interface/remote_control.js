@@ -83,9 +83,9 @@ ZaliMixin(ZaliInterface, class {
         if (note) {
             const host = this.nativeSupports('nativeRemoteControl');
             const text = host
-                ? 'Кнопка «Отдать управление» появляется на вашей демонстрации всего экрана.'
-                    + (window.__ZALI_NATIVE_PLATFORM === 'macos' ? ' macOS попросит разрешить ZaliMessenger в «Универсальном доступе».' : '')
-                : 'На этом устройстве можно только управлять чужим экраном, когда вам его отдали, — отдавать своё управление умеют приложения для macOS и Windows.';
+                ? zt('Кнопка «Отдать управление» появляется на вашей демонстрации всего экрана.')
+                    + (window.__ZALI_NATIVE_PLATFORM === 'macos' ? zt(' macOS попросит разрешить ZaliMessenger в «Универсальном доступе».') : '')
+                : zt('На этом устройстве можно только управлять чужим экраном, когда вам его отдали, — отдавать своё управление умеют приложения для macOS и Windows.');
             if (note.textContent !== text) note.textContent = text;
         }
     }
@@ -205,8 +205,8 @@ ZaliMixin(ZaliInterface, class {
         } catch (error) {
             const code = error?.code || '';
             this.voiceTrace('rc-grant-failed', { peer: name, code, error: error?.message || String(error) }, code === 'denied' ? 'INFO' : 'WARN');
-            if (code === 'permission') this.rcNotice('WARN', error?.message || 'Нет системного разрешения на управление компьютером');
-            else if (code !== 'denied') this.rcNotice('WARN', `Не удалось отдать управление: ${error?.message || code || 'ошибка'}`);
+            if (code === 'permission') this.rcNotice('WARN', error?.message || zt('Нет системного разрешения на управление компьютером'));
+            else if (code !== 'denied') this.rcNotice('WARN', zt`Не удалось отдать управление: ${error?.message || code || zt('ошибка')}`);
             return;
         } finally {
             rc.pending = '';
@@ -220,7 +220,7 @@ ZaliMixin(ZaliInterface, class {
         rc.host = { peer: name, stream, since: Date.now() };
         this.sendVoicePeerSignal(name, { type: 'rc-grant' });
         this.voiceTrace('rc-granted', { peer: name, stream });
-        this.rcNotice('INFO', `Вы отдали управление компьютером: ${name}`);
+        this.rcNotice('INFO', zt`Вы отдали управление компьютером: ${name}`);
         this.syncRemoteControlUi();
     }
 
@@ -229,8 +229,8 @@ ZaliMixin(ZaliInterface, class {
         if (this.rcState().host?.peer !== peer) return;
         this.revokeRemoteControlHost('released', { notifyPeer: false });
         this.rcNotice('INFO', reason === 'disabled'
-            ? `У ${peer} выключен компонент «Удалённое управление» — управление не передано`
-            : `${peer} вернул управление`);
+            ? zt`У ${peer} выключен компонент «Удалённое управление» — управление не передано`
+            : zt`${peer} вернул управление`);
     }
 
     applyRemoteControlInput(peer, raw, via) {
@@ -300,7 +300,7 @@ ZaliMixin(ZaliInterface, class {
             events: host.events || 0,
             relayed: host.relayed || 0,
         });
-        if (reason !== 'released') this.rcNotice('INFO', `Управление компьютером забрано у ${host.peer}`);
+        if (reason !== 'released') this.rcNotice('INFO', zt`Управление компьютером забрано у ${host.peer}`);
         this.syncRemoteControlUi();
     }
 
@@ -339,7 +339,7 @@ ZaliMixin(ZaliInterface, class {
         rc.view = { peer, since: Date.now(), pressedKeys: new Set(), pressedButtons: new Set() };
         this.ensureRemoteControlChannel();
         this.voiceTrace('rc-active', { peer });
-        this.rcNotice('INFO', `${peer} отдал вам управление своим компьютером — разверните его экран, чтобы управлять`);
+        this.rcNotice('INFO', zt`${peer} отдал вам управление своим компьютером — разверните его экран, чтобы управлять`);
         this.playVoiceEventSound?.('stream');
         this.syncRemoteControlUi();
     }
@@ -347,7 +347,7 @@ ZaliMixin(ZaliInterface, class {
     onRemoteControlRevoked(peer) {
         if (!this.remoteControlViewFor(peer)) return;
         this.endRemoteControlView('revoked', { notifyPeer: false });
-        this.rcNotice('INFO', `${peer} забрал управление`);
+        this.rcNotice('INFO', zt`${peer} забрал управление`);
     }
 
     endRemoteControlView(why, { notifyPeer = true, reason = 'returned' } = {}) {
@@ -406,7 +406,7 @@ ZaliMixin(ZaliInterface, class {
         if (input.t === 'key') {
             if (!view.keysHeldNoticeShown) {
                 view.keysHeldNoticeShown = true;
-                this.rcNotice('INFO', 'Клавиатура заработает, когда установится прямое соединение с собеседником');
+                this.rcNotice('INFO', zt('Клавиатура заработает, когда установится прямое соединение с собеседником'));
             }
             return;
         }
@@ -561,8 +561,8 @@ ZaliMixin(ZaliInterface, class {
             btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'voice-focus-rc is-active';
-            btn.textContent = 'Вернуть управление';
-            btn.title = 'Мышь и клавиатура над кадром уходят собеседнику. Нажмите, чтобы вернуть ему управление';
+            btn.textContent = zt('Вернуть управление');
+            btn.title = zt('Мышь и клавиатура над кадром уходят собеседнику. Нажмите, чтобы вернуть ему управление');
             btn.addEventListener('click', (event) => {
                 event.stopPropagation();
                 this.stopRemoteControlView();
@@ -605,14 +605,14 @@ ZaliMixin(ZaliInterface, class {
             tile.appendChild(btn);
         }
         const label = rc.host
-            ? `Забрать управление у ${rc.host.peer}`
-            : (rc.pending ? 'Ждём подтверждения…' : 'Отдать управление');
+            ? zt`Забрать управление у ${rc.host.peer}`
+            : (rc.pending ? zt('Ждём подтверждения…') : zt('Отдать управление'));
         if (btn.textContent !== label) btn.textContent = label;
         btn.classList.toggle('is-active', !!rc.host);
         btn.disabled = !!rc.pending;
         btn.title = rc.host
-            ? `${rc.host.peer} управляет вашим компьютером. Нажмите, чтобы забрать управление`
-            : 'Отдать участнику звонка управление мышью и клавиатурой, пока идёт эта демонстрация';
+            ? zt`${rc.host.peer} управляет вашим компьютером. Нажмите, чтобы забрать управление`
+            : zt('Отдать участнику звонка управление мышью и клавиатурой, пока идёт эта демонстрация');
     }
 
     /** Выбор участника — меню того же вида, что у контекстного меню контакта. */
@@ -625,7 +625,7 @@ ZaliMixin(ZaliInterface, class {
         menu.className = 'peer-context-menu';
         menu.setAttribute('role', 'menu');
         menu.tabIndex = -1;
-        menu.innerHTML = `<div class="peer-context-menu-volume-head" style="padding:8px 12px 0"><span>Кому отдать управление</span></div>`
+        menu.innerHTML = `<div class="peer-context-menu-volume-head" style="padding:8px 12px 0"><span>${zt`Кому отдать управление`}</span></div>`
             + people.map(name => `<button type="button" class="peer-context-menu-item" role="menuitem" data-rc-peer="${this.esc(name)}">${this.voiceIcon('screen')}<span>${this.esc(name)}</span></button>`).join('');
         document.body.appendChild(menu);
         const pad = 8;
@@ -672,11 +672,11 @@ ZaliMixin(ZaliInterface, class {
             banner.setAttribute('role', 'alert');
             banner.innerHTML = `<span class="rc-host-banner-dot" aria-hidden="true"></span>
                 <span class="rc-host-banner-text"></span>
-                <button type="button" class="rc-host-banner-stop">Остановить</button>`;
+                <button type="button" class="rc-host-banner-stop">${zt`Остановить`}</button>`;
             banner.querySelector('.rc-host-banner-stop')?.addEventListener('click', () => this.revokeRemoteControlHost('stopped'));
             document.body.appendChild(banner);
         }
-        const text = `${host.peer} управляет вашим компьютером`;
+        const text = zt`${host.peer} управляет вашим компьютером`;
         const textEl = banner.querySelector('.rc-host-banner-text');
         if (textEl && textEl.textContent !== text) textEl.textContent = text;
     }

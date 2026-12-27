@@ -105,13 +105,13 @@ ZaliMixin(ZaliInterface, class {
                         encryptedKey,
                     }),
                 });
-                if (!post.ok) throw new Error(await post.text().catch(() => 'Не удалось сохранить key envelope'));
+                if (!post.ok) throw new Error(await post.text().catch(() => zt('Не удалось сохранить key envelope')));
                 if (isSelf) this.rememberEnvelopeDelivered(scoped, keyId, device);
             }));
             const succeeded = results.filter(r => r.status === 'fulfilled').length + accountPublished;
             if (!succeeded) {
                 const firstErr = results.find(r => r.status === 'rejected')?.reason;
-                throw new Error(firstErr?.message || 'Не удалось опубликовать ни один key envelope');
+                throw new Error(firstErr?.message || zt('Не удалось опубликовать ни один key envelope'));
             }
             this.trace(`publishConversationKeyEnvelopes reason=${reason} recipient=${target} devices=${usable.length} keys=${secrets.length}`);
             return true;
@@ -137,7 +137,7 @@ ZaliMixin(ZaliInterface, class {
         if (memo?.has(target)) return memo.get(target);
         const pending = (async () => {
             const res = await this.apiFetch(this.apiRoutes.devices.publicByUser(target));
-            if (!res.ok) throw new Error(await res.text().catch(() => 'Не удалось получить устройства контакта'));
+            if (!res.ok) throw new Error(await res.text().catch(() => zt('Не удалось получить устройства контакта')));
             return res.json();
         })();
         if (memo) {
@@ -468,7 +468,7 @@ ZaliMixin(ZaliInterface, class {
                 includeDeviceId: true,
                 interactive: true,
             });
-            if (!res.ok) throw new Error(await res.text().catch(() => 'Не удалось получить key envelopes'));
+            if (!res.ok) throw new Error(await res.text().catch(() => zt('Не удалось получить key envelopes')));
             const envelopes = await res.json();
             if (Array.isArray(envelopes) && envelopes.length) {
                 // createdAt — RFC 3339 от сервера; сравнивать как время, не как строки
@@ -478,7 +478,7 @@ ZaliMixin(ZaliInterface, class {
                 if (newest && at(newest) > at(cursor)) this.saveKeyEnvelopeCursor(identity.deviceId, newest);
             }
             if (!Array.isArray(envelopes) || !envelopes.length) {
-                this.addLogEntry({ type: 'INFO', msg: `Ключи: на сервере нет конвертов для этого устройства (${String(identity.deviceId || '').slice(0, 12)})`, ts: new Date().toLocaleTimeString() });
+                this.addLogEntry({ type: 'INFO', msg: zt`Ключи: на сервере нет конвертов для этого устройства (${String(identity.deviceId || '').slice(0, 12)})`, ts: new Date().toLocaleTimeString() });
                 return 0;
             }
             // Envelopes are never deleted server-side, and every sync re-downloads the
@@ -620,7 +620,7 @@ ZaliMixin(ZaliInterface, class {
             // identity mismatch) — that is why a delivered message stays unreadable.
             this.addLogEntry({
                 type: decryptFailed > 0 ? 'WARN' : 'INFO',
-                msg: `Ключи: получено ${envelopes.length}, принято ${imported}, совпало ${skippedSame}, уже разобрано ${skippedKnown}, не расшифровано ${decryptFailed} (reason=${reason})`,
+                msg: zt`Ключи: получено ${envelopes.length}, принято ${imported}, совпало ${skippedSame}, уже разобрано ${skippedKnown}, не расшифровано ${decryptFailed} (reason=${reason})`,
                 ts: new Date().toLocaleTimeString()
             });
             if (imported > 0) {
@@ -686,7 +686,7 @@ ZaliMixin(ZaliInterface, class {
             void this.timeStage('  ├ refreshDeviceTrust(bg)', () => this.refreshDeviceTrust());
             void this.timeStage('  └ syncIncomingKeyEnvelopes(bootstrap,bg)', () => this.syncIncomingKeyEnvelopes({ reason: 'bootstrapDeviceTrust' }));
         } catch (e) {
-            this.S.deviceTrust.status = `Устройство не зарегистрировано: ${e?.message || e}`;
+            this.S.deviceTrust.status = zt`Устройство не зарегистрировано: ${e?.message || e}`;
             this.renderDeviceTrustPanel();
         }
     }
@@ -745,11 +745,11 @@ ZaliMixin(ZaliInterface, class {
         if (!this.S.session?.token) return;
         try {
             const res = await this.apiFetch(this.apiRoutes.devices.list, { includeDeviceId: true });
-            if (!res.ok) throw new Error(await res.text().catch(() => 'Не удалось загрузить устройства'));
+            if (!res.ok) throw new Error(await res.text().catch(() => zt('Не удалось загрузить устройства')));
             this.S.deviceTrust.devices = await res.json();
             this.renderDeviceTrustPanel();
         } catch (e) {
-            this.S.deviceTrust.status = `Список устройств недоступен: ${e?.message || e}`;
+            this.S.deviceTrust.status = zt`Список устройств недоступен: ${e?.message || e}`;
             this.renderDeviceTrustPanel();
         }
     }
@@ -758,7 +758,7 @@ ZaliMixin(ZaliInterface, class {
         const targetId = String(deviceId || '').trim();
         if (!targetId) return;
         if (!this.loadStoredCryptoKey() && !Object.keys(this.loadStoredConversationKeys()).length) {
-            this.S.deviceTrust.status = 'Сначала задайте ключ шифрования или откройте чат с уже заданным ключом.';
+            this.S.deviceTrust.status = zt('Сначала задайте ключ шифрования или откройте чат с уже заданным ключом.');
             this.renderDeviceTrustPanel();
             return;
         }
@@ -773,7 +773,7 @@ ZaliMixin(ZaliInterface, class {
                     historyDays: 30,
                 }),
             });
-            if (!res.ok) throw new Error(await res.text().catch(() => 'Не удалось подтвердить устройство'));
+            if (!res.ok) throw new Error(await res.text().catch(() => zt('Не удалось подтвердить устройство')));
 
             const payload = this.buildVaultPlainPayload(targetId);
             const encryptedVaultEvent = await this.encryptVaultPackage(payload, code);
@@ -790,7 +790,7 @@ ZaliMixin(ZaliInterface, class {
                 }),
             });
             if (!vaultRes.ok) {
-                throw new Error(await vaultRes.text().catch(() => 'Не удалось сохранить vault event'));
+                throw new Error(await vaultRes.text().catch(() => zt('Не удалось сохранить vault event')));
             }
 
             const now = new Date();
@@ -813,17 +813,17 @@ ZaliMixin(ZaliInterface, class {
                     }),
                 });
                 if (!res.ok) {
-                    throw new Error(await res.text().catch(() => 'Не удалось сохранить history ticket'));
+                    throw new Error(await res.text().catch(() => zt('Не удалось сохранить history ticket')));
                 }
                 return res;
             }));
 
             this.S.deviceTrust.exportPackage = encryptedVaultEvent;
             this.S.deviceTrust.exportCode = code;
-            this.S.deviceTrust.status = `Устройство подтверждено. Передайте bootstrap package и код ${code} на новое устройство.`;
+            this.S.deviceTrust.status = zt`Устройство подтверждено. Передайте bootstrap package и код ${code} на новое устройство.`;
             await this.refreshDeviceTrust();
         } catch (e) {
-            this.S.deviceTrust.status = `Не удалось подтвердить устройство: ${e?.message || e}`;
+            this.S.deviceTrust.status = zt`Не удалось подтвердить устройство: ${e?.message || e}`;
             this.renderDeviceTrustPanel();
         }
     }
@@ -832,18 +832,18 @@ ZaliMixin(ZaliInterface, class {
         const packageText = String(document.getElementById('deviceVaultPackageInput')?.value || this.S.deviceTrust.importPackage || '').trim();
         const code = String(document.getElementById('deviceVaultCodeInput')?.value || this.S.deviceTrust.importCode || '').trim();
         if (!packageText || !code) {
-            this.S.deviceTrust.status = 'Вставьте vault package и одноразовый код.';
+            this.S.deviceTrust.status = zt('Вставьте vault package и одноразовый код.');
             this.renderDeviceTrustPanel();
             return;
         }
         try {
             const payload = await this.decryptVaultPackage(packageText, code);
             const count = this.applyVaultPlainPayload(payload);
-            this.S.deviceTrust.status = `Vault импортирован: ключей чатов ${count}. История перечитывается с учетом разрешенного окна.`;
+            this.S.deviceTrust.status = zt`Vault импортирован: ключей чатов ${count}. История перечитывается с учетом разрешенного окна.`;
             await this.refreshAfterKey();
             this.renderDeviceTrustPanel();
         } catch (e) {
-            this.S.deviceTrust.status = `Vault не расшифрован: ${e?.message || e}`;
+            this.S.deviceTrust.status = zt`Vault не расшифрован: ${e?.message || e}`;
             this.renderDeviceTrustPanel();
         }
     }
@@ -855,7 +855,7 @@ ZaliMixin(ZaliInterface, class {
             const encrypted = await this.encryptVaultPackage(payload, code);
             this.S.deviceTrust.exportPackage = encrypted;
             this.S.deviceTrust.exportCode = code;
-            this.S.deviceTrust.status = `Vault package создан. Код: ${code}`;
+            this.S.deviceTrust.status = zt`Vault package создан. Код: ${code}`;
             if (this.S.session?.token) {
                 const vaultRes = await this.apiFetch(this.apiRoutes.vault.events, {
                     method: 'POST',
@@ -865,12 +865,12 @@ ZaliMixin(ZaliInterface, class {
                     }),
                 });
                 if (!vaultRes.ok) {
-                    throw new Error(await vaultRes.text().catch(() => 'Не удалось сохранить vault event'));
+                    throw new Error(await vaultRes.text().catch(() => zt('Не удалось сохранить vault event')));
                 }
             }
             this.renderDeviceTrustPanel();
         } catch (e) {
-            this.S.deviceTrust.status = `Не удалось создать vault package: ${e?.message || e}`;
+            this.S.deviceTrust.status = zt`Не удалось создать vault package: ${e?.message || e}`;
             this.renderDeviceTrustPanel();
         }
     }
@@ -878,18 +878,18 @@ ZaliMixin(ZaliInterface, class {
     async revokeTrustedDevice(deviceId) {
         const id = String(deviceId || '').trim();
         if (!id || id === this.currentDeviceId()) {
-            this.S.deviceTrust.status = 'Текущее устройство нельзя отозвать из этого блока.';
+            this.S.deviceTrust.status = zt('Текущее устройство нельзя отозвать из этого блока.');
             this.renderDeviceTrustPanel();
             return;
         }
         try {
             const res = await this.apiFetch(this.apiRoutes.devices.byId(id), { method: 'DELETE', includeDeviceId: true });
-            if (!res.ok) throw new Error(await res.text().catch(() => 'Не удалось отозвать устройство'));
-            this.S.deviceTrust.status = 'Устройство отозвано, сервер создал новую эпоху device group.';
+            if (!res.ok) throw new Error(await res.text().catch(() => zt('Не удалось отозвать устройство')));
+            this.S.deviceTrust.status = zt('Устройство отозвано, сервер создал новую эпоху device group.');
             await this.refreshDeviceTrust();
             void this.offerAccountKeyRotationAfterRevoke?.();
         } catch (e) {
-            this.S.deviceTrust.status = `Отзыв не выполнен: ${e?.message || e}`;
+            this.S.deviceTrust.status = zt`Отзыв не выполнен: ${e?.message || e}`;
             this.renderDeviceTrustPanel();
         }
     }
@@ -902,30 +902,30 @@ ZaliMixin(ZaliInterface, class {
         const codeEl = document.getElementById('deviceVaultExportCode');
         if (currentEl) {
             const current = this.S.deviceTrust.current || this.loadDeviceIdentity();
-            currentEl.textContent = current?.deviceId ? `${current.label || 'Устройство'} · ${current.deviceId}` : 'не зарегистрировано';
+            currentEl.textContent = current?.deviceId ? `${current.label || zt('Устройство')} · ${current.deviceId}` : zt('не зарегистрировано');
         }
         if (statusEl) statusEl.textContent = this.S.deviceTrust.status || '';
         if (packageEl && packageEl.value !== this.S.deviceTrust.exportPackage) packageEl.value = this.S.deviceTrust.exportPackage || '';
-        if (codeEl) codeEl.textContent = this.S.deviceTrust.exportCode ? `Код: ${this.S.deviceTrust.exportCode}` : 'Код появится после экспорта';
+        if (codeEl) codeEl.textContent = this.S.deviceTrust.exportCode ? zt`Код: ${this.S.deviceTrust.exportCode}` : zt('Код появится после экспорта');
         if (!listEl) return;
         const devices = Array.isArray(this.S.deviceTrust.devices) ? this.S.deviceTrust.devices : [];
         if (!devices.length) {
-            listEl.innerHTML = '<p class="settings-help">После входа устройство зарегистрируется автоматически.</p>';
+            listEl.innerHTML = `<p class="settings-help">${zt`После входа устройство зарегистрируется автоматически.`}</p>`;
             return;
         }
         listEl.innerHTML = devices.map(device => {
             const id = String(device.deviceId || '').trim();
             const isCurrent = id === this.currentDeviceId();
-            const state = device.revoked ? 'отозвано' : device.approved ? 'доверенное' : 'ожидает';
+            const state = device.revoked ? zt('отозвано') : device.approved ? zt('доверенное') : zt('ожидает');
             const actions = device.revoked ? ''
                 : !device.approved
-                    ? `<button class="btn-flat" type="button" data-device-approve="${this.esc(id)}">Подтвердить</button>`
-                    : (!isCurrent ? `<button class="btn-flat" type="button" data-device-revoke="${this.esc(id)}">Отозвать</button>` : '');
+                    ? `<button class="btn-flat" type="button" data-device-approve="${this.esc(id)}">${zt`Подтвердить`}</button>`
+                    : (!isCurrent ? `<button class="btn-flat" type="button" data-device-revoke="${this.esc(id)}">${zt`Отозвать`}</button>` : '');
             return `
                 <div class="device-row">
                     <div>
-                        <strong>${this.esc(device.label || 'Устройство')}</strong>
-                        <small>${this.esc(id)} · эпоха ${this.esc(device.groupEpoch || 1)} · ${this.esc(state)}</small>
+                        <strong>${this.esc(device.label || zt('Устройство'))}</strong>
+                        <small>${zt`${this.esc(id)} · эпоха ${this.esc(device.groupEpoch || 1)} · ${this.esc(state)}`}</small>
                     </div>
                     <div class="settings-inline-actions">${actions}</div>
                 </div>
@@ -968,8 +968,8 @@ ZaliMixin(ZaliInterface, class {
             : (dmBlock
                 ? `<span class="chat-hdr-key is-missing dm-key-block">${this.esc(this.dmKeyBlockText(dmBlock, peer))}</span>`
                 : (peer && this.isDmScope?.(this.conversationScopeKey(peer))
-                    ? `<span class="chat-hdr-key">Вычисляем ключ переписки…</span>`
-                    : `<span class="chat-hdr-key is-missing">Ключ не задан: сообщения не расшифруются</span>`));
+                    ? `<span class="chat-hdr-key">${zt`Вычисляем ключ переписки…`}</span>`
+                    : `<span class="chat-hdr-key is-missing">${zt`Ключ не задан: сообщения не расшифруются`}</span>`));
     }
 
 });

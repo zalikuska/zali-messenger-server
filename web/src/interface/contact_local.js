@@ -121,9 +121,9 @@ ZaliMixin(ZaliInterface, class {
             return;
         }
         const ok = await this.confirmAction({
-            title: `Заблокировать ${this.contactDisplayName(login)}?`,
-            message: 'Сообщения и звонки этого человека перестанут приходить на это устройство: без ленты, счётчика и уведомлений. Он об этом не узнает. Разблокировать можно в том же меню.',
-            confirmLabel: 'Заблокировать',
+            title: zt`Заблокировать ${this.contactDisplayName(login)}?`,
+            message: zt('Сообщения и звонки этого человека перестанут приходить на это устройство: без ленты, счётчика и уведомлений. Он об этом не узнает. Разблокировать можно в том же меню.'),
+            confirmLabel: zt('Заблокировать'),
         });
         if (ok) this.setUserBlocked(login, true);
     }
@@ -155,16 +155,16 @@ ZaliMixin(ZaliInterface, class {
         overlay.className = 'coin-transfer-modal confirm-dialog';
         overlay.innerHTML = `
             <div class="coin-transfer-box confirm-dialog-box" role="dialog" aria-modal="true" aria-labelledby="nicknameDialogTitle">
-                <div class="coin-transfer-head"><h2 id="nicknameDialogTitle">Имя только для вас</h2></div>
+                <div class="coin-transfer-head"><h2 id="nicknameDialogTitle">${zt`Имя только для вас`}</h2></div>
                 <p class="confirm-dialog-text"></p>
                 <input type="text" class="auth-input" maxlength="40" autocomplete="off" spellcheck="false" data-nickname-input>
                 <div class="coin-transfer-actions">
-                    <button class="btn-flat" type="button" data-nickname-cancel>Отмена</button>
-                    <button class="auth-btn primary" type="button" data-nickname-ok>Сохранить</button>
+                    <button class="btn-flat" type="button" data-nickname-cancel>${zt`Отмена`}</button>
+                    <button class="auth-btn primary" type="button" data-nickname-ok>${zt`Сохранить`}</button>
                 </div>
             </div>`;
         overlay.querySelector('.confirm-dialog-text').textContent =
-            `Так ${login} будет подписан у вас в списке чатов и в переписке. Другие этого не увидят. Пустое поле вернёт обычное имя.`;
+            zt`Так ${login} будет подписан у вас в списке чатов и в переписке. Другие этого не увидят. Пустое поле вернёт обычное имя.`;
         const input = overlay.querySelector('[data-nickname-input]');
         input.value = this.localNickname(login);
         input.placeholder = login;

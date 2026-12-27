@@ -76,23 +76,23 @@ ZaliMixin(ZaliInterface, class {
         if (!list) return;
         if (this.S.serverModal.loading && members.length === 0) {
             list.innerHTML = `<div class="empty-state">
-                <div class="empty-ttl">Загрузка участников</div>
-                <div class="empty-sub">Подождите секунду</div>
+                <div class="empty-ttl">${zt`Загрузка участников`}</div>
+                <div class="empty-sub">${zt`Подождите секунду`}</div>
             </div>`;
             return;
         }
         if (this.S.serverModal.mode !== 'edit') {
             list.innerHTML = `<div class="empty-state">
-                <div class="empty-ttl">После создания</div>
-                <div class="empty-sub">Здесь появятся участники и роли</div>
+                <div class="empty-ttl">${zt`После создания`}</div>
+                <div class="empty-sub">${zt`Здесь появятся участники и роли`}</div>
             </div>`;
             return;
         }
 
         if (members.length === 0) {
             list.innerHTML = `<div class="empty-state">
-                <div class="empty-ttl">Нет участников</div>
-                <div class="empty-sub">Добавьте первых участников сервера</div>
+                <div class="empty-ttl">${zt`Нет участников`}</div>
+                <div class="empty-sub">${zt`Добавьте первых участников сервера`}</div>
             </div>`;
             return;
         }
@@ -103,7 +103,7 @@ ZaliMixin(ZaliInterface, class {
             const joined = member.joinedAt ? this.fmtDate(member.joinedAt) || this.fmtTime(member.joinedAt) : '';
             const select = `
                 <select class="settings-input server-member-role" data-member-role="${this.esc(member.username)}" ${isOwner ? 'disabled' : ''}>
-                    ${isOwner ? '<option value="owner" selected>Владелец</option>' : this.serverRoleOptionsHtml(role)}
+                    ${isOwner ? `<option value="owner" selected>${zt`Владелец`}</option>` : this.serverRoleOptionsHtml(role)}
                 </select>
             `;
             return `<div class="server-member-row ${isOwner ? 'owner' : ''}">
@@ -113,7 +113,7 @@ ZaliMixin(ZaliInterface, class {
                     <div class="server-member-meta">${this.esc(this.serverRoleLabel(role))}${joined ? ` · ${this.esc(joined)}` : ''}${this.gameActivityFor(member.username) ? ` · ${this.gameActivityLineHTML(member.username, { withDuration: false })}` : ''}</div>
                 </div>
                 ${select}
-                <button class="server-member-remove" type="button" data-member-remove="${this.esc(member.username)}" ${isOwner || !canManage ? 'disabled' : ''} title="Удалить">×</button>
+                <button class="server-member-remove" type="button" data-member-remove="${this.esc(member.username)}" ${isOwner || !canManage ? 'disabled' : ''} title="${zt`Удалить`}">×</button>
             </div>`;
         }).join('');
     }
@@ -127,7 +127,7 @@ ZaliMixin(ZaliInterface, class {
         const query = this.publicServerFilterValue();
         const loading = !!this.S.serverModal.loading;
         const total = Array.isArray(this.S.publicServers) ? this.S.publicServers.length : 0;
-        if (heading) heading.textContent = query ? 'Найдено' : 'Все серверы';
+        if (heading) heading.textContent = query ? zt('Найдено') : zt('Все серверы');
         if (count) {
             count.textContent = String(servers.length);
             // Счётчик говорит только когда есть что считать: «0» рядом с пустым
@@ -143,18 +143,13 @@ ZaliMixin(ZaliInterface, class {
             // Пока список в пути — тишина, а не «ничего нет» (гайдлайны §4).
             const empty = loading ? ''
                 : query && total
-                    ? `<div class="sm-empty">Ничего не нашлось по запросу «${this.esc(query)}».</div>`
-                    : '<div class="sm-empty">Публичных серверов пока нет. Сервер попадает сюда, когда владелец включает «Публичный сервер» в его настройках.</div>';
+                    ? `<div class="sm-empty">${zt`Ничего не нашлось по запросу «${this.esc(query)}».`}</div>`
+                    : `<div class="sm-empty">${zt`Публичных серверов пока нет. Сервер попадает сюда, когда владелец включает «Публичный сервер» в его настройках.`}</div>`;
             this.setHTMLIfChanged(list, empty);
             return;
         }
 
-        const plural = (n, one, few, many) => {
-            const mod10 = n % 10, mod100 = n % 100;
-            if (mod10 === 1 && mod100 !== 11) return one;
-            if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return few;
-            return many;
-        };
+        const plural = (n, one, few, many) => ztPlural(n, [one, few, many]);
         // Сервер отдаёт каталог уже по убыванию участников; сортировка здесь —
         // на случай старого сервера и чтобы фильтр поиска не менял порядок.
         const sorted = servers.slice().sort((a, b) =>
@@ -181,14 +176,14 @@ ZaliMixin(ZaliInterface, class {
                 ? `background-image:url('${this.esc(String(banner).replace(/['"()\\\s]/g, c => `%${c.charCodeAt(0).toString(16).padStart(2, '0')}`))}')`
                 : `background:${this.esc(colors.background)}`;
             const stats = [
-                hasOnline ? `<span class="server-card-stat is-online"><i aria-hidden="true"></i>${onlineCount} в сети</span>` : '',
+                hasOnline ? `<span class="server-card-stat is-online"><i aria-hidden="true"></i>${zt`${onlineCount} в сети`}</span>` : '',
                 `<span class="server-card-stat"><i aria-hidden="true"></i>${memberCount} ${plural(memberCount, 'участник', 'участника', 'участников')}</span>`,
             ].join('');
             // Вся плитка — одна кнопка (слой-«хит» поверх), «Вступить» — отдельная
             // кнопка над ним: вложенных кнопок в разметке нет.
             const action = alreadyJoined
-                ? `<button class="btn-flat server-discover-action" type="button" data-public-server-open="${this.esc(server.id)}">Открыть</button>`
-                : `<button class="btn-flat server-discover-action" type="button" data-public-server-join="${this.esc(joinTarget)}">Вступить</button>`;
+                ? `<button class="btn-flat server-discover-action" type="button" data-public-server-open="${this.esc(server.id)}">${zt`Открыть`}</button>`
+                : `<button class="btn-flat server-discover-action" type="button" data-public-server-join="${this.esc(joinTarget)}">${zt`Вступить`}</button>`;
             return `<div class="server-discover-row server-card${alreadyJoined ? ' is-joined' : ''}">
                 <button class="server-discover-item server-card-hit" type="button" data-public-server-id="${this.esc(server.id)}" aria-label="${this.esc(server.name)}"></button>
                 <span class="server-card-banner${banner ? ' has-img' : ''}" style="${bannerStyle}" aria-hidden="true"></span>
@@ -311,33 +306,33 @@ ZaliMixin(ZaliInterface, class {
                 else headAvatar.textContent = '+';
             }
         }
-        if (sidebarTitle) sidebarTitle.textContent = isEdit ? (current?.name || server?.name || 'Настройки сервера') : isDiscover ? 'Поиск серверов' : 'Создание сервера';
+        if (sidebarTitle) sidebarTitle.textContent = isEdit ? (current?.name || server?.name || zt('Настройки сервера')) : isDiscover ? zt('Поиск серверов') : zt('Создание сервера');
         if (sidebarHint) sidebarHint.textContent = isEdit
             ? (activeSection === 'overview'
-                ? 'Основные параметры сервера и внешний вид.'
+                ? zt('Основные параметры сервера и внешний вид.')
                 : activeSection === 'channels'
-                    ? 'Создавайте, редактируйте и удаляйте каналы.'
+                    ? zt('Создавайте, редактируйте и удаляйте каналы.')
                     : activeSection === 'roles'
-                        ? 'Настройка ролей и прав доступа.'
-                        : 'Управление участниками и их ролями.')
+                        ? zt('Настройка ролей и прав доступа.')
+                        : zt('Управление участниками и их ролями.'))
             : isDiscover
-                ? 'Подберите сервер и войдите в него из каталога.'
+                ? zt('Подберите сервер и войдите в него из каталога.')
                 : activeSection === 'roles'
-                    ? 'Соберите роли до создания сервера.'
-                    : 'Имя, оформление и базовая конфигурация.';
-        if (title) title.textContent = isEdit ? (current?.name || server?.name || 'Настройки сервера') : isDiscover ? 'Публичные серверы' : 'Новый сервер';
+                    ? zt('Соберите роли до создания сервера.')
+                    : zt('Имя, оформление и базовая конфигурация.');
+        if (title) title.textContent = isEdit ? (current?.name || server?.name || zt('Настройки сервера')) : isDiscover ? zt('Публичные серверы') : zt('Новый сервер');
         if (hint) hint.textContent = isEdit
             ? this.serverModalSummaryLine(current || server)
             : isDiscover
-                ? 'Открытые сообщества. Вступите — и сервер появится среди ваших серверов.'
+                ? zt('Открытые сообщества. Вступите — и сервер появится среди ваших серверов.')
             : activeSection === 'roles'
-                ? 'Настройте роли и доступ перед созданием.'
-                : 'Назовите сервер. Остальное можно настроить после создания.';
-        if (kicker) kicker.textContent = isEdit ? 'Настройки' : isDiscover ? 'Каталог' : 'Новый сервер';
+                ? zt('Настройте роли и доступ перед созданием.')
+                : zt('Назовите сервер. Остальное можно настроить после создания.');
+        if (kicker) kicker.textContent = isEdit ? zt('Настройки') : isDiscover ? zt('Каталог') : zt('Новый сервер');
         if (modeNote) modeNote.textContent = isEdit ? 'edit' : isDiscover ? 'browse' : 'create';
         if (saveBtn) {
             saveBtn.hidden = isDiscover;
-            saveBtn.textContent = this.S.serverModal.saving ? 'Сохранение…' : (isEdit ? 'Сохранить' : 'Создать');
+            saveBtn.textContent = this.S.serverModal.saving ? zt('Сохранение…') : (isEdit ? zt('Сохранить') : zt('Создать'));
             saveBtn.disabled = !!this.S.serverModal.saving || !!this.S.serverModal.loading;
         }
         if (deleteBtn) {
@@ -345,7 +340,7 @@ ZaliMixin(ZaliInterface, class {
             const danger = document.getElementById('serverDangerZone');
             if (danger) danger.hidden = deleteBtn.hidden;
         }
-        if (serverModalCancel) serverModalCancel.textContent = isEdit ? 'Сбросить' : 'Отмена';
+        if (serverModalCancel) serverModalCancel.textContent = isEdit ? zt('Сбросить') : zt('Отмена');
         if (nameInput) nameInput.value = isEdit ? (current?.name || '') : (createDraftView?.name || '');
         if (descInput) descInput.value = isEdit ? (current?.description || '') : (createDraftView?.description || '');
         if (iconInput) iconInput.value = isEdit ? (current?.icon || '') : (createDraftView?.icon || '');
@@ -391,12 +386,12 @@ ZaliMixin(ZaliInterface, class {
         const roleCreateOpen = !!this.S.serverModal.roleCreateOpen;
         if (serverRoleCreate) serverRoleCreate.classList.toggle('is-collapsed', !roleCreateOpen);
         if (serverRoleCreateBody) serverRoleCreateBody.hidden = !roleCreateOpen;
-        if (serverRoleCreateToggleBtn) serverRoleCreateToggleBtn.textContent = roleCreateOpen ? 'Свернуть' : 'Новая роль';
+        if (serverRoleCreateToggleBtn) serverRoleCreateToggleBtn.textContent = roleCreateOpen ? zt('Свернуть') : zt('Новая роль');
         if (serverRoleCreateSubmitBtn) serverRoleCreateSubmitBtn.disabled = !!this.S.serverModal.saving || !!this.S.serverModal.loading || !roleCreateOpen;
-        if (serverAvatarUploadBtn) serverAvatarUploadBtn.title = 'Загрузить аватар';
-        if (serverAvatarRemoveBtn) serverAvatarRemoveBtn.title = 'Удалить аватар';
-        if (serverBannerUploadBtn) serverBannerUploadBtn.title = 'Загрузить баннер';
-        if (serverBannerRemoveBtn) serverBannerRemoveBtn.title = 'Удалить баннер';
+        if (serverAvatarUploadBtn) serverAvatarUploadBtn.title = zt('Загрузить аватар');
+        if (serverAvatarRemoveBtn) serverAvatarRemoveBtn.title = zt('Удалить аватар');
+        if (serverBannerUploadBtn) serverBannerUploadBtn.title = zt('Загрузить баннер');
+        if (serverBannerRemoveBtn) serverBannerRemoveBtn.title = zt('Удалить баннер');
         if (errorBox) errorBox.textContent = this.S.serverModal.error || '';
         if (serverMembersList) {
             serverMembersList.classList.toggle('is-loading', !!this.S.serverModal.loading);
@@ -411,9 +406,9 @@ ZaliMixin(ZaliInterface, class {
             if (createPickerPreview) createPickerPreview.style.background = roleColor;
             if (createPicker) createPicker.classList.toggle('is-collapsed', !createPickerOpen);
             const createPickerToggle = createPicker?.querySelector('[data-color-picker-toggle="server-role-create"]');
-            if (createPickerToggle) createPickerToggle.textContent = createPickerOpen ? 'Свернуть' : 'Развернуть';
+            if (createPickerToggle) createPickerToggle.textContent = createPickerOpen ? zt('Свернуть') : zt('Развернуть');
             const createPickerSub = createPicker?.querySelector('.color-picker-sub');
-            if (createPickerSub) createPickerSub.textContent = createPickerOpen ? 'Колесо открыто' : 'Свернуто по умолчанию';
+            if (createPickerSub) createPickerSub.textContent = createPickerOpen ? zt('Колесо открыто') : zt('Свернуто по умолчанию');
             if (activeSection === 'roles') {
                 this.applyColorWheelValue({
                     wheel: document.getElementById('serverRoleColorWheel'),
@@ -428,7 +423,7 @@ ZaliMixin(ZaliInterface, class {
         const channelCreateOpen = true;
         if (serverChannelCreate) serverChannelCreate.classList.toggle('is-collapsed', !channelCreateOpen);
         if (serverChannelCreateBody) serverChannelCreateBody.hidden = !channelCreateOpen;
-        if (serverChannelCreateToggleBtn) serverChannelCreateToggleBtn.textContent = channelCreateOpen ? 'Свернуть' : 'Новый канал';
+        if (serverChannelCreateToggleBtn) serverChannelCreateToggleBtn.textContent = channelCreateOpen ? zt('Свернуть') : zt('Новый канал');
         if (serverChannelCreateSubmitBtn) serverChannelCreateSubmitBtn.disabled = !!this.S.serverModal.saving || !!this.S.serverModal.loading || !channelCreateOpen;
         if (serverChannelNameInput) serverChannelNameInput.disabled = !!this.S.serverModal.saving || !!this.S.serverModal.loading;
         if (serverChannelTopicInput) serverChannelTopicInput.disabled = !!this.S.serverModal.saving || !!this.S.serverModal.loading;
@@ -438,9 +433,9 @@ ZaliMixin(ZaliInterface, class {
             const open = this.serverModalColorPickerState('server-basics');
             serverColorPicker.classList.toggle('is-collapsed', !open);
             const toggle = serverColorPicker.querySelector('[data-color-picker-toggle="server-basics"]');
-            if (toggle) toggle.textContent = open ? 'Скрыть' : 'Выбрать';
+            if (toggle) toggle.textContent = open ? zt('Скрыть') : zt('Выбрать');
             const sub = serverColorPicker.querySelector('.color-picker-sub');
-            if (sub) sub.textContent = open ? 'Колесо открыто' : 'Свернуто по умолчанию';
+            if (sub) sub.textContent = open ? zt('Колесо открыто') : zt('Свернуто по умолчанию');
         }
         if (activeSection === 'overview') {
             this.renderServerJoinLink();
@@ -473,7 +468,7 @@ ZaliMixin(ZaliInterface, class {
         const parts = [];
         if (members) parts.push(`${members} ${plural(members, ['участник', 'участника', 'участников'])}`);
         if (channels) parts.push(`${channels} ${plural(channels, ['канал', 'канала', 'каналов'])}`);
-        return parts.join(' · ') || 'Настройки сервера';
+        return parts.join(' · ') || zt('Настройки сервера');
     }
 
     /** Есть ли в форме «Обзор» несохранённые правки (только режим правки). */
@@ -562,7 +557,7 @@ ZaliMixin(ZaliInterface, class {
         if (!sid) return [];
         const res = await this.apiFetch(this.apiRoutes.servers.members(sid));
         if (!res.ok) {
-            throw new Error(await res.text() || 'Не удалось загрузить участников сервера');
+            throw new Error(await res.text() || zt('Не удалось загрузить участников сервера'));
         }
         const data = await res.json();
         const members = Array.isArray(data) ? data : (Array.isArray(data?.members) ? data.members : []);
@@ -577,7 +572,7 @@ ZaliMixin(ZaliInterface, class {
         if (!sid) return [];
         const res = await this.apiFetch(this.apiRoutes.servers.roles(sid));
         if (!res.ok) {
-            throw new Error(await res.text() || 'Не удалось загрузить роли сервера');
+            throw new Error(await res.text() || zt('Не удалось загрузить роли сервера'));
         }
         const data = await res.json();
         const roles = Array.isArray(data?.roles) ? data.roles : [];
@@ -609,7 +604,7 @@ ZaliMixin(ZaliInterface, class {
         if (!sid) return [];
         const res = await this.apiFetch(this.apiRoutes.servers.channels(sid));
         if (!res.ok) {
-            throw new Error(await res.text() || 'Не удалось загрузить каналы сервера');
+            throw new Error(await res.text() || zt('Не удалось загрузить каналы сервера'));
         }
         const data = await res.json();
         const channels = Array.isArray(data) ? data : (Array.isArray(data?.channels) ? data.channels : []);
@@ -635,7 +630,7 @@ ZaliMixin(ZaliInterface, class {
     }
 
     channelKindLabel(kind) {
-        return this.normalizeChannelKind(kind) === 'voice' ? 'Голосовой' : 'Текстовый';
+        return this.normalizeChannelKind(kind) === 'voice' ? zt('Голосовой') : zt('Текстовый');
     }
 
     renderServerJoinLink() {
@@ -701,15 +696,15 @@ ZaliMixin(ZaliInterface, class {
         if (!list) return;
         if (!isEdit) {
             list.innerHTML = `<div class="empty-state">
-                <div class="empty-ttl">Роли — после создания</div>
-                <div class="empty-sub">Создайте сервер, и здесь можно будет настроить права.</div>
+                <div class="empty-ttl">${zt`Роли — после создания`}</div>
+                <div class="empty-sub">${zt`Создайте сервер, и здесь можно будет настроить права.`}</div>
             </div>`;
             return;
         }
         if (roles.length === 0) {
             list.innerHTML = `<div class="sm-roles-layout">
-                <div class="sm-role-bar"><button class="sm-role-add" type="button" data-role-add>＋ Новая роль</button></div>
-                <div class="sm-role-detail is-empty"><p class="sm-note">Ролей пока нет. Создайте первую — например «Модератор».</p></div>
+                <div class="sm-role-bar"><button class="sm-role-add" type="button" data-role-add>${zt`＋ Новая роль`}</button></div>
+                <div class="sm-role-detail is-empty"><p class="sm-note">${zt`Ролей пока нет. Создайте первую — например «Модератор».`}</p></div>
             </div>`;
             return;
         }
@@ -722,33 +717,33 @@ ZaliMixin(ZaliInterface, class {
         const color = this.normalizeColorValue(role.color || '#cbff00');
         const swatches = ['#cbff00', '#3ddc97', '#38bdf8', '#818cf8', '#c084fc', '#f472b6', '#fb7185', '#fb923c', '#facc15', '#94a3b8'];
         const options = roles.map((r) => {
-            const hint = `${Number(this.serverRolePermissionsCount(r))} из ${Number(total)} прав`;
+            const hint = zt`${Number(this.serverRolePermissionsCount(r))} из ${Number(total)} прав`;
             return `<option value="${this.esc(r.roleId)}" data-hint="${this.esc(hint)}"${String(r.roleId) === selected ? ' selected' : ''}>${this.esc(r.name || r.roleId)}</option>`;
         }).join('');
         list.innerHTML = `<div class="sm-roles-layout">
             <div class="sm-role-bar">
                 <span class="server-role-chip" style="background:${this.esc(color)}"></span>
-                <select class="settings-input sm-role-select" data-role-select-dd aria-label="Роль">${options}</select>
-                <button class="sm-role-add" type="button" data-role-add>＋ Новая роль</button>
+                <select class="settings-input sm-role-select" data-role-select-dd aria-label="${zt`Роль`}">${options}</select>
+                <button class="sm-role-add" type="button" data-role-add>${zt`＋ Новая роль`}</button>
             </div>
             <div class="sm-role-detail server-role-card${locked ? ' owner-role' : ''}" data-role-card="${this.esc(role.roleId)}">
                 <div class="sm-role-top">
                     <label class="sm-field sm-field--grow">
-                        <span>Название роли</span>
+                        <span>${zt`Название роли`}</span>
                         <input class="settings-input" data-role-name="${this.esc(role.roleId)}" value="${this.esc(role.name || '')}" maxlength="64"${locked ? ' readonly' : ''}>
                     </label>
                 </div>
                 <div class="sm-field">
-                    <span>Цвет</span>
+                    <span>${zt`Цвет`}</span>
                     <input type="hidden" data-role-color="${this.esc(role.roleId)}" value="${this.esc(color)}">
-                    <div class="sm-swatches" role="group" aria-label="Цвет роли">
-                        ${swatches.map(c => `<button type="button" class="sm-swatch${c === color ? ' is-active' : ''}" data-role-swatch="${this.esc(c)}" style="--sw:${this.esc(c)}" aria-label="Цвет ${this.esc(c)}"></button>`).join('')}
+                    <div class="sm-swatches" role="group" aria-label="${zt`Цвет роли`}">
+                        ${swatches.map(c => `<button type="button" class="sm-swatch${c === color ? ' is-active' : ''}" data-role-swatch="${this.esc(c)}" style="--sw:${this.esc(c)}" aria-label="${zt`Цвет ${this.esc(c)}`}"></button>`).join('')}
                     </div>
                 </div>
                 <div class="sm-perms">${this.serverRolePermissionsHtml(role, role.roleId, 'data-role-perm')}</div>
                 <div class="sm-role-actions">
-                    <button class="btn-flat server-delete-btn" type="button" data-role-delete="${this.esc(role.roleId)}"${locked ? ' disabled' : ''}>Удалить роль</button>
-                    <button class="auth-btn primary" type="button" data-role-save="${this.esc(role.roleId)}">Сохранить роль</button>
+                    <button class="btn-flat server-delete-btn" type="button" data-role-delete="${this.esc(role.roleId)}"${locked ? ' disabled' : ''}>${zt`Удалить роль`}</button>
+                    <button class="auth-btn primary" type="button" data-role-save="${this.esc(role.roleId)}">${zt`Сохранить роль`}</button>
                 </div>
             </div>
         </div>`;
@@ -758,13 +753,13 @@ ZaliMixin(ZaliInterface, class {
     async quickCreateServerRole() {
         const serverId = this.S.serverModal.serverId;
         if (!serverId || this.S.serverModal.mode !== 'edit') return;
-        const payload = { name: 'Новая роль', color: '#cbff00', ...this.serverRoleCreateDefaults() };
+        const payload = { name: zt('Новая роль'), color: '#cbff00', ...this.serverRoleCreateDefaults() };
         const res = await this.apiFetch(this.apiRoutes.servers.roles(serverId), {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload),
         });
-        if (!res.ok) throw new Error(await res.text() || 'Не удалось создать роль');
+        if (!res.ok) throw new Error(await res.text() || zt('Не удалось создать роль'));
         const role = await res.json();
         const roles = [role, ...(this.S.serverModal.roles || [])].sort((a, b) => Number(a.position || 0) - Number(b.position || 0));
         this.setServerModalState({ roles, roleSel: String(role.roleId || ''), error: '' });
@@ -792,8 +787,8 @@ ZaliMixin(ZaliInterface, class {
         this._serverChannelsRenderDeferred = false;
         if (this.S.serverModal.loading && channels.length === 0) {
             list.innerHTML = `<div class="empty-state">
-                <div class="empty-ttl">Загрузка каналов</div>
-                <div class="empty-sub">Подождите секунду</div>
+                <div class="empty-ttl">${zt`Загрузка каналов`}</div>
+                <div class="empty-sub">${zt`Подождите секунду`}</div>
             </div>`;
             return;
         }
@@ -803,8 +798,8 @@ ZaliMixin(ZaliInterface, class {
         }
         if (channels.length === 0) {
             list.innerHTML = `<div class="empty-state">
-                <div class="empty-ttl">Каналов нет</div>
-                <div class="empty-sub">Создайте первый канал</div>
+                <div class="empty-ttl">${zt`Каналов нет`}</div>
+                <div class="empty-sub">${zt`Создайте первый канал`}</div>
             </div>`;
             return;
         }
@@ -815,16 +810,16 @@ ZaliMixin(ZaliInterface, class {
         list.innerHTML = channels.map(channel => {
             const kind = this.normalizeChannelKind(channel.kind);
             const kindLabel = this.channelKindLabel(kind);
-            const nextLabel = kind === 'voice' ? 'текстовым' : 'голосовым';
+            const nextLabel = kind === 'voice' ? zt('текстовым') : zt('голосовым');
             const name = String(channel.name || '');
             return `<div class="server-channel-row" data-channel-card="${this.esc(channel.id)}">
                 <span class="server-channel-grip">${grip}</span>
                 <div class="server-channel-row-copy">
-                    <span class="server-channel-row-name" data-channel-rename="${this.esc(channel.id)}" title="Нажмите, чтобы переименовать">${this.esc(name)}</span>
-                    <span class="server-channel-row-topic${channel.topic ? '' : ' empty'}" data-channel-retopic="${this.esc(channel.id)}" title="Нажмите, чтобы изменить тему">${this.esc(channel.topic || 'Добавить тему')}</span>
+                    <span class="server-channel-row-name" data-channel-rename="${this.esc(channel.id)}" title="${zt`Нажмите, чтобы переименовать`}">${this.esc(name)}</span>
+                    <span class="server-channel-row-topic${channel.topic ? '' : ' empty'}" data-channel-retopic="${this.esc(channel.id)}" title="${zt`Нажмите, чтобы изменить тему`}">${this.esc(channel.topic || zt('Добавить тему'))}</span>
                 </div>
-                <button class="server-channel-kind-toggle ${kind}" type="button" data-channel-kind-toggle="${this.esc(channel.id)}" title="${this.esc(`${kindLabel} канал — нажмите, чтобы сделать ${nextLabel}`)}" aria-label="${this.esc(`${kindLabel} канал ${name}: сделать ${nextLabel}`)}">${this.channelKindIcon(kind, 'server-channel-kind-icon')}</button>
-                <button class="server-channel-row-delete" type="button" data-channel-delete="${this.esc(channel.id)}" title="Удалить канал" aria-label="${this.esc(`Удалить канал ${name}`)}">${this.uiIcon('trash', 'server-channel-row-delete-icon')}</button>
+                <button class="server-channel-kind-toggle ${kind}" type="button" data-channel-kind-toggle="${this.esc(channel.id)}" title="${this.esc(zt`${kindLabel} канал — нажмите, чтобы сделать ${nextLabel}`)}" aria-label="${this.esc(zt`${kindLabel} канал ${name}: сделать ${nextLabel}`)}">${this.channelKindIcon(kind, 'server-channel-kind-icon')}</button>
+                <button class="server-channel-row-delete" type="button" data-channel-delete="${this.esc(channel.id)}" title="${zt`Удалить канал`}" aria-label="${this.esc(zt`Удалить канал ${name}`)}">${this.uiIcon('trash', 'server-channel-row-delete-icon')}</button>
             </div>`;
         }).join('');
     }
@@ -888,7 +883,7 @@ ZaliMixin(ZaliInterface, class {
                 });
                 this.renderServerModal();
             } catch (e) {
-                this.setServerModalState({ loading: false, error: e?.message || 'Не удалось загрузить участников' });
+                this.setServerModalState({ loading: false, error: e?.message || zt('Не удалось загрузить участников') });
                 this.renderServerModal();
             }
         }
@@ -940,7 +935,7 @@ ZaliMixin(ZaliInterface, class {
             this.renderServerModal();
             const res = await this.apiFetch(this.apiRoutes.discover.servers);
             if (!res.ok) {
-                throw new Error(await res.text() || 'Не удалось загрузить публичные серверы');
+                throw new Error(await res.text() || zt('Не удалось загрузить публичные серверы'));
             }
             const data = await res.json();
             this.S.publicServers = this.normalizeServers(Array.isArray(data?.servers) ? data.servers : []);
@@ -950,11 +945,11 @@ ZaliMixin(ZaliInterface, class {
             this.S.publicServers = [];
             this.setServerModalState({
                 loading: false,
-                error: e?.message || 'Не удалось загрузить публичные серверы',
+                error: e?.message || zt('Не удалось загрузить публичные серверы'),
             });
             this.renderServerModal();
             if (!silent) {
-                this.addLogEntry({ type: 'ERROR', msg: e?.message || 'Не удалось загрузить публичные серверы', ts: new Date().toLocaleTimeString() });
+                this.addLogEntry({ type: 'ERROR', msg: e?.message || zt('Не удалось загрузить публичные серверы'), ts: new Date().toLocaleTimeString() });
             }
         }
     }
@@ -991,7 +986,7 @@ ZaliMixin(ZaliInterface, class {
             is_public: payloadSource ? !!payloadSource.isPublic : !!publicInput?.checked,
         };
         if (!payload.name) {
-            this.setServerModalState({ error: 'Введите название сервера' });
+            this.setServerModalState({ error: zt('Введите название сервера') });
             this.renderServerModal();
             return;
         }
@@ -1009,7 +1004,7 @@ ZaliMixin(ZaliInterface, class {
                 body: JSON.stringify(payload),
             });
             if (!res.ok) {
-                throw new Error(await res.text() || 'Не удалось сохранить сервер');
+                throw new Error(await res.text() || zt('Не удалось сохранить сервер'));
             }
             const data = await res.json();
             const pendingAssets = mode === 'edit'
@@ -1027,7 +1022,7 @@ ZaliMixin(ZaliInterface, class {
             }
             if (mode !== 'edit') this.clearServerCreateAssets();
         } catch (e) {
-            this.setServerModalState({ error: e?.message || 'Не удалось сохранить сервер' });
+            this.setServerModalState({ error: e?.message || zt('Не удалось сохранить сервер') });
             this.renderServerModal();
         } finally {
             this.setServerModalState({ saving: false });
@@ -1046,7 +1041,7 @@ ZaliMixin(ZaliInterface, class {
         }
         const serverId = this.S.serverModal.serverId || this.S.activeServer;
         if (!serverId || mode !== 'edit') {
-            throw new Error('Медиа можно менять только у уже созданного сервера');
+            throw new Error(zt('Медиа можно менять только у уже созданного сервера'));
         }
         await this.putServerAsset(serverId, kind, file);
         await this.syncServerAssetPreview(serverId);
@@ -1062,7 +1057,7 @@ ZaliMixin(ZaliInterface, class {
             } catch (e) {
                 this.addLogEntry({
                     type: 'ERROR',
-                    msg: `Сервер создан, но ${kind === 'avatar' ? 'аватар' : 'баннер'} не загрузился: ${e?.message || e}`,
+                    msg: zt`Сервер создан, но ${kind === 'avatar' ? zt('аватар') : zt('баннер')} не загрузился: ${e?.message || e}`,
                     ts: new Date().toLocaleTimeString(),
                 });
             }
@@ -1086,7 +1081,7 @@ ZaliMixin(ZaliInterface, class {
             body: JSON.stringify({ data_url: dataUrl }),
         });
         if (!res.ok && res.status !== 204) {
-            throw new Error(await res.text() || `Не удалось обновить ${kind}`);
+            throw new Error(await res.text() || zt`Не удалось обновить ${kind}`);
         }
         this.clearServerAssetCache(serverId, kind);
     }
@@ -1099,13 +1094,13 @@ ZaliMixin(ZaliInterface, class {
         }
         const serverId = this.S.serverModal.serverId || this.S.activeServer;
         if (!serverId || this.S.serverModal.mode !== 'edit') {
-            throw new Error('Медиа можно менять только у уже созданного сервера');
+            throw new Error(zt('Медиа можно менять только у уже созданного сервера'));
         }
         const res = await this.apiFetch(this.apiRoutes.servers.assets(serverId, kind), {
             method: 'DELETE',
         });
         if (!res.ok && res.status !== 204) {
-            throw new Error(await res.text() || `Не удалось удалить ${kind}`);
+            throw new Error(await res.text() || zt`Не удалось удалить ${kind}`);
         }
         this.clearServerAssetCache(serverId, kind);
         await this.syncServerAssetPreview(serverId);
@@ -1167,17 +1162,17 @@ ZaliMixin(ZaliInterface, class {
         overlay.innerHTML = `
             <div class="coin-transfer-box" role="dialog" aria-modal="true" aria-labelledby="joinCodeModalTitle">
                 <div class="coin-transfer-head">
-                    <h2 id="joinCodeModalTitle">Вступить по приглашению</h2>
-                    <button class="avatar-crop-close" type="button" data-join-code-close aria-label="Закрыть">×</button>
+                    <h2 id="joinCodeModalTitle">${zt`Вступить по приглашению`}</h2>
+                    <button class="avatar-crop-close" type="button" data-join-code-close aria-label="${zt`Закрыть`}">×</button>
                 </div>
                 <label class="coin-transfer-field">
-                    <span>Код или ссылка</span>
-                    <input type="text" id="joinCodeModalInput" placeholder="Например, zali://invite/dev-team" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="go">
+                    <span>${zt`Код или ссылка`}</span>
+                    <input type="text" id="joinCodeModalInput" placeholder="${zt`Например, zali://invite/dev-team`}" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="go">
                 </label>
-                <p class="coin-transfer-status">Приглашение присылает владелец или администратор сервера. Публичные серверы можно найти в каталоге.</p>
+                <p class="coin-transfer-status">${zt`Приглашение присылает владелец или администратор сервера. Публичные серверы можно найти в каталоге.`}</p>
                 <div class="coin-transfer-actions">
-                    <button type="button" class="btn-flat" data-join-code-close>Отмена</button>
-                    <button type="button" class="auth-btn primary" id="joinCodeModalSubmit" disabled>Вступить</button>
+                    <button type="button" class="btn-flat" data-join-code-close>${zt`Отмена`}</button>
+                    <button type="button" class="auth-btn primary" id="joinCodeModalSubmit" disabled>${zt`Вступить`}</button>
                 </div>
             </div>`;
         host.appendChild(overlay);
@@ -1254,7 +1249,7 @@ ZaliMixin(ZaliInterface, class {
     async createServerRole() {
         const payload = this.rolePayloadFromCreateForm();
         if (!payload.name) {
-            this.setServerModalState({ error: 'Введите название роли' });
+            this.setServerModalState({ error: zt('Введите название роли') });
             this.renderServerModal();
             return;
         }
@@ -1266,7 +1261,7 @@ ZaliMixin(ZaliInterface, class {
             body: JSON.stringify(payload),
         });
         if (!res.ok) {
-            throw new Error(await res.text() || 'Не удалось создать роль');
+            throw new Error(await res.text() || zt('Не удалось создать роль'));
         }
         const role = await res.json();
         const roles = [role, ...(this.S.serverModal.roles || [])].sort((a, b) => Number(a.position || 0) - Number(b.position || 0));
@@ -1289,7 +1284,7 @@ ZaliMixin(ZaliInterface, class {
             body: JSON.stringify(payload),
         });
         if (!res.ok) {
-            throw new Error(await res.text() || 'Не удалось сохранить роль');
+            throw new Error(await res.text() || zt('Не удалось сохранить роль'));
         }
         const updated = await res.json();
         const roles = (this.S.serverModal.roles || []).map(role => String(role.roleId || '') === roleId ? updated : role);
@@ -1305,7 +1300,7 @@ ZaliMixin(ZaliInterface, class {
             method: 'DELETE',
         });
         if (!res.ok && res.status !== 204) {
-            throw new Error(await res.text() || 'Не удалось удалить роль');
+            throw new Error(await res.text() || zt('Не удалось удалить роль'));
         }
         const roles = (this.S.serverModal.roles || []).filter(role => String(role.roleId || '') !== roleId);
         this.setServerModalState({ roles, error: '' });
@@ -1322,7 +1317,7 @@ ZaliMixin(ZaliInterface, class {
             this.renderServerModal();
             await this.loadServers({ silent: true });
         } catch (e) {
-            this.setServerModalState({ error: e?.message || 'Не удалось обновить участников' });
+            this.setServerModalState({ error: e?.message || zt('Не удалось обновить участников') });
             this.renderServerModal();
         }
     }
@@ -1369,7 +1364,7 @@ ZaliMixin(ZaliInterface, class {
                 body: JSON.stringify(patch),
             });
             if (!res.ok) {
-                throw new Error(await res.text() || 'Не удалось сохранить канал');
+                throw new Error(await res.text() || zt('Не удалось сохранить канал'));
             }
             const data = await res.json().catch(() => null);
             if (Array.isArray(data)) {
@@ -1379,7 +1374,7 @@ ZaliMixin(ZaliInterface, class {
             await this.refreshServersAfterChannelChange(serverId);
             return true;
         } catch (e) {
-            this.setServerModalState({ channels: previous, error: e?.message || 'Не удалось сохранить канал' });
+            this.setServerModalState({ channels: previous, error: e?.message || zt('Не удалось сохранить канал') });
             this.renderServerModal();
             return false;
         }
@@ -1423,7 +1418,7 @@ ZaliMixin(ZaliInterface, class {
                     body: JSON.stringify({ position: channel.position }),
                 });
                 if (!res.ok) {
-                    throw new Error(await res.text() || 'Не удалось изменить порядок каналов');
+                    throw new Error(await res.text() || zt('Не удалось изменить порядок каналов'));
                 }
                 latest = await res.json().catch(() => null);
             }
@@ -1435,7 +1430,7 @@ ZaliMixin(ZaliInterface, class {
         } catch (e) {
             // Some of the PATCHes may have landed, so the order comes back from the
             // server rather than from the snapshot.
-            this.setServerModalState({ error: e?.message || 'Не удалось изменить порядок каналов' });
+            this.setServerModalState({ error: e?.message || zt('Не удалось изменить порядок каналов') });
             await this.loadServerChannels(serverId).catch(() => {});
             this.renderServerModal();
         }
@@ -1454,7 +1449,7 @@ ZaliMixin(ZaliInterface, class {
         input.className = `settings-input server-channel-row-input ${field}`;
         input.maxLength = field === 'name' ? 64 : 180;
         input.value = original;
-        input.placeholder = field === 'name' ? 'Название канала' : 'Тема канала';
+        input.placeholder = field === 'name' ? zt('Название канала') : zt('Тема канала');
         input.autocomplete = 'off';
         input.spellcheck = false;
         span.replaceWith(input);
@@ -1515,7 +1510,7 @@ ZaliMixin(ZaliInterface, class {
                 const channelId = deleteBtn.getAttribute('data-channel-delete');
                 if (!channelId) return;
                 this.deleteServerChannel(channelId).catch((err) => {
-                    this.setServerModalState({ error: err?.message || 'Не удалось удалить канал' });
+                    this.setServerModalState({ error: err?.message || zt('Не удалось удалить канал') });
                     this.renderServerModal();
                 });
                 return;
@@ -1692,7 +1687,7 @@ ZaliMixin(ZaliInterface, class {
         if (!serverId || this.S.serverModal.mode !== 'edit') return;
         const payload = this.channelPayloadFromCreateForm();
         if (!payload.name) {
-            this.setServerModalState({ error: 'Введите название канала' });
+            this.setServerModalState({ error: zt('Введите название канала') });
             this.renderServerModal();
             return;
         }
@@ -1705,7 +1700,7 @@ ZaliMixin(ZaliInterface, class {
                 body: JSON.stringify(payload),
             });
             if (!res.ok) {
-                throw new Error(await res.text() || 'Не удалось создать канал');
+                throw new Error(await res.text() || zt('Не удалось создать канал'));
             }
             const data = await res.json();
             const channels = this.normalizeServerChannels(Array.isArray(data) ? data : (Array.isArray(data?.channels) ? data.channels : []));
@@ -1720,7 +1715,7 @@ ZaliMixin(ZaliInterface, class {
             }
             this.renderServerModal();
         } catch (e) {
-            this.setServerModalState({ error: e?.message || 'Не удалось создать канал' });
+            this.setServerModalState({ error: e?.message || zt('Не удалось создать канал') });
             this.renderServerModal();
         } finally {
             // Перерисовка обязательна: успешная ветка рисовала форму при saving=true
@@ -1737,9 +1732,9 @@ ZaliMixin(ZaliInterface, class {
         const cid = String(channelId || '').trim();
         const channel = (this.S.serverModal.channels || []).find(item => String(item.id || '') === cid);
         const confirmDelete = await this.confirmAction({
-            title: 'Удалить канал?',
-            message: `Канал «${channel?.name || cid}» будет удалён.`,
-            confirmLabel: 'Удалить канал',
+            title: zt('Удалить канал?'),
+            message: zt`Канал «${channel?.name || cid}» будет удалён.`,
+            confirmLabel: zt('Удалить канал'),
         });
         if (!confirmDelete) return;
         this.setServerModalState({ saving: true, error: '' });
@@ -1749,7 +1744,7 @@ ZaliMixin(ZaliInterface, class {
                 method: 'DELETE',
             });
             if (!res.ok && res.status !== 204) {
-                throw new Error(await res.text() || 'Не удалось удалить канал');
+                throw new Error(await res.text() || zt('Не удалось удалить канал'));
             }
             let channels = [];
             if (res.status !== 204) {
@@ -1763,7 +1758,7 @@ ZaliMixin(ZaliInterface, class {
             }
             this.renderServerModal();
         } catch (e) {
-            this.setServerModalState({ error: e?.message || 'Не удалось удалить канал' });
+            this.setServerModalState({ error: e?.message || zt('Не удалось удалить канал') });
             this.renderServerModal();
         } finally {
             // Перерисовка обязательна: успешная ветка рисовала форму при saving=true

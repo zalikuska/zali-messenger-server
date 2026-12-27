@@ -63,16 +63,16 @@ ZaliMixin(ZaliInterface, class {
         let update = '';
         if (status.available) {
             const detail = status.readyToInstall
-                ? 'Загружено — установите и перезапустите приложение.'
+                ? zt('Загружено — установите и перезапустите приложение.')
                 : (status.downloading
-                    ? `Загрузка… ${Math.round((status.progress || 0) * 100)}%`
-                    : 'Доступна новая версия приложения.');
-            const cta = status.readyToInstall ? 'Установить и перезапустить' : 'Скачать';
+                    ? zt`Загрузка… ${Math.round((status.progress || 0) * 100)}%`
+                    : zt('Доступна новая версия приложения.'));
+            const cta = status.readyToInstall ? zt('Установить и перезапустить') : zt('Скачать');
             update = `
             <button class="hub-update" type="button" data-hub-action="update">
                 <span class="hub-update-dot" aria-hidden="true"></span>
                 <span class="hub-update-text">
-                    <strong>Доступно обновление v${this.esc(status.version)}</strong>
+                    <strong>${zt`Доступно обновление v${this.esc(status.version)}`}</strong>
                     <span>${this.esc(detail)}</span>
                 </span>
                 <span class="hub-update-cta">${this.esc(cta)}</span>
@@ -89,7 +89,7 @@ ZaliMixin(ZaliInterface, class {
         const tiles = items.map(([id], i) => this.hubTileHTML(catalog.get(id), { editing, rect: rects[i], mirrored: this.hubMirrored(rects[i], cols) })).join('');
         const bento = items.length
             ? `<div class="hub-bento hub-bento--main${editing ? ' is-editing' : ''}" style="--hb-cols:${this.esc(cols)}"${editing ? ' data-no-swipe' : ''}>${tiles}</div>`
-            : '<p class="hub-empty">Плиток на панели не осталось.</p>';
+            : `<p class="hub-empty">${zt`Плиток на панели не осталось.`}</p>`;
         this.patchHubGrid(grid, `${update}${this.hubToolsHTML(editing)}${eventRow}${bento}${editing ? this.hubGalleryHTML(items, catalog) : ''}`, editing);
         this.applyHubBackgrounds(grid, catalog);
         this.scheduleHubClock(items);
@@ -165,12 +165,12 @@ ZaliMixin(ZaliInterface, class {
 
     hubToolsHTML(editing) {
         if (!editing) {
-            return '<div class="hub-tools"><button class="hub-tool" type="button" data-hub-edit="start">Изменить</button></div>';
+            return `<div class="hub-tools"><button class="hub-tool" type="button" data-hub-edit="start">${zt`Изменить`}</button></div>`;
         }
         return `<div class="hub-tools">
-                <span class="hub-tools-note">Тяните плитки, размер — за уголок</span>
-                <button class="hub-tool" type="button" data-hub-edit="reset">Сбросить</button>
-                <button class="hub-tool is-primary" type="button" data-hub-edit="done">Готово</button>
+                <span class="hub-tools-note">${zt`Тяните плитки, размер — за уголок`}</span>
+                <button class="hub-tool" type="button" data-hub-edit="reset">${zt`Сбросить`}</button>
+                <button class="hub-tool is-primary" type="button" data-hub-edit="done">${zt`Готово`}</button>
             </div>`;
     }
 
@@ -182,9 +182,9 @@ ZaliMixin(ZaliInterface, class {
                 <span class="hub-add-art" aria-hidden="true">${tile.iconHtml || `<span class="hub-tile-art" data-icon="${this.esc(tile.icon || 'star')}"></span>`}</span>
                 <span>${this.esc(tile.gallery || tile.title)}</span>
             </button>`).join('');
-        return `<section class="hub-gallery" aria-label="Добавить виджет">
-                <h3>Добавить виджет</h3>
-                ${chips ? `<div class="hub-gallery-list">${chips}</div>` : '<p class="hub-empty">Все виджеты уже на панели.</p>'}
+        return `<section class="hub-gallery" aria-label="${zt`Добавить виджет`}">
+                <h3>${zt`Добавить виджет`}</h3>
+                ${chips ? `<div class="hub-gallery-list">${chips}</div>` : `<p class="hub-empty">${zt`Все виджеты уже на панели.`}</p>`}
             </section>`;
     }
 
@@ -207,8 +207,8 @@ ZaliMixin(ZaliInterface, class {
                 id: `a:${meta.id}`,
                 key: 'addon',
                 title: meta.manifest.name,
-                note: meta.manifest.description || 'Мини-приложение',
-                live: running ? 'Работает' : '',
+                note: meta.manifest.description || zt('Мини-приложение'),
+                live: running ? zt('Работает') : '',
                 running,
                 busy: !!this._addonLaunching?.has(meta.id),
                 iconHtml: this.addonIconHtml(meta),
@@ -227,29 +227,29 @@ ZaliMixin(ZaliInterface, class {
             id: 'clock',
             key: 'clock',
             optional: true,
-            title: 'Часы',
+            title: zt('Часы'),
             icon: 'clock',
-            value: now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }),
-            live: now.toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' }),
+            value: now.toLocaleTimeString(ZaliI18n.locale, { hour: '2-digit', minute: '2-digit' }),
+            live: now.toLocaleDateString(ZaliI18n.locale, { weekday: 'long', day: 'numeric', month: 'long' }),
         }];
         if (!me) return tiles;
         tiles.push({
             id: 'chats',
             key: 'chats',
             optional: true,
-            title: 'Чаты',
+            title: zt('Чаты'),
             icon: 'chats',
             value: unread ? String(unread) : '',
-            live: unread ? this.ruPlural(unread, 'непрочитанное', 'непрочитанных', 'непрочитанных') : 'Всё прочитано',
-            note: 'Личные сообщения и серверы',
+            live: unread ? this.ruPlural(unread, 'непрочитанное', 'непрочитанных', 'непрочитанных') : zt('Всё прочитано'),
+            note: zt('Личные сообщения и серверы'),
             target: { segment: 'dm' },
         }, {
             id: 'profile',
             key: 'profile',
             optional: true,
             title: me,
-            gallery: 'Мой профиль',
-            note: 'Профиль и настройки',
+            gallery: zt('Мой профиль'),
+            note: zt('Профиль и настройки'),
             iconHtml: `<span class="hub-tile-avatar">${this.renderAvatarHTML(me, 'avatar-img', me)}</span>`,
             target: ZALI_HUB_TARGETS.settings,
         });
@@ -988,29 +988,29 @@ ZaliMixin(ZaliInterface, class {
         const addons = this.addonsAvailable?.() ? (this._addonsList || []).length : 0;
         const overrides = this.hubRemote().overrides;
         return [
-            { key: 'settings', title: 'Настройки', note: 'Профиль, тема, ключи и журнал событий', target: ZALI_HUB_TARGETS.settings },
+            { key: 'settings', title: zt('Настройки'), note: zt('Профиль, тема, ключи и журнал событий'), target: ZALI_HUB_TARGETS.settings },
             {
                 key: 'support',
-                title: 'Поддержка',
+                title: zt('Поддержка'),
                 live: standing.text,
                 warn: standing.warn,
-                note: 'Состояние аккаунта, нарушения и жалобы',
+                note: zt('Состояние аккаунта, нарушения и жалобы'),
                 target: ZALI_HUB_TARGETS.support,
             },
-            { key: 'bug', title: 'Сообщить об ошибке', note: 'Опишите проблему и приложите скриншоты', target: ZALI_HUB_TARGETS.bug },
+            { key: 'bug', title: zt('Сообщить об ошибке'), note: zt('Опишите проблему и приложите скриншоты'), target: ZALI_HUB_TARGETS.bug },
             {
                 key: 'coins',
                 title: 'ZaliCoin',
                 value: ownsBalance ? this.hubCoinValue(this.S.zaliCoinBalance) : '',
-                live: held > 0 ? `На удержании ${this.formatCoinAmount(held)}` : '',
-                note: 'Баланс, переводы и карточки',
+                live: held > 0 ? zt`На удержании ${this.formatCoinAmount(held)}` : '',
+                note: zt('Баланс, переводы и карточки'),
                 target: ZALI_HUB_TARGETS.zalicoin,
             },
             {
                 key: 'addons',
-                title: 'Аддоны',
-                live: addons ? `Установлено: ${addons}` : '',
-                note: 'Мини-приложения, установка и подпись',
+                title: zt('Аддоны'),
+                live: addons ? zt`Установлено: ${addons}` : '',
+                note: zt('Мини-приложения, установка и подпись'),
                 target: ZALI_HUB_TARGETS.addons,
             },
         ].map((tile) => {
@@ -1029,7 +1029,7 @@ ZaliMixin(ZaliInterface, class {
     hubCoinValue(balance) {
         const n = Number(balance) || 0;
         if (n < 1000000) return `${this.formatCoinAmount(n)} ZC`;
-        return `${(Math.floor(n / 100000) / 10).toLocaleString('ru-RU')} млн ZC`;
+        return zt`${(Math.floor(n / 100000) / 10).toLocaleString(ZaliI18n.locale)} млн ZC`;
     }
 
     hubAccountStanding() {
@@ -1037,12 +1037,12 @@ ZaliMixin(ZaliInterface, class {
         const s = st?.standing;
         if (!s || !this.S.session?.token || st.owner !== this.myName()) return { text: '', warn: false };
         const level = String(s.level || 'ok');
-        if (level === 'ok') return { text: 'Нарушений нет', warn: false };
+        if (level === 'ok') return { text: zt('Нарушений нет'), warn: false };
         if (level === 'warnings') {
             const n = Number(s.counted) || 0;
             return { text: `${n} ${this.ruPlural(n, 'нарушение', 'нарушения', 'нарушений')}`, warn: true };
         }
-        return { text: level === 'restricted' ? 'Действуют ограничения' : 'Аккаунт приостановлен', warn: true };
+        return { text: level === 'restricted' ? zt('Действуют ограничения') : zt('Аккаунт приостановлен'), warn: true };
     }
 
     hubEventTile() {
@@ -1085,14 +1085,14 @@ ZaliMixin(ZaliInterface, class {
         const start = Date.parse(from || '');
         if (!Number.isFinite(start)) return '';
         const left = start - Date.now();
-        if (left <= 0) return 'Идёт сейчас';
+        if (left <= 0) return zt('Идёт сейчас');
         const minutes = Math.ceil(left / 60000);
         const hours = Math.round(minutes / 60);
         const days = Math.round(hours / 24);
         let soon;
-        if (minutes < 60) soon = `через ${minutes} мин`;
-        else if (hours < 48) soon = `через ${hours} ч`;
-        else soon = `через ${days} ${this.ruPlural(days, 'день', 'дня', 'дней')}`;
+        if (minutes < 60) soon = zt`через ${minutes} мин`;
+        else if (hours < 48) soon = zt`через ${hours} ч`;
+        else soon = zt`через ${days} ${this.ruPlural(days, 'день', 'дня', 'дней')}`;
         return `${this.supportFormatDate(from, { time: true })} · ${soon}`;
     }
 
@@ -1107,7 +1107,7 @@ ZaliMixin(ZaliInterface, class {
                 : (target?.action ? `data-hub-action="${this.esc(target.action)}"`
                     : (target?.addon ? `data-addon-open="${this.esc(target.addon)}"` : '')));
         const tag = attr ? 'button' : 'div';
-        const hint = editing && tile.id ? 'Стрелки — переставить, Shift и стрелки — размер, Delete — убрать' : '';
+        const hint = editing && tile.id ? zt('Стрелки — переставить, Shift и стрелки — размер, Delete — убрать') : '';
         const label = [tile.title, tile.value, tile.live, tile.note, hint].filter(Boolean).join('. ');
         const picture = tile.iconHtml || (ZALI_HUB_MEDIA_RE.test(tile.icon || '')
             ? `<img class="hub-tile-pic" src="${this.esc(this.hubMediaUrl(tile.icon))}" alt="">`
@@ -1119,9 +1119,9 @@ ZaliMixin(ZaliInterface, class {
         const busy = tile.busy && !editing ? ' disabled aria-busy="true"' : '';
         const behaviour = attr ? ` type="button" ${attr}` : ` role="group"${editing && tile.id ? ' tabindex="0"' : ''}`;
         const controls = editing && tile.id ? `
-                <button class="hub-edit-remove" type="button" data-hub-remove aria-label="Убрать «${this.esc(tile.title)}»"></button>
+                <button class="hub-edit-remove" type="button" data-hub-remove aria-label="${zt`Убрать «${this.esc(tile.title)}»`}"></button>
                 <span class="hub-edit-grip" aria-hidden="true"></span>
-                <span class="hub-edit-resize" data-hub-resize title="Потяните, чтобы изменить размер" aria-hidden="true"></span>` : '';
+                <span class="hub-edit-resize" data-hub-resize title="${zt`Потяните, чтобы изменить размер`}" aria-hidden="true"></span>` : '';
         return `
             <${tag} class="${this.esc(classes)}"${id}${behaviour} title="${this.esc(tile.title)}" aria-label="${this.esc(label)}"${busy}${place}>
                 <span class="hub-tile-in">

@@ -79,8 +79,9 @@ UninstallDisplayIcon={app}\zali.ico
 ArchitecturesInstallIn64BitMode=x64
 
 [Languages]
-Name: "russian"; MessagesFile: "compiler:Languages\Russian.isl"
+; Первый в списке — запасной для систем не на русском и не на английском.
 Name: "english"; MessagesFile: "compiler:Default.isl"
+Name: "russian"; MessagesFile: "compiler:Languages\Russian.isl"
 
 [Messages]
 ; Свои тексты приветствия и финала вместо стандартных «Мастер установки…».
@@ -95,9 +96,43 @@ english.FinishedHeadingLabel=All set
 english.FinishedLabelNoIcons=Zali Messenger is installed.
 english.FinishedLabel=Zali Messenger is installed. You can open it from the Start menu.
 
+[CustomMessages]
+english.DesktopIcon=Create a desktop shortcut
+russian.DesktopIcon=Создать ярлык на рабочем столе
+english.Autostart=Launch when Windows starts (minimized, for notifications)
+russian.Autostart=Запускать при входе в Windows (в свёрнутом виде, для уведомлений)
+english.LaunchApp=Launch {#MyAppName}
+russian.LaunchApp=Запустить {#MyAppName}
+english.NeedWebView2=Zali Messenger needs the Microsoft Edge WebView2 Runtime, which was not found on this system.
+russian.NeedWebView2=Для работы Zali Messenger требуется Microsoft Edge WebView2 Runtime, который не найден в системе.
+english.OpenWebView2=Open the download page now? (You can continue installing Zali Messenger without it and install WebView2 later.)
+russian.OpenWebView2=Открыть страницу загрузки сейчас? (Установку самого Zali Messenger можно продолжить и без этого — тогда WebView2 нужно будет поставить позже.)
+english.DownloadTitle=Downloading Zali Messenger
+russian.DownloadTitle=Загрузка Zali Messenger
+english.DownloadHint=Please wait while the current version is downloaded from the server.
+russian.DownloadHint=Пожалуйста, подождите — устанавливается актуальная версия с сервера.
+english.CheckingVersion=Checking the latest version on the server...
+russian.CheckingVersion=Проверка последней версии на сервере...
+english.VersionFailed=Could not get the latest version from the server ({#UpdateApiBaseUrl}). Check your internet connection and try again.
+russian.VersionFailed=Не удалось получить информацию о последней версии с сервера ({#UpdateApiBaseUrl}). Проверьте подключение к интернету и повторите попытку.
+english.NoDownloadUrl=The server did not return a link to the installation file. Contact the server administrator.
+russian.NoDownloadUrl=Сервер не вернул ссылку на файл установки. Обратитесь к администратору сервера.
+english.UnsafeData=The server returned unsafe installation data (no https or checksum). Installation cancelled.
+russian.UnsafeData=Сервер вернул небезопасные данные установки (нет https или контрольной суммы). Установка отменена.
+english.DownloadingVersion=Downloading version %1...
+russian.DownloadingVersion=Загрузка версии %1...
+english.DownloadFailed=Could not download the installation file from the server.
+russian.DownloadFailed=Не удалось загрузить файл установки с сервера.
+english.CheckingSum=Verifying the checksum...
+russian.CheckingSum=Проверка контрольной суммы...
+english.SumMismatch=The checksum of the downloaded file does not match. Installation cancelled: the file may have been damaged during download.
+russian.SumMismatch=Контрольная сумма загруженного файла не совпадает с ожидаемой. Установка отменена — файл мог быть повреждён при загрузке.
+english.CopyFailed=Could not copy the downloaded file to the installation folder.
+russian.CopyFailed=Не удалось скопировать загруженный файл в папку установки.
+
 [Tasks]
-Name: "desktopicon"; Description: "Создать ярлык на рабочем столе"; Flags: unchecked
-Name: "autostart"; Description: "Запускать при входе в Windows (в свёрнутом виде, для уведомлений)"
+Name: "desktopicon"; Description: "{cm:DesktopIcon}"; Flags: unchecked
+Name: "autostart"; Description: "{cm:Autostart}"
 
 ; ZaliMessenger.exe is downloaded at install time (see NextButtonClick/CurStepChanged
 ; in [Code]) rather than bundled in the installer. Only the icon ships inside it.
@@ -141,7 +176,7 @@ Type: filesandordirs; Name: "{app}\{#MyAppExeName}.WebView2"
 ; этому устройству, у всех собеседников.
 
 [Run]
-Filename: "{app}\{#MyAppExeName}"; Description: "Запустить {#MyAppName}"; Flags: postinstall nowait skipifsilent unchecked
+Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchApp}"; Flags: postinstall nowait skipifsilent unchecked
 
 [Code]
 var
@@ -168,8 +203,7 @@ begin
   if not IsWebView2RuntimeInstalled then
   begin
     if MsgBox(
-      'Для работы Zali Messenger требуется Microsoft Edge WebView2 Runtime, который не найден в системе.' + #13#10 + #13#10 +
-      'Открыть страницу загрузки сейчас? (Установку самого Zali Messenger можно продолжить и без этого — тогда WebView2 нужно будет поставить позже.)',
+      CustomMessage('NeedWebView2') + #13#10 + #13#10 + CustomMessage('OpenWebView2'),
       mbConfirmation, MB_YESNO) = IDYES then
     begin
       ShellExec('open', 'https://developer.microsoft.com/en-us/microsoft-edge/webview2/', '', '', SW_SHOW, ewNoWait, ErrorCode);
@@ -179,7 +213,7 @@ end;
 
 procedure InitializeWizard;
 begin
-  DownloadPage := CreateOutputProgressPage('Загрузка Zali Messenger', 'Пожалуйста, подождите — устанавливается актуальная версия с сервера.');
+  DownloadPage := CreateOutputProgressPage(CustomMessage('DownloadTitle'), CustomMessage('DownloadHint'));
   // The download itself is a single blocking HTTP call with no byte-level progress
   // callback available from Pascal Script, so use a marquee (indeterminate) bar
   // instead of leaving it frozen at 0%.
@@ -286,10 +320,10 @@ begin
 
   DownloadPage.Show;
   try
-    DownloadPage.SetText('Проверка последней версии на сервере...', '');
+    DownloadPage.SetText(CustomMessage('CheckingVersion'), '');
     if not HttpGetText('{#UpdateApiBaseUrl}/api/version?platform=windows', JsonText) then
     begin
-      MsgBox('Не удалось получить информацию о последней версии с сервера ({#UpdateApiBaseUrl}). Проверьте подключение к интернету и повторите попытку.', mbError, MB_OK);
+      MsgBox(CustomMessage('VersionFailed'), mbError, MB_OK);
       Result := False;
       Exit;
     end;
@@ -299,7 +333,7 @@ begin
     Sha256 := Lowercase(ExtractJSONString(JsonText, 'sha256'));
     if DownloadUrl = '' then
     begin
-      MsgBox('Сервер не вернул ссылку на файл установки. Обратитесь к администратору сервера.', mbError, MB_OK);
+      MsgBox(CustomMessage('NoDownloadUrl'), mbError, MB_OK);
       Result := False;
       Exit;
     end;
@@ -307,26 +341,26 @@ begin
       пропускал проверку, и подменённый ответ запускал любой exe (аудит 2026-11-19). }
     if (Pos('https://', Lowercase(DownloadUrl)) <> 1) or (Length(Sha256) <> 64) then
     begin
-      MsgBox('Сервер вернул небезопасные данные установки (нет https или контрольной суммы). Установка отменена.', mbError, MB_OK);
+      MsgBox(CustomMessage('UnsafeData'), mbError, MB_OK);
       Result := False;
       Exit;
     end;
 
     DownloadedExePath := ExpandConstant('{tmp}\ZaliMessenger-download.exe');
-    DownloadPage.SetText('Загрузка версии ' + DownloadedVersion + '...', DownloadUrl);
+    DownloadPage.SetText(FmtMessage(CustomMessage('DownloadingVersion'), [DownloadedVersion]), DownloadUrl);
     if not HttpDownloadFile(DownloadUrl, DownloadedExePath) then
     begin
-      MsgBox('Не удалось загрузить файл установки с сервера.', mbError, MB_OK);
+      MsgBox(CustomMessage('DownloadFailed'), mbError, MB_OK);
       Result := False;
       Exit;
     end;
 
     if Sha256 <> '' then
     begin
-      DownloadPage.SetText('Проверка контрольной суммы...', '');
+      DownloadPage.SetText(CustomMessage('CheckingSum'), '');
       if not VerifySha256(DownloadedExePath, Sha256) then
       begin
-        MsgBox('Контрольная сумма загруженного файла не совпадает с ожидаемой. Установка отменена — файл мог быть повреждён при загрузке.', mbError, MB_OK);
+        MsgBox(CustomMessage('SumMismatch'), mbError, MB_OK);
         DeleteFile(DownloadedExePath);
         Result := False;
         Exit;
@@ -344,7 +378,7 @@ begin
     ForceDirectories(ExpandConstant('{app}'));
     if not FileCopy(DownloadedExePath, ExpandConstant('{app}\{#MyAppExeName}'), False) then
     begin
-      MsgBox('Не удалось скопировать загруженный файл в папку установки.', mbError, MB_OK);
+      MsgBox(CustomMessage('CopyFailed'), mbError, MB_OK);
       Abort;
     end;
     DeleteFile(DownloadedExePath);

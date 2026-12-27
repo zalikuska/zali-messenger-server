@@ -376,8 +376,8 @@ fn install_windows_tray(proxy: tao::event_loop::EventLoopProxy<AppEvent>) -> tra
     use tray_icon::menu::{Menu, MenuItem, PredefinedMenuItem};
 
     let menu = Menu::new();
-    let show_item = MenuItem::with_id("tray-show", "Открыть", true, None);
-    let quit_item = MenuItem::with_id("tray-quit", "Выход", true, None);
+    let show_item = MenuItem::with_id("tray-show", native::l10n::l("Открыть", "Open"), true, None);
+    let quit_item = MenuItem::with_id("tray-quit", native::l10n::l("Выход", "Quit"), true, None);
     let _ = menu.append_items(&[
         &show_item,
         &PredefinedMenuItem::separator(),

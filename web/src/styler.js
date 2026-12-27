@@ -555,9 +555,9 @@ class ZaliStyler {
         const valueEl = document.getElementById('currentCryptoKeyValue');
         const metaEl = document.getElementById('currentCryptoKeyMeta');
         const key = (this.currentKey || '').trim();
-        if (valueEl) valueEl.textContent = key ? `задан (${key.length} символов)` : 'не задан';
+        if (valueEl) valueEl.textContent = key ? zt`задан (${key.length} символов)` : zt('не задан');
         if (metaEl) {
-            metaEl.textContent = meta || 'Контекст: общий ключ';
+            metaEl.textContent = meta || zt('Контекст: общий ключ');
         }
     }
 }

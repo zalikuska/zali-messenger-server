@@ -68,7 +68,7 @@ mod imp {
             let options = base.GetOptions().map_err(|e| e.message())?;
             base.SetOptions(options | FOS_FORCEFILESYSTEM | FOS_OVERWRITEPROMPT | FOS_PATHMUSTEXIST)
                 .map_err(|e| e.message())?;
-            let _ = base.SetTitle(&HSTRING::from("Сохранить вложение"));
+            let _ = base.SetTitle(&HSTRING::from(crate::native::l10n::l("Сохранить вложение", "Save attachment")));
             let _ = base.SetFileName(&HSTRING::from(suggested));
             if let Some(ext) = Path::new(suggested).extension().and_then(|e| e.to_str()) {
                 let _ = base.SetDefaultExtension(&HSTRING::from(ext));
@@ -91,7 +91,7 @@ mod imp {
             let options = base.GetOptions().map_err(|e| e.message())?;
             base.SetOptions(options | FOS_PICKFOLDERS | FOS_FORCEFILESYSTEM | FOS_PATHMUSTEXIST)
                 .map_err(|e| e.message())?;
-            let _ = base.SetTitle(&HSTRING::from("Папка для скачанных файлов"));
+            let _ = base.SetTitle(&HSTRING::from(crate::native::l10n::l("Папка для скачанных файлов", "Folder for downloaded files")));
             if let Some(dir) = current {
                 start_folder(&base, dir);
             }

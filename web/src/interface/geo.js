@@ -305,9 +305,9 @@ ZaliMixin(ZaliInterface, class {
         if (circle.kind === 'personal') {
             const me = String(this.myName() || '').toLowerCase();
             const other = (circle.members || []).find(m => String(m.username).toLowerCase() !== me);
-            return other?.username || 'Личный круг';
+            return other?.username || zt('Личный круг');
         }
-        return circle.name || 'Круг';
+        return circle.name || zt('Круг');
     }
 
     async geoCreateCircle({ kind, name = '', members = [] }) {
@@ -526,12 +526,12 @@ ZaliMixin(ZaliInterface, class {
                 if (!geo.vectorDirect) {
                     // Заодно проверка, что сервер умеет векторную подложку (старый ответит 404).
                     const probe = await this.apiFetch('/api/geo/sprite/ofm.json', { interactive: false });
-                    if (!probe?.ok) throw new Error(`сервер не отдаёт векторную подложку (${probe?.status})`);
+                    if (!probe?.ok) throw new Error(zt`сервер не отдаёт векторную подложку (${probe?.status})`);
                 }
                 // Разбор движка — одна задача на сотни миллисекунд: не под пальцем и не посреди перехода.
                 await new Promise((resolve) => this.whenMobileQuiet(resolve, { limit: 4000 }));
                 await window.ZaliLazy.load('maplibre');
-                if (!window.maplibregl || !window.ZaliGeoStyles) throw new Error('MapLibre не загрузился');
+                if (!window.maplibregl || !window.ZaliGeoStyles) throw new Error(zt('MapLibre не загрузился'));
                 if (!geo.vectorDirect) {
                     window.maplibregl.addProtocol('zali-geo', async (params, abort) => {
                         const path = String(params.url).slice('zali-geo://'.length).split('/')
@@ -581,9 +581,14 @@ ZaliMixin(ZaliInterface, class {
 
     /** Стиль с адресами под выбранный путь: прямые https-адреса или `zali-geo://`. */
     geoVectorStyleFor(style) {
-        if (!style || !this.geo?.vectorDirect) return style;
-        const base = this.geoVectorBase();
-        return JSON.parse(JSON.stringify(style).split('zali-geo://').join(base));
+        const direct = !!this.geo?.vectorDirect;
+        const latin = ZaliI18n.lang !== 'ru';
+        if (!style || (!direct && !latin)) return style;
+        let json = JSON.stringify(style);
+        if (direct) json = json.split('zali-geo://').join(this.geoVectorBase());
+        // Подписи карты в стиле русские; вне русского интерфейса — английские или латиницей.
+        if (latin) json = json.split('["get","name:ru"]').join('["get","name:en"],["get","name:latin"]');
+        return JSON.parse(json);
     }
 
     /** Токен — к каждому запросу MapLibre на наш сервер (читается заново: сессия продлевается). */

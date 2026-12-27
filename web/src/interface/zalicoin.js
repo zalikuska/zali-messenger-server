@@ -143,10 +143,10 @@ ZaliMixin(ZaliInterface, class {
         const me = this.myName();
 
         const balanceValue = document.getElementById('zaliCoinBalanceValue');
-        if (balanceValue) balanceValue.textContent = balance.toLocaleString('ru-RU');
+        if (balanceValue) balanceValue.textContent = balance.toLocaleString(ZaliI18n.locale);
         // Эмиссия в подписях — с сервера, а не вписана в разметку: при смене
         // эмиссии (100 000 → 1 000 000) старый текст врал бы рядом с верными долями.
-        const supplyText = totalSupply.toLocaleString('ru-RU');
+        const supplyText = totalSupply.toLocaleString(ZaliI18n.locale);
         ['zaliCoinSupplyHint', 'zaliCoinSupplyTitle'].forEach(id => {
             const el = document.getElementById(id);
             if (el && el.textContent !== supplyText) el.textContent = supplyText;
@@ -166,12 +166,12 @@ ZaliMixin(ZaliInterface, class {
                 if (shareText === '100.0') shareText = '>99.9';
                 if (shareText === '0.0') shareText = '<0.1';
             }
-            balanceShare.textContent = `${shareText}% от всей эмиссии`;
+            balanceShare.textContent = zt`${shareText}% от всей эмиссии`;
         }
         const heldValue = document.getElementById('zaliCoinHeldValue');
         if (heldValue) {
             const held = Math.max(0, Number(this.S.zaliCoinHeld) || 0);
-            heldValue.textContent = `${held.toLocaleString('ru-RU')} ZC на удержании`;
+            heldValue.textContent = zt`${held.toLocaleString(ZaliI18n.locale)} ZC на удержании`;
             heldValue.hidden = held <= 0;
         }
 
@@ -192,23 +192,23 @@ ZaliMixin(ZaliInterface, class {
             user: holder.username,
         }));
         if (restTotal > 0) {
-            segments.push({ label: `Остальные (${rest.length})`, value: restTotal, isMe: false, color: 'var(--zc-series-other)', sign: 'people' });
+            segments.push({ label: zt`Остальные (${rest.length})`, value: restTotal, isMe: false, color: 'var(--zc-series-other)', sign: 'people' });
         }
         if (heldTotal > 0) {
-            segments.push({ label: 'На удержании', value: heldTotal, isMe: false, color: 'var(--zc-series-held)', sign: 'hourglass' });
+            segments.push({ label: zt('На удержании'), value: heldTotal, isMe: false, color: 'var(--zc-series-held)', sign: 'hourglass' });
         }
         // Казны — одной строкой: сервер не раскрывает, какие серверы сколько держат.
         if (treasuriesTotal > 0) {
-            segments.push({ label: 'Казны серверов', value: treasuriesTotal, isMe: false, color: 'var(--zc-series-treasury)', sign: 'chest' });
+            segments.push({ label: zt('Казны серверов'), value: treasuriesTotal, isMe: false, color: 'var(--zc-series-treasury)', sign: 'chest' });
         }
         if (addonTreasuriesTotal > 0) {
-            segments.push({ label: 'Казны аддонов', value: addonTreasuriesTotal, isMe: false, color: 'var(--zc-series-treasury)', sign: 'box' });
+            segments.push({ label: zt('Казны аддонов'), value: addonTreasuriesTotal, isMe: false, color: 'var(--zc-series-treasury)', sign: 'box' });
         }
         if (referralPool > 0) {
-            segments.push({ label: 'Рефералы', value: referralPool, isMe: false, color: 'var(--zc-series-held)', sign: 'gift' });
+            segments.push({ label: zt('Рефералы'), value: referralPool, isMe: false, color: 'var(--zc-series-held)', sign: 'gift' });
         }
         if (unassigned > 0) {
-            segments.push({ label: 'Не распределено', value: unassigned, isMe: false, color: 'var(--zc-series-unassigned)', sign: 'unassigned' });
+            segments.push({ label: zt('Не распределено'), value: unassigned, isMe: false, color: 'var(--zc-series-unassigned)', sign: 'unassigned' });
         }
 
         const bar = document.getElementById('zaliCoinBar');
@@ -216,7 +216,7 @@ ZaliMixin(ZaliInterface, class {
             this.setHTMLIfChanged(bar, segments.map(seg => {
                 const pct = totalSupply > 0 ? (seg.value / totalSupply) * 100 : 0;
                 if (pct <= 0) return '';
-                const title = `${seg.label}: ${seg.value.toLocaleString('ru-RU')} ZC (${this.zaliCoinPctLabel(pct)}%)`;
+                const title = `${seg.label}: ${seg.value.toLocaleString(ZaliI18n.locale)} ZC (${this.zaliCoinPctLabel(pct)}%)`;
                 // Ширина — по корню суммы: линейно один крупный держатель съедает полосу
                 // остальным на пиксели, логарифм уравнивает всех. Корень — середина: мелкие
                 // видны, крупные не режутся. Настоящие доли — в списке и подсказке.
@@ -238,10 +238,10 @@ ZaliMixin(ZaliInterface, class {
                 const icon = seg.user ? this.zaliCoinPersonTileHTML(seg.user) : `<span class="zc-tile-sign">${this.zaliSign(seg.sign)}</span>`;
                 return `<div class="zc-legend-item${seg.isMe ? ' is-me' : ''}"${open}>
                     ${icon}
-                    <span class="zc-legend-label"><span class="zc-legend-swatch" style="background:${seg.color}"></span><span class="zc-legend-name">${this.esc(seg.label)}</span>${seg.isMe ? '<span class="zc-legend-me">вы</span>' : ''}</span>
-                    <span class="zc-legend-value">${seg.value.toLocaleString('ru-RU')}<em>ZC</em><span class="zc-legend-pct">${this.zaliCoinPctLabel(pct)}%</span></span>
+                    <span class="zc-legend-label"><span class="zc-legend-swatch" style="background:${seg.color}"></span><span class="zc-legend-name">${this.esc(seg.label)}</span>${seg.isMe ? `<span class="zc-legend-me">${zt`вы`}</span>` : ''}</span>
+                    <span class="zc-legend-value">${seg.value.toLocaleString(ZaliI18n.locale)}<em>ZC</em><span class="zc-legend-pct">${this.zaliCoinPctLabel(pct)}%</span></span>
                 </div>`;
-            }).join('') || `<div class="zc-empty"><span class="zc-tile-sign">${this.zaliSign('pie')}</span><span>Пока никто не держит ZaliCoin</span></div>`);
+            }).join('') || `<div class="zc-empty"><span class="zc-tile-sign">${this.zaliSign('pie')}</span><span>${zt`Пока никто не держит ZaliCoin`}</span></div>`);
         }
 
         this.renderMyCoinGifts();
@@ -279,10 +279,10 @@ ZaliMixin(ZaliInterface, class {
             const id = String(gift.id);
             const total = Number(gift.totalClaims) || 1;
             const remaining = Math.max(0, total - (Number(gift.claimedCount) || 0));
-            const meta = `${this.formatCoinAmount(gift.amount)} ZC × ${remaining}${total > 1 ? ` из ${total}` : ''} · ${this.coinGiftChannelLabel(gift)}`;
+            const meta = `${this.formatCoinAmount(gift.amount)} ZC × ${remaining}${total > 1 ? zt` из ${total}` : ''} · ${this.coinGiftChannelLabel(gift)}`;
             const pending = store.pending.get(id);
             const confirming = store.confirmId === id;
-            const label = pending === 'cancel' ? 'Отмена…' : (confirming ? 'Точно отменить?' : 'Отменить');
+            const label = pending === 'cancel' ? zt('Отмена…') : (confirming ? zt('Точно отменить?') : zt('Отменить'));
             return `<div class="zc-gift-row">
                 <span class="zc-tile-sign">${this.zaliSign('gift')}</span>
                 <div class="zc-gift-row-main">
@@ -325,19 +325,19 @@ ZaliMixin(ZaliInterface, class {
         }
         if (!payouts.length) {
             this.setHTMLIfChanged(list, loaded
-                ? `<div class="zc-empty"><span class="zc-tile-sign">${this.zaliSign('chest')}</span><span>Пока пусто. Выплаты из казны серверов появятся здесь.</span></div>`
+                ? `<div class="zc-empty"><span class="zc-tile-sign">${this.zaliSign('chest')}</span><span>${zt`Пока пусто. Выплаты из казны серверов появятся здесь.`}</span></div>`
                 : '');
             return;
         }
         this.setHTMLIfChanged(list, payouts.map(payout => {
             const server = (this.S.servers || []).find(item => item.id === payout.serverId);
-            const serverName = payout.serverName || server?.name || 'Сервер';
+            const serverName = payout.serverName || server?.name || zt('Сервер');
             const avatar = server
                 ? this.renderServerAvatarHTML(server, 'zc-payout-avatar')
                 : `<span class="server-avatar zc-payout-avatar">${this.esc(serverName.slice(0, 1).toUpperCase())}</span>`;
             const meta = [
-                payout.roleName ? `роль «${payout.roleName}»` : '',
-                payout.actor ? `выдал(а) ${payout.actor}` : '',
+                payout.roleName ? zt`роль «${payout.roleName}»` : '',
+                payout.actor ? zt`выдал(а) ${payout.actor}` : '',
                 this.formatTreasuryTime(payout.createdAt),
             ].filter(Boolean).join(' · ');
             return `<div class="zc-payout-row">
@@ -355,21 +355,16 @@ ZaliMixin(ZaliInterface, class {
     coinGiftChannelLabel(gift) {
         const server = (this.S.servers || []).find(item => item.id === gift?.serverId);
         const channel = (server?.channels || []).find(item => item.id === gift?.channelId);
-        if (!server) return 'канал';
+        if (!server) return zt('канал');
         return channel ? `${server.name} · #${channel.name}` : server.name;
     }
 
     formatCoinAmount(value) {
-        return (Number(value) || 0).toLocaleString('ru-RU');
+        return (Number(value) || 0).toLocaleString(ZaliI18n.locale);
     }
 
     coinPlural(n, forms) {
-        const abs = Math.abs(Number(n) || 0) % 100;
-        const last = abs % 10;
-        if (abs > 10 && abs < 20) return forms[2];
-        if (last > 1 && last < 5) return forms[1];
-        if (last === 1) return forms[0];
-        return forms[2];
+        return ztPlural(n, forms);
     }
 
     zaliCoinNewIdempotencyKey() {
@@ -417,14 +412,14 @@ ZaliMixin(ZaliInterface, class {
         const claimsField = document.getElementById('coinGiftClaimsField');
         const claimsInput = document.getElementById('coinGiftClaimsInput');
         const status = document.getElementById('coinTransferStatus');
-        if (title) title.textContent = isGift ? 'Отправить карточку' : 'Перевести ZaliCoin';
+        if (title) title.textContent = isGift ? zt('Отправить карточку') : zt('Перевести ZaliCoin');
         if (target) {
             // Перевод из чата прячет поле «Кому» — получатель обязан остаться на виду:
             // перевод необратим, а без имени в окне нечем сверить, кому уходят монеты.
             target.hidden = !isGift && !recipient;
             target.textContent = isGift
-                ? `Карточка появится в канале: ${this.coinGiftChannelLabel({ serverId, channelId })}`
-                : (recipient ? `Кому: ${recipient}` : '');
+                ? zt`Карточка появится в канале: ${this.coinGiftChannelLabel({ serverId, channelId })}`
+                : (recipient ? zt`Кому: ${recipient}` : '');
         }
         // Получатель уже известен (открыли из его чата) — поле «Кому» только отнимало бы место.
         if (recipientField) recipientField.hidden = isGift || !!recipient;
@@ -435,7 +430,7 @@ ZaliMixin(ZaliInterface, class {
             recipientInput.readOnly = !!recipient;
             recipientInput.classList.toggle('is-locked', !!recipient);
         }
-        if (amountLabel) amountLabel.textContent = isGift ? 'Сумма каждому' : 'Сумма';
+        if (amountLabel) amountLabel.textContent = isGift ? zt('Сумма каждому') : zt('Сумма');
         if (amountInput) amountInput.value = '';
         if (claimsField) claimsField.hidden = !isGift;
         const raffleBtn = document.getElementById('coinRaffleBtn');
@@ -601,7 +596,7 @@ ZaliMixin(ZaliInterface, class {
         const claims = isGift ? this.coinGiftClaimsValue() : 1;
         const valid = Number.isFinite(amount) && amount > 0;
         const total = valid ? amount * claims : 0;
-        if (available) available.textContent = known ? `Доступно: ${this.formatCoinAmount(balance)} ZC` : 'Доступно: …';
+        if (available) available.textContent = known ? zt`Доступно: ${this.formatCoinAmount(balance)} ZC` : zt('Доступно: …');
         this.syncCoinModalSlider(valid ? amount : 0);
 
         // Блокируем только по свежему балансу: устаревшее число не должно
@@ -619,21 +614,21 @@ ZaliMixin(ZaliInterface, class {
             // высоту на первом движении ползунка и прыгало под пальцем.
             if (short) {
                 tone = 'is-error';
-                html = row('Не хватает', `${this.formatCoinAmount(total - balance)} ZC`);
+                html = row(zt('Не хватает'), `${this.formatCoinAmount(total - balance)} ZC`);
             } else {
-                html = row('Останется на балансе', known ? `${this.formatCoinAmount(Math.max(0, balance - total))} ZC` : '—');
+                html = row(zt('Останется на балансе'), known ? `${this.formatCoinAmount(Math.max(0, balance - total))} ZC` : '—');
             }
         } else if (short) {
             tone = 'is-error';
-            html = `<div class="zc-sum-note">Не хватает ${this.esc(this.formatCoinAmount(total - balance))} ZC: нужно ${this.esc(this.formatCoinAmount(total))}, на балансе ${this.esc(this.formatCoinAmount(balance))}.</div>`;
+            html = `<div class="zc-sum-note">${zt`Не хватает ${this.esc(this.formatCoinAmount(total - balance))} ZC: нужно ${this.esc(this.formatCoinAmount(total))}, на балансе ${this.esc(this.formatCoinAmount(balance))}.`}</div>`;
         } else {
             if (!valid) {
                 const people = this.coinPlural(claims, ['человек', 'человека', 'человек']);
-                html = `<div class="zc-sum-note">${claims > 1 ? `Карточку смогут получить ${claims} ${people}` : 'Карточку сможет получить один человек'} — по одному разу на аккаунт.</div>`;
+                html = `<div class="zc-sum-note">${zt`${claims > 1 ? zt`Карточку смогут получить ${claims} ${people}` : zt('Карточку сможет получить один человек')} — по одному разу на аккаунт.`}</div>`;
             } else {
-                html = (claims > 1 ? row('Каждый получит', `${this.formatCoinAmount(amount)} ZC`) : '')
-                    + row('Уйдёт на удержание', `${this.formatCoinAmount(total)} ZC`, true)
-                    + '<div class="zc-sum-note">Неполученное вернётся, если отменить карточку.</div>';
+                html = (claims > 1 ? row(zt('Каждый получит'), `${this.formatCoinAmount(amount)} ZC`) : '')
+                    + row(zt('Уйдёт на удержание'), `${this.formatCoinAmount(total)} ZC`, true)
+                    + `<div class="zc-sum-note">${zt`Неполученное вернётся, если отменить карточку.`}</div>`;
             }
         }
         summary.hidden = !html;
@@ -651,7 +646,7 @@ ZaliMixin(ZaliInterface, class {
         const busy = !!this._coinTransferInFlight;
         const amountText = total > 0 ? ` · ${this.formatCoinAmount(total)} ZC` : '';
         this._coinModalSubmitTotal = total;
-        submitBtn.textContent = busy ? 'Отправка…' : (isGift ? 'Отправить карточку' : 'Отправить') + amountText;
+        submitBtn.textContent = busy ? zt('Отправка…') : (isGift ? zt('Отправить карточку') : zt('Отправить')) + amountText;
         submitBtn.disabled = busy || !!this._coinModalBlocked;
     }
 
@@ -659,7 +654,7 @@ ZaliMixin(ZaliInterface, class {
     setCoinModalBusy(busy) {
         this._coinTransferInFlight = !!busy;
         this.renderCoinModalSubmit(this._coinModalSubmitTotal || 0);
-        if (busy) this.setCoinModalStatus('Отправка…', 'busy');
+        if (busy) this.setCoinModalStatus(zt('Отправка…'), 'busy');
     }
 
     async submitCoinTransfer() {
@@ -682,9 +677,9 @@ ZaliMixin(ZaliInterface, class {
 
         const to = String(recipientInput?.value || '').trim();
         const amount = this.coinAmountFromInput(amountInput);
-        if (!to) { setStatus('Укажите получателя'); return; }
-        if (!Number.isFinite(amount) || amount <= 0) { setStatus('Укажите сумму больше нуля'); return; }
-        if (to === this.myName()) { setStatus('Нельзя перевести самому себе'); return; }
+        if (!to) { setStatus(zt('Укажите получателя')); return; }
+        if (!Number.isFinite(amount) || amount <= 0) { setStatus(zt('Укажите сумму больше нуля')); return; }
+        if (to === this.myName()) { setStatus(zt('Нельзя перевести самому себе')); return; }
 
         // The idempotency key must identify one exact payload. If the user got a
         // transport error, then edited the recipient/amount and resubmitted, the
@@ -712,7 +707,7 @@ ZaliMixin(ZaliInterface, class {
         try {
             res = await this.transferCoinsRequest(to, amount);
         } catch (e) {
-            setStatus('Не удалось связаться с сервером, попробуйте ещё раз');
+            setStatus(zt('Не удалось связаться с сервером, попробуйте ещё раз'));
             this.trace(`submitCoinTransfer transport_error=${e}`);
             this.setCoinModalBusy(false);
             return;
@@ -720,7 +715,7 @@ ZaliMixin(ZaliInterface, class {
 
         if (!res.ok) {
             const text = await res.text().catch(() => '');
-            setStatus(text || 'Не удалось выполнить перевод');
+            setStatus(text || zt('Не удалось выполнить перевод'));
             this.setCoinModalBusy(false);
             return;
         }
@@ -737,7 +732,7 @@ ZaliMixin(ZaliInterface, class {
         this.setCoinModalBusy(false);
         setStatus('');
         this.closeCoinTransferModal();
-        this.addLogEntry({ type: 'INFO', msg: `Отправлено ${amount} ZaliCoin пользователю ${to}`, ts: new Date().toLocaleTimeString() });
+        this.addLogEntry({ type: 'INFO', msg: zt`Отправлено ${amount} ZaliCoin пользователю ${to}`, ts: new Date().toLocaleTimeString() });
         this.refreshZaliCoinView();
 
         // Post a transfer card so the transfer shows up in the conversation —
@@ -749,7 +744,7 @@ ZaliMixin(ZaliInterface, class {
         if (!fromWallet && to === this.S.current && this.currentConversationMode() !== 'servers') {
             await this.postCoinCardMessage(
                 this.coinTransferCardText(amount, transactionId),
-                'ZaliCoin переведён, но не удалось отправить сообщение об этом в чат',
+                zt('ZaliCoin переведён, но не удалось отправить сообщение об этом в чат'),
                 cardClientId,
             );
         }
@@ -762,9 +757,9 @@ ZaliMixin(ZaliInterface, class {
 
         const amount = this.coinAmountFromInput(amountInput);
         const claims = this.coinGiftClaimsValue();
-        if (!ctx.serverId || !ctx.channelId) { setStatus('Откройте текстовый канал'); return; }
-        if (!Number.isFinite(amount) || amount <= 0) { setStatus('Укажите сумму больше нуля'); return; }
-        if (amount * claims > (this.S.zaliCoinTotalSupply || ZaliInterface.ZALICOIN_DEFAULT_SUPPLY)) { setStatus('Это больше, чем всего существует ZaliCoin'); return; }
+        if (!ctx.serverId || !ctx.channelId) { setStatus(zt('Откройте текстовый канал')); return; }
+        if (!Number.isFinite(amount) || amount <= 0) { setStatus(zt('Укажите сумму больше нуля')); return; }
+        if (amount * claims > (this.S.zaliCoinTotalSupply || ZaliInterface.ZALICOIN_DEFAULT_SUPPLY)) { setStatus(zt('Это больше, чем всего существует ZaliCoin')); return; }
 
         // Same rule as the transfer above: one idempotency key per exact payload.
         const payloadSignature = `gift\0${ctx.serverId}\0${ctx.channelId}\0${amount}\0${claims}`;
@@ -785,7 +780,7 @@ ZaliMixin(ZaliInterface, class {
                 idempotencyKey: this._coinTransferIdempotencyKey,
             });
         } catch (e) {
-            setStatus('Не удалось связаться с сервером, попробуйте ещё раз');
+            setStatus(zt('Не удалось связаться с сервером, попробуйте ещё раз'));
             this.trace(`submitCoinGift transport_error=${e}`);
             this.setCoinModalBusy(false);
             return;
@@ -793,7 +788,7 @@ ZaliMixin(ZaliInterface, class {
         const data = await res.json().catch(() => null);
         const gift = data?.gift;
         if (!res.ok || !gift?.id) {
-            setStatus(data?.message || 'Не удалось создать карточку');
+            setStatus(data?.message || zt('Не удалось создать карточку'));
             this.setCoinModalBusy(false);
             return;
         }
@@ -805,7 +800,7 @@ ZaliMixin(ZaliInterface, class {
         this.setCoinModalBusy(false);
         setStatus('');
         this.closeCoinTransferModal();
-        this.addLogEntry({ type: 'INFO', msg: `Карточка ZaliCoin: ${amount} ZC × ${claims}`, ts: new Date().toLocaleTimeString() });
+        this.addLogEntry({ type: 'INFO', msg: zt`Карточка ZaliCoin: ${amount} ZC × ${claims}`, ts: new Date().toLocaleTimeString() });
         this.scheduleZaliCoinRefresh();
 
         // sendInputMessage пишет в канал, открытый СЕЙЧАС. Если пользователь успел
@@ -816,12 +811,12 @@ ZaliMixin(ZaliInterface, class {
             && this.S.activeServer === ctx.serverId
             && this.S.activeChannel === ctx.channelId;
         if (!stillHere) {
-            this.addLogEntry({ type: 'WARN', msg: 'Карточка ZaliCoin создана, но канал сменился — сообщение не отправлено. Отменить карточку можно на экране ZaliCoin', ts: new Date().toLocaleTimeString() });
+            this.addLogEntry({ type: 'WARN', msg: zt('Карточка ZaliCoin создана, но канал сменился — сообщение не отправлено. Отменить карточку можно на экране ZaliCoin'), ts: new Date().toLocaleTimeString() });
             return;
         }
         await this.postCoinCardMessage(
             this.coinGiftCardText(gift),
-            'Карточка ZaliCoin создана, но не отправлена в чат — отменить её можно на экране ZaliCoin',
+            zt('Карточка ZaliCoin создана, но не отправлена в чат — отменить её можно на экране ZaliCoin'),
         );
     }
 
@@ -873,11 +868,11 @@ ZaliMixin(ZaliInterface, class {
     // Первая строка — для людей и для клиентов, которые карточек ещё не знают
     // (они покажут её обычным текстом); вторая — id операции на сервере.
     coinGiftCardText(gift) {
-        return `🎁 ${this.myName()} отправил(а) ZaliCoin: ${gift.amount} ZC × ${gift.totalClaims}\n[zc-gift:${gift.id}]`;
+        return zt`🎁 ${this.myName()} отправил(а) ZaliCoin: ${gift.amount} ZC × ${gift.totalClaims}\n[zc-gift:${gift.id}]`;
     }
 
     coinTransferCardText(amount, transactionId) {
-        const head = `💰 ${this.myName()} перевёл(а) ${amount} ZaliCoin`;
+        const head = `💰 ${this.myName()} перевёл(а) ${amount} ZaliCoin`; // i18n-wire
         return transactionId ? `${head}\n[zc-tx:${transactionId}]` : head;
     }
 
@@ -907,10 +902,10 @@ ZaliMixin(ZaliInterface, class {
     coinCardSummary(text) {
         const card = this.parseCoinCard(text);
         if (!card) return '';
-        if (card.kind === 'raffle') return `🎲 Розыгрыш · ${card.title}`;
+        if (card.kind === 'raffle') return zt`🎲 Розыгрыш · ${card.title}`;
         return card.kind === 'gift'
-            ? `🎁 ZaliCoin-карточка · ${this.formatCoinAmount(card.amount)} ZC`
-            : `💸 Перевод · ${this.formatCoinAmount(card.amount)} ZC`;
+            ? zt`🎁 ZaliCoin-карточка · ${this.formatCoinAmount(card.amount)} ZC`
+            : zt`💸 Перевод · ${this.formatCoinAmount(card.amount)} ZC`;
     }
 
     renderCoinCard(card, msg) {
@@ -1055,7 +1050,7 @@ ZaliMixin(ZaliInterface, class {
         if (total > ZaliInterface.COIN_CHARGE_SEGMENTS_MAX) {
             const names = view.claims.slice(0, 6).map(claim => this.messageSenderLabel(claim.username));
             const more = claimed - names.length;
-            const tip = claimed ? `Получили: ${names.join(', ')}${more > 0 ? ` и ещё ${more}` : ''}` : '';
+            const tip = claimed ? zt`Получили: ${names.join(', ')}${more > 0 ? zt` и ещё ${more}` : ''}` : '';
             const pct = ((claimed / total) * 100).toFixed(2);
             const popDelay = pop ? Math.round(-pop.elapsed) : 0;
             return `<div class="zc-charges"><span class="${this.esc(pop ? 'zc-charges-meter is-pop' : 'zc-charges-meter')}"${tip ? ` tabindex="0" data-zc-tip="${this.esc(tip)}"` : ''}${pop ? ` style="--zc-pop-delay:${this.esc(popDelay)}ms"` : ''}><i style="width:${this.esc(pct)}%"></i></span>${counter}</div>`;
@@ -1069,7 +1064,7 @@ ZaliMixin(ZaliInterface, class {
             const tip = claim ? `${this.messageSenderLabel(claim.username)} · ${this.formatCoinAmount(claim.amount)} ZC` : '';
             const popping = !!pop && i >= pop.from && i < pop.to;
             const delay = popping ? Math.round((i - pop.from) * stagger - pop.elapsed) : 0;
-            return `<span class="${this.esc(popping ? 'zc-charge is-on is-pop' : 'zc-charge is-on')}"${tip ? ` tabindex="0" data-zc-tip="${this.esc(tip)}" aria-label="${this.esc(`Заряд ${i + 1}: ${tip}`)}"` : ''}${popping ? ` style="--zc-pop-delay:${this.esc(delay)}ms"` : ''}></span>`;
+            return `<span class="${this.esc(popping ? 'zc-charge is-on is-pop' : 'zc-charge is-on')}"${tip ? ` tabindex="0" data-zc-tip="${this.esc(tip)}" aria-label="${this.esc(zt`Заряд ${i + 1}: ${tip}`)}"` : ''}${popping ? ` style="--zc-pop-delay:${this.esc(delay)}ms"` : ''}></span>`;
         }).join('');
         return `<div class="zc-charges"><div class="zc-charges-track">${segments}</div>${counter}</div>`;
     }
@@ -1084,18 +1079,18 @@ ZaliMixin(ZaliInterface, class {
             `<button type="button" class="zc-card-btn ${this.esc(tone)}"${claim ? ` data-zc-gift-claim="${this.esc(claim)}"` : ''}${cancel ? ` data-zc-gift-cancel="${this.esc(cancel)}"` : ''}${disabled ? ' disabled' : ''}>${icon}<span>${this.esc(label)}</span></button>`;
 
         let action;
-        if (pending === 'claim') action = button('Получение…', 'is-busy', { disabled: true });
-        else if (pending === 'cancel') action = button('Отмена…', 'is-busy', { disabled: true });
+        if (pending === 'claim') action = button(zt('Получение…'), 'is-busy', { disabled: true });
+        else if (pending === 'cancel') action = button(zt('Отмена…'), 'is-busy', { disabled: true });
         else if (!view.loaded) action = view.missing
-            ? button('Недоступна', 'is-off', { disabled: true })
-            : button(view.isSender ? 'Отменить' : 'Получить', 'is-busy', { disabled: true });
-        else if (view.claimedByMe) action = button('Получено', 'is-done', { disabled: true, icon: this.coinCheckIcon() });
-        else if (view.status === 'cancelled') action = button('Отменено', 'is-off', { disabled: true });
-        else if (view.status === 'exhausted') action = button('Активировано', 'is-off', { disabled: true, icon: this.coinCheckIcon() });
+            ? button(zt('Недоступна'), 'is-off', { disabled: true })
+            : button(view.isSender ? zt('Отменить') : zt('Получить'), 'is-busy', { disabled: true });
+        else if (view.claimedByMe) action = button(zt('Получено'), 'is-done', { disabled: true, icon: this.coinCheckIcon() });
+        else if (view.status === 'cancelled') action = button(zt('Отменено'), 'is-off', { disabled: true });
+        else if (view.status === 'exhausted') action = button(zt('Активировано'), 'is-off', { disabled: true, icon: this.coinCheckIcon() });
         else if (view.isSender) {
             const confirming = store.confirmId === desc.id;
-            action = button(confirming ? 'Точно отменить?' : 'Отменить', confirming ? 'is-confirm' : 'is-ghost', { cancel: desc.id });
-        } else action = button('Получить', 'is-primary', { claim: desc.id });
+            action = button(confirming ? zt('Точно отменить?') : zt('Отменить'), confirming ? 'is-confirm' : 'is-ghost', { cancel: desc.id });
+        } else action = button(zt('Получить'), 'is-primary', { claim: desc.id });
 
         // Подсказка на полоске работает только наведением; на телефоне «кому ушло»
         // у одноразовой карточки должно читаться и без него.
@@ -1103,19 +1098,19 @@ ZaliMixin(ZaliInterface, class {
         if (note) {
             footnote = `<div class="zc-card-note is-error">${this.esc(note)}</div>`;
         } else if (view.missing) {
-            footnote = '<div class="zc-card-note">Карточка не найдена или вам недоступна</div>';
+            footnote = `<div class="zc-card-note">${zt`Карточка не найдена или вам недоступна`}</div>`;
         } else if (view.loaded && !multi && view.status === 'exhausted' && view.claimers[0] && !view.claimedByMe) {
-            footnote = `<div class="zc-card-note">Получил(а) ${this.esc(this.messageSenderLabel(view.claimers[0]))}</div>`;
+            footnote = `<div class="zc-card-note">${zt`Получил(а) ${this.esc(this.messageSenderLabel(view.claimers[0]))}`}</div>`;
         } else if (view.loaded && view.status === 'cancelled' && view.isSender && view.refunded > 0) {
-            footnote = `<div class="zc-card-note">Возвращено ${this.formatCoinAmount(view.refunded)} ZC</div>`;
+            footnote = `<div class="zc-card-note">${zt`Возвращено ${this.formatCoinAmount(view.refunded)} ZC`}</div>`;
         }
 
         const caption = multi
-            ? `карточка · ${view.total} ${this.coinPlural(view.total, ['заряд', 'заряда', 'зарядов'])}`
-            : 'карточка · один заряд';
+            ? zt`карточка · ${view.total} ${this.coinPlural(view.total, ['заряд', 'заряда', 'зарядов'])}`
+            : zt('карточка · один заряд');
         const sub = multi
-            ? `каждому · всего ${this.formatCoinAmount(view.amount * view.total)} ZC`
-            : 'одному получателю';
+            ? zt`каждому · всего ${this.formatCoinAmount(view.amount * view.total)} ZC`
+            : zt('одному получателю');
         const stateClass = view.loaded ? `is-${view.status}` : (view.missing ? 'is-missing' : 'is-loading');
         const inner = `${this.coinCardHead(caption, desc.time)}
             <div class="zc-card-amount"><span class="zc-card-value">${this.formatCoinAmount(view.amount)}</span><span class="zc-card-unit">ZC</span></div>
@@ -1133,7 +1128,7 @@ ZaliMixin(ZaliInterface, class {
         let status = '';
         if (!desc.id) {
             // Без id сверять не с чем: такой текст мог набрать кто угодно.
-            status = '<div class="zc-card-status is-warn">Не подтверждён сервером</div>';
+            status = `<div class="zc-card-status is-warn">${zt`Не подтверждён сервером`}</div>`;
         } else {
             const receipt = this.coinGiftStore().receipts.get(desc.id);
             if (receipt?.ok === true) {
@@ -1148,18 +1143,18 @@ ZaliMixin(ZaliInterface, class {
                     && !!receipt.cardClientId
                     && receipt.cardClientId === desc.clientId;
                 status = matches
-                    ? `<div class="zc-card-status is-ok">${this.coinCheckIcon()}<span>Зачислено</span></div>`
-                    : '<div class="zc-card-status is-warn">Не совпадает с переводом на сервере</div>';
+                    ? `<div class="zc-card-status is-ok">${this.coinCheckIcon()}<span>${zt`Зачислено`}</span></div>`
+                    : `<div class="zc-card-status is-warn">${zt`Не совпадает с переводом на сервере`}</div>`;
             } else if (receipt?.ok === false) {
-                status = '<div class="zc-card-status is-warn">Перевод не подтверждён сервером</div>';
+                status = `<div class="zc-card-status is-warn">${zt`Перевод не подтверждён сервером`}</div>`;
             } else if (!receipt) {
-                status = '<div class="zc-card-status">Проверка…</div>';
+                status = `<div class="zc-card-status">${zt`Проверка…`}</div>`;
             }
         }
         const route = desc.from && desc.to
             ? `<div class="zc-card-sub">${this.esc(this.messageSenderLabel(desc.from))}<span class="zc-card-arrow" aria-hidden="true">→</span>${this.esc(this.messageSenderLabel(desc.to))}</div>`
             : '';
-        return `${this.coinCardHead('перевод', desc.time)}
+        return `${this.coinCardHead(zt('перевод'), desc.time)}
             <div class="zc-card-amount"><span class="zc-card-value">${this.formatCoinAmount(desc.amount)}</span><span class="zc-card-unit">ZC</span></div>
             ${route}
             ${status}`;
@@ -1317,15 +1312,15 @@ ZaliMixin(ZaliInterface, class {
             if (data?.gift) this.applyCoinGiftState(data.gift, { patch: false });
             if (res.ok) {
                 if (Number.isFinite(Number(data?.balance))) this.S.zaliCoinBalance = Number(data.balance);
-                this.addLogEntry({ type: 'SUCCESS', msg: `Получено ${this.formatCoinAmount(data?.gift?.amount)} ZaliCoin`, ts: new Date().toLocaleTimeString() });
+                this.addLogEntry({ type: 'SUCCESS', msg: zt`Получено ${this.formatCoinAmount(data?.gift?.amount)} ZaliCoin`, ts: new Date().toLocaleTimeString() });
             } else if (data?.code !== 'already_claimed') {
                 // already_claimed после потерянного ответа — это успех прошлой
                 // попытки: состояние в data.gift уже показывает «Получено».
-                this.setCoinGiftNote(id, data?.message || 'Не удалось получить ZaliCoin');
+                this.setCoinGiftNote(id, data?.message || zt('Не удалось получить ZaliCoin'));
             }
         } catch (e) {
             this.trace(`claimCoinGift transport_error=${e}`);
-            this.setCoinGiftNote(id, 'Нет связи с сервером, попробуйте ещё раз');
+            this.setCoinGiftNote(id, zt('Нет связи с сервером, попробуйте ещё раз'));
         } finally {
             store.pending.delete(id);
             this.patchCoinGiftCards(id);
@@ -1371,13 +1366,13 @@ ZaliMixin(ZaliInterface, class {
             if (res.ok) {
                 if (Number.isFinite(Number(data?.balance))) this.S.zaliCoinBalance = Number(data.balance);
                 if (Number.isFinite(Number(data?.held))) this.S.zaliCoinHeld = Number(data.held);
-                this.addLogEntry({ type: 'INFO', msg: `Карточка ZaliCoin отменена, возвращено ${this.formatCoinAmount(data?.refunded)} ZC`, ts: new Date().toLocaleTimeString() });
+                this.addLogEntry({ type: 'INFO', msg: zt`Карточка ZaliCoin отменена, возвращено ${this.formatCoinAmount(data?.refunded)} ZC`, ts: new Date().toLocaleTimeString() });
             } else if (data?.code !== 'gift_cancelled') {
-                this.setCoinGiftNote(id, data?.message || 'Не удалось отменить карточку');
+                this.setCoinGiftNote(id, data?.message || zt('Не удалось отменить карточку'));
             }
         } catch (e) {
             this.trace(`cancelCoinGift transport_error=${e}`);
-            this.setCoinGiftNote(id, 'Нет связи с сервером, попробуйте ещё раз');
+            this.setCoinGiftNote(id, zt('Нет связи с сервером, попробуйте ещё раз'));
         } finally {
             store.pending.delete(id);
             this.patchCoinGiftCards(id);

@@ -203,7 +203,7 @@
                 if (this.paused?.() === 'hidden') { giveUp = setTimeout(check, VECTOR_WAIT_MS); return; }
                 const ml = this.vector?.ml;
                 if (ml && this.basemap === 'pending' && ml.style?._loaded) this.becomeVector();
-                else this.fallbackToRaster('не дождались подложки');
+                else this.fallbackToRaster(zt('не дождались подложки'));
             };
             giveUp = setTimeout(check, VECTOR_WAIT_MS);
             try {
@@ -238,7 +238,7 @@
                     if (this.vector) this.vector.dirty = true;
                     this.schedule();
                 };
-                ml.on('webglcontextlost', () => this.fallbackToRaster('потерян контекст WebGL'));
+                ml.on('webglcontextlost', () => this.fallbackToRaster(zt('потерян контекст WebGL')));
                 ml.once('load', () => {
                     clearTimeout(giveUp);
                     this.becomeVector();

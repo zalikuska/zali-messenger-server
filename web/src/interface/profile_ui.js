@@ -94,7 +94,7 @@ ZaliMixin(ZaliInterface, class {
         const title = data.displayName || username;
         const counters = [
             { key: 'followers', value: data.followers, label: this.ruPlural(data.followers, 'подписчик', 'подписчика', 'подписчиков') },
-            { key: 'following', value: data.following, label: 'подписок' },
+            { key: 'following', value: data.following, label: zt('подписок') },
             { key: 'friends', value: data.friends, label: this.ruPlural(data.friends, 'друг', 'друга', 'друзей') },
         ];
 
@@ -155,15 +155,15 @@ ZaliMixin(ZaliInterface, class {
         if (data.isSelf) {
             if (state.editing) {
                 return `
-                    <button class="auth-btn primary" type="button" data-profile-action="save"${state.saving ? ' disabled' : ''}>${state.saving ? 'Сохраняем...' : 'Сохранить'}</button>
-                    <button class="btn-flat" type="button" data-profile-action="cancel-edit">Отмена</button>
+                    <button class="auth-btn primary" type="button" data-profile-action="save"${state.saving ? ' disabled' : ''}>${state.saving ? zt('Сохраняем...') : zt('Сохранить')}</button>
+                    <button class="btn-flat" type="button" data-profile-action="cancel-edit">${zt`Отмена`}</button>
                 `;
             }
-            return `<button class="btn-flat" type="button" data-profile-action="copy-link" title="Ссылка на ваш профиль">Скопировать ссылку</button>
-                <button class="auth-btn primary" type="button" data-profile-action="edit">Редактировать профиль</button>`;
+            return `<button class="btn-flat" type="button" data-profile-action="copy-link" title="${zt`Ссылка на ваш профиль`}">${zt`Скопировать ссылку`}</button>
+                <button class="auth-btn primary" type="button" data-profile-action="edit">${zt`Редактировать профиль`}</button>`;
         }
 
-        const followLabel = data.isFollowing ? 'Вы отслеживаете' : 'Отслеживать';
+        const followLabel = data.isFollowing ? zt('Вы отслеживаете') : zt('Отслеживать');
         const busy = state.busy;
 
         // Кнопка дружбы — одна, но с четырьмя разными состояниями. Показывать
@@ -171,23 +171,23 @@ ZaliMixin(ZaliInterface, class {
         // отправить встречную вместо простого «принять».
         let friendButton;
         if (data.isFriend) {
-            friendButton = `<button class="btn-flat profile-friend-btn is-friend" type="button" data-profile-action="remove-friend">Вы друзья</button>`;
+            friendButton = `<button class="btn-flat profile-friend-btn is-friend" type="button" data-profile-action="remove-friend">${zt`Вы друзья`}</button>`;
         } else if (data.friendRequest?.direction === 'incoming') {
             friendButton = `
-                <button class="auth-btn primary" type="button" data-profile-action="accept-friend" data-request-id="${this.esc(data.friendRequest.id)}">Принять заявку</button>
-                <button class="btn-flat" type="button" data-profile-action="decline-friend" data-request-id="${this.esc(data.friendRequest.id)}">Отклонить</button>
+                <button class="auth-btn primary" type="button" data-profile-action="accept-friend" data-request-id="${this.esc(data.friendRequest.id)}">${zt`Принять заявку`}</button>
+                <button class="btn-flat" type="button" data-profile-action="decline-friend" data-request-id="${this.esc(data.friendRequest.id)}">${zt`Отклонить`}</button>
             `;
         } else if (data.friendRequest?.direction === 'outgoing') {
-            friendButton = `<button class="btn-flat" type="button" data-profile-action="cancel-friend" data-request-id="${this.esc(data.friendRequest.id)}">Заявка отправлена</button>`;
+            friendButton = `<button class="btn-flat" type="button" data-profile-action="cancel-friend" data-request-id="${this.esc(data.friendRequest.id)}">${zt`Заявка отправлена`}</button>`;
         } else {
-            friendButton = `<button class="btn-flat profile-friend-btn" type="button" data-profile-action="add-friend"${busy === 'friend' ? ' disabled' : ''}>Попроситься в друзья</button>`;
+            friendButton = `<button class="btn-flat profile-friend-btn" type="button" data-profile-action="add-friend"${busy === 'friend' ? ' disabled' : ''}>${zt`Попроситься в друзья`}</button>`;
         }
 
         return `
             <button class="btn-flat profile-follow-btn${data.isFollowing ? ' following' : ''}" type="button" data-profile-action="toggle-follow"${busy === 'follow' ? ' disabled' : ''}>${this.esc(followLabel)}</button>
             ${friendButton}
-            <button class="btn-flat" type="button" data-profile-action="copy-link" title="Скопировать ссылку на профиль">Скопировать ссылку</button>
-            <button class="auth-btn primary" type="button" data-profile-action="message">Написать</button>
+            <button class="btn-flat" type="button" data-profile-action="copy-link" title="${zt`Скопировать ссылку на профиль`}">${zt`Скопировать ссылку`}</button>
+            <button class="auth-btn primary" type="button" data-profile-action="message">${zt`Написать`}</button>
         `;
     }
 
@@ -197,13 +197,13 @@ ZaliMixin(ZaliInterface, class {
 
     profileTabsFor(state, data) {
         const tabs = [
-            { key: 'wall', label: 'Стена' },
-            { key: 'comments', label: 'Комментарии' },
+            { key: 'wall', label: zt('Стена') },
+            { key: 'comments', label: zt('Комментарии') },
         ];
         if (data.isSelf) {
             const pending = Number(data.pendingAutographs) || 0;
-            tabs.push({ key: 'moderation', label: 'Модерация', badge: pending });
-            tabs.push({ key: 'friends', label: 'Друзья', badge: (state.friendRequests?.incoming || []).length });
+            tabs.push({ key: 'moderation', label: zt('Модерация'), badge: pending });
+            tabs.push({ key: 'friends', label: zt('Друзья'), badge: (state.friendRequests?.incoming || []).length });
         }
         return tabs;
     }
@@ -250,78 +250,78 @@ ZaliMixin(ZaliInterface, class {
 
             <section class="profile-editor-section">
                 <div class="profile-editor-section-head">
-                    <span class="profile-editor-kicker">Основное</span>
-                    <h3 class="profile-editor-title">Публичный профиль</h3>
+                    <span class="profile-editor-kicker">${zt`Основное`}</span>
+                    <h3 class="profile-editor-title">${zt`Публичный профиль`}</h3>
                 </div>
                 <div class="profile-editor-row">
                     <label class="profile-field">
-                        <span>Отображаемое имя</span>
+                        <span>${zt`Отображаемое имя`}</span>
                         <input type="text" maxlength="64" data-profile-field="displayName" value="${this.esc(draft.displayName || '')}" placeholder="${this.esc(state.username)}">
                     </label>
                     <label class="profile-field">
-                        <span>Статус</span>
-                        <input type="text" maxlength="120" data-profile-field="status" value="${this.esc(draft.status || '')}" placeholder="Чем занимаетесь">
+                        <span>${zt`Статус`}</span>
+                        <input type="text" maxlength="120" data-profile-field="status" value="${this.esc(draft.status || '')}" placeholder="${zt`Чем занимаетесь`}">
                     </label>
                 </div>
                 <label class="profile-field">
-                    <span>О себе</span>
-                    <textarea rows="4" maxlength="600" data-profile-field="bio" placeholder="Пара слов о вас">${this.esc(draft.bio || '')}</textarea>
+                    <span>${zt`О себе`}</span>
+                    <textarea rows="4" maxlength="600" data-profile-field="bio" placeholder="${zt`Пара слов о вас`}">${this.esc(draft.bio || '')}</textarea>
                 </label>
                 <div class="profile-editor-row">
                     <label class="profile-field">
-                        <span>Где вы</span>
-                        <input type="text" maxlength="64" data-profile-field="location" value="${this.esc(draft.location || '')}" placeholder="Город">
+                        <span>${zt`Где вы`}</span>
+                        <input type="text" maxlength="64" data-profile-field="location" value="${this.esc(draft.location || '')}" placeholder="${zt`Город`}">
                     </label>
                     <label class="profile-field profile-field-color">
-                        <span>Акцентный цвет</span>
+                        <span>${zt`Акцентный цвет`}</span>
                         <input type="color" data-profile-field="accentColor" value="${this.esc(this.safeCssColor(draft.accentColor) || '#cbff00')}">
                     </label>
                 </div>
                 <div class="profile-field">
-                    <span>Аватар</span>
+                    <span>${zt`Аватар`}</span>
                     <div class="profile-avatar-editor">
                         <div class="ava profile-avatar-preview">${this.renderAvatarHTML(state.username, 'avatar-img', state.username)}</div>
-                        <button class="btn-flat" type="button" data-profile-action="change-avatar">Сменить картинку</button>
+                        <button class="btn-flat" type="button" data-profile-action="change-avatar">${zt`Сменить картинку`}</button>
                     </div>
                 </div>
             </section>
 
             <section class="profile-editor-section">
                 <div class="profile-editor-section-head">
-                    <span class="profile-editor-kicker">Ссылки</span>
-                    <h3 class="profile-editor-title">Сайты и соцсети</h3>
+                    <span class="profile-editor-kicker">${zt`Ссылки`}</span>
+                    <h3 class="profile-editor-title">${zt`Сайты и соцсети`}</h3>
                 </div>
                 <div class="profile-links-editor">
                     ${links.map((link, index) => `
                         <div class="profile-link-row">
-                            <input type="text" maxlength="48" placeholder="Название" data-profile-link-field="label" data-profile-link-index="${index}" value="${this.esc(link.label || '')}">
+                            <input type="text" maxlength="48" placeholder="${zt`Название`}" data-profile-link-field="label" data-profile-link-index="${index}" value="${this.esc(link.label || '')}">
                             <input type="url" maxlength="300" placeholder="https://" data-profile-link-field="url" data-profile-link-index="${index}" value="${this.esc(link.url || '')}">
-                            <input type="color" class="profile-link-color-input" title="Цвет ссылки" aria-label="Цвет ссылки" data-profile-link-field="color" data-profile-link-index="${index}" value="${this.esc(this.safeCssColor(link.color) || '#cbff00')}">
-                            <button class="profile-link-remove" type="button" data-profile-action="remove-link" data-profile-link-index="${index}" aria-label="Удалить ссылку">${this.uiIcon('close')}</button>
+                            <input type="color" class="profile-link-color-input" title="${zt`Цвет ссылки`}" aria-label="${zt`Цвет ссылки`}" data-profile-link-field="color" data-profile-link-index="${index}" value="${this.esc(this.safeCssColor(link.color) || '#cbff00')}">
+                            <button class="profile-link-remove" type="button" data-profile-action="remove-link" data-profile-link-index="${index}" aria-label="${zt`Удалить ссылку`}">${this.uiIcon('close')}</button>
                         </div>
                     `).join('')}
-                    ${links.length < 6 ? `<button class="btn-flat" type="button" data-profile-action="add-link">Добавить ссылку</button>` : ''}
+                    ${links.length < 6 ? `<button class="btn-flat" type="button" data-profile-action="add-link">${zt`Добавить ссылку`}</button>` : ''}
                 </div>
-                <small class="profile-help">Принимаются только http/https-ссылки. Цвет — необязательно, без выбора ссылка отображается акцентным цветом.</small>
+                <small class="profile-help">${zt`Принимаются только http/https-ссылки. Цвет — необязательно, без выбора ссылка отображается акцентным цветом.`}</small>
             </section>
 
             <section class="profile-editor-section">
                 <div class="profile-editor-section-head">
-                    <span class="profile-editor-kicker">Приватность</span>
-                    <h3 class="profile-editor-title">Кто что может</h3>
+                    <span class="profile-editor-kicker">${zt`Приватность`}</span>
+                    <h3 class="profile-editor-title">${zt`Кто что может`}</h3>
                 </div>
                 <div class="profile-audience-field">
-                    <span>Кто может комментировать</span>
+                    <span>${zt`Кто может комментировать`}</span>
                     ${this.renderAudienceGroup('commentPolicy', draft.commentPolicy, ZaliInterface.audienceOptions)}
                 </div>
                 <div class="profile-audience-field">
-                    <span>Кто может оставлять автографы</span>
+                    <span>${zt`Кто может оставлять автографы`}</span>
                     ${this.renderAudienceGroup('autographPolicy', draft.autographPolicy, ZaliInterface.audienceOptions)}
                 </div>
                 <div class="profile-audience-field">
-                    <span>Чьи автографы публиковать сразу</span>
+                    <span>${zt`Чьи автографы публиковать сразу`}</span>
                     ${this.renderAudienceGroup('autographAutoApprove', draft.autographAutoApprove, ZaliInterface.autoApproveOptions)}
-                    <small class="profile-help">«Одобряю сам» — каждый автограф ждёт вашего «да» на вкладке «Модерация».</small>
+                    <small class="profile-help">${zt`«Одобряю сам» — каждый автограф ждёт вашего «да» на вкладке «Модерация».`}</small>
                 </div>
             </section>
         </div>`;
@@ -337,30 +337,30 @@ ZaliMixin(ZaliInterface, class {
 
         const toolbar = drawing
             ? `<div class="autograph-toolbar">
-                <div class="autograph-colors" role="group" aria-label="Цвет">
+                <div class="autograph-colors" role="group" aria-label="${zt`Цвет`}">
                     ${ZaliInterface.autographPalette.map(color => `
-                        <button class="autograph-color${color === drawing.color ? ' active' : ''}" type="button" data-autograph-color="${this.esc(color)}" style="--swatch:${this.esc(color)}" aria-label="Цвет ${this.esc(color)}"></button>
+                        <button class="autograph-color${color === drawing.color ? ' active' : ''}" type="button" data-autograph-color="${this.esc(color)}" style="--swatch:${this.esc(color)}" aria-label="${zt`Цвет ${this.esc(color)}`}"></button>
                     `).join('')}
                 </div>
                 <label class="autograph-width">
-                    <span>Толщина</span>
+                    <span>${zt`Толщина`}</span>
                     <input type="range" min="1" max="24" step="1" value="${Number(drawing.width) || 4}" data-autograph-width class="settings-range">
                 </label>
                 <div class="autograph-tool-actions">
-                    <button class="btn-flat" type="button" data-profile-action="undo-stroke">Отменить штрих</button>
-                    <button class="btn-flat" type="button" data-profile-action="clear-strokes">Очистить</button>
-                    <button class="btn-flat" type="button" data-profile-action="cancel-drawing">Выйти</button>
-                    <button class="auth-btn primary" type="button" data-profile-action="submit-autograph"${drawing.submitting ? ' disabled' : ''}>${drawing.submitting ? 'Отправляем...' : 'Оставить автограф'}</button>
+                    <button class="btn-flat" type="button" data-profile-action="undo-stroke">${zt`Отменить штрих`}</button>
+                    <button class="btn-flat" type="button" data-profile-action="clear-strokes">${zt`Очистить`}</button>
+                    <button class="btn-flat" type="button" data-profile-action="cancel-drawing">${zt`Выйти`}</button>
+                    <button class="auth-btn primary" type="button" data-profile-action="submit-autograph"${drawing.submitting ? ' disabled' : ''}>${drawing.submitting ? zt('Отправляем...') : zt('Оставить автограф')}</button>
                 </div>
                 ${drawing.error ? `<p class="profile-error">${this.esc(drawing.error)}</p>` : ''}
-                <p class="profile-help">Рисуйте прямо на стене в любом месте — автограф сохранится вектором.</p>
+                <p class="profile-help">${zt`Рисуйте прямо на стене в любом месте — автограф сохранится вектором.`}</p>
             </div>`
             : `<div class="autograph-toolbar">
                 ${canDraw
-                    ? `<button class="btn-flat" type="button" data-profile-action="start-drawing">Оставить автограф</button>`
-                    : `<p class="profile-help">${this.esc(data.isSelf ? 'Это ваша стена — здесь появляются автографы других людей.' : 'Владелец закрыл автографы для вас.')}</p>`}
+                    ? `<button class="btn-flat" type="button" data-profile-action="start-drawing">${zt`Оставить автограф`}</button>`
+                    : `<p class="profile-help">${this.esc(data.isSelf ? zt('Это ваша стена — здесь появляются автографы других людей.') : zt('Владелец закрыл автографы для вас.'))}</p>`}
                 ${canDraw && !data.isSelf && data.autographAutoApprove === 'nobody'
-                    ? `<span class="profile-policy-chip">Автографы публикуются после одобрения владельца</span>`
+                    ? `<span class="profile-policy-chip">${zt`Автографы публикуются после одобрения владельца`}</span>`
                     : ''}
             </div>`;
 
@@ -380,7 +380,7 @@ ZaliMixin(ZaliInterface, class {
                 <li>
                     <span class="autograph-legend-author">${this.esc(item.author || '')}</span>
                     <span class="autograph-legend-date">${this.esc(this.profileTimestampLabel(item.createdAt))}</span>
-                    ${item.canRemove ? `<button class="profile-link-remove" type="button" data-profile-action="remove-autograph" data-autograph-id="${this.esc(item.id)}" aria-label="Убрать автограф">${this.uiIcon('close')}</button>` : ''}
+                    ${item.canRemove ? `<button class="profile-link-remove" type="button" data-profile-action="remove-autograph" data-autograph-id="${this.esc(item.id)}" aria-label="${zt`Убрать автограф`}">${this.uiIcon('close')}</button>` : ''}
                 </li>
             `).join('')}
         </ul>`;
@@ -394,13 +394,13 @@ ZaliMixin(ZaliInterface, class {
         const comments = Array.isArray(state.comments) ? state.comments : [];
         const composer = data.canComment
             ? `<div class="profile-comment-composer">
-                <textarea rows="3" maxlength="2000" data-profile-field="commentDraft" placeholder="Написать комментарий">${this.esc(state.commentDraft || '')}</textarea>
+                <textarea rows="3" maxlength="2000" data-profile-field="commentDraft" placeholder="${zt`Написать комментарий`}">${this.esc(state.commentDraft || '')}</textarea>
                 <div class="profile-comment-actions">
                     ${state.commentError ? `<span class="profile-error">${this.esc(state.commentError)}</span>` : '<span></span>'}
-                    <button class="auth-btn primary" type="button" data-profile-action="submit-comment"${state.busy === 'comment' ? ' disabled' : ''}>Отправить</button>
+                    <button class="auth-btn primary" type="button" data-profile-action="submit-comment"${state.busy === 'comment' ? ' disabled' : ''}>${zt`Отправить`}</button>
                 </div>
             </div>`
-            : `<p class="profile-help">Владелец разрешил комментарии только для группы «${this.esc(this.audienceLabel(data.commentPolicy))}».</p>`;
+            : `<p class="profile-help">${zt`Владелец разрешил комментарии только для группы «${this.esc(this.audienceLabel(data.commentPolicy))}».`}</p>`;
 
         return `<div class="profile-comments">
             ${composer}
@@ -413,13 +413,13 @@ ZaliMixin(ZaliInterface, class {
                             <div class="profile-comment-head">
                                 <span class="profile-comment-author" data-profile-open="${this.esc(comment.author)}">${this.esc(comment.author)}</span>
                                 <span class="profile-comment-date">${this.esc(this.profileTimestampLabel(comment.createdAt))}</span>
-                                ${comment.canDelete ? `<button class="profile-link-remove" type="button" data-profile-action="delete-comment" data-comment-id="${this.esc(comment.id)}" aria-label="Удалить комментарий">${this.uiIcon('close')}</button>` : ''}
+                                ${comment.canDelete ? `<button class="profile-link-remove" type="button" data-profile-action="delete-comment" data-comment-id="${this.esc(comment.id)}" aria-label="${zt`Удалить комментарий`}">${this.uiIcon('close')}</button>` : ''}
                             </div>
                             <p class="profile-comment-text">${this.esc(comment.body)}</p>
                         </div>
                     </li>
                 `).join('')}</ul>`
-                : (!state.commentsLoading ? '<p class="profile-help">Комментариев пока нет.</p>' : '')}
+                : (!state.commentsLoading ? `<p class="profile-help">${zt`Комментариев пока нет.`}</p>` : '')}
         </div>`;
     }
 
@@ -430,10 +430,10 @@ ZaliMixin(ZaliInterface, class {
     renderProfileModerationTab(state) {
         const pending = Array.isArray(state.pendingAutographs) ? state.pendingAutographs : [];
         if (!pending.length) {
-            return `<p class="profile-help">Неодобренных автографов нет. Всё, что приходит, появится здесь — по одному, с кнопками «да» и «нет».</p>`;
+            return `<p class="profile-help">${zt`Неодобренных автографов нет. Всё, что приходит, появится здесь — по одному, с кнопками «да» и «нет».`}</p>`;
         }
         return `<div class="profile-moderation">
-            <p class="profile-help">Ниже — автографы, ждущие вашего решения. Одобренные попадут на стену, отклонённые исчезнут.</p>
+            <p class="profile-help">${zt`Ниже — автографы, ждущие вашего решения. Одобренные попадут на стену, отклонённые исчезнут.`}</p>
             <ul class="moderation-list">
                 ${pending.map(item => `
                     <li class="moderation-card">
@@ -443,8 +443,8 @@ ZaliMixin(ZaliInterface, class {
                             <span class="moderation-date">${this.esc(this.profileTimestampLabel(item.createdAt))}</span>
                         </div>
                         <div class="moderation-actions">
-                            <button class="auth-btn primary" type="button" data-profile-action="approve-autograph" data-autograph-id="${this.esc(item.id)}">Да</button>
-                            <button class="btn-flat" type="button" data-profile-action="reject-autograph" data-autograph-id="${this.esc(item.id)}">Нет</button>
+                            <button class="auth-btn primary" type="button" data-profile-action="approve-autograph" data-autograph-id="${this.esc(item.id)}">${zt`Да`}</button>
+                            <button class="btn-flat" type="button" data-profile-action="reject-autograph" data-autograph-id="${this.esc(item.id)}">${zt`Нет`}</button>
                         </div>
                     </li>
                 `).join('')}
@@ -463,16 +463,16 @@ ZaliMixin(ZaliInterface, class {
 
         return `<div class="profile-friends">
             <section class="profile-friends-block">
-                <h3>Пригласить в друзья</h3>
+                <h3>${zt`Пригласить в друзья`}</h3>
                 <div class="profile-invite">
-                    <input type="text" placeholder="Имя пользователя" data-profile-field="inviteDraft" value="${this.esc(state.inviteDraft || '')}" autocomplete="off" data-user-suggest>
-                    <button class="auth-btn primary" type="button" data-profile-action="send-invite">Отправить</button>
+                    <input type="text" placeholder="${zt`Имя пользователя`}" data-profile-field="inviteDraft" value="${this.esc(state.inviteDraft || '')}" autocomplete="off" data-user-suggest>
+                    <button class="auth-btn primary" type="button" data-profile-action="send-invite">${zt`Отправить`}</button>
                 </div>
                 ${state.inviteStatus ? `<p class="profile-help">${this.esc(state.inviteStatus)}</p>` : ''}
             </section>
 
             <section class="profile-friends-block">
-                <h3>Входящие заявки${incoming.length ? ` (${incoming.length})` : ''}</h3>
+                <h3>${zt`Входящие заявки${incoming.length ? ` (${incoming.length})` : ''}`}</h3>
                 ${incoming.length
                     ? `<ul class="profile-people">${incoming.map(request => `
                         <li class="profile-person">
@@ -482,34 +482,34 @@ ZaliMixin(ZaliInterface, class {
                                 ${request.message ? `<span class="profile-person-note">${this.esc(request.message)}</span>` : ''}
                             </div>
                             <div class="profile-person-actions">
-                                <button class="auth-btn primary" type="button" data-profile-action="accept-friend" data-request-id="${this.esc(request.id)}">Принять</button>
-                                <button class="btn-flat" type="button" data-profile-action="decline-friend" data-request-id="${this.esc(request.id)}">Отклонить</button>
+                                <button class="auth-btn primary" type="button" data-profile-action="accept-friend" data-request-id="${this.esc(request.id)}">${zt`Принять`}</button>
+                                <button class="btn-flat" type="button" data-profile-action="decline-friend" data-request-id="${this.esc(request.id)}">${zt`Отклонить`}</button>
                             </div>
                         </li>
                     `).join('')}</ul>`
-                    : '<p class="profile-help">Новых заявок нет.</p>'}
+                    : `<p class="profile-help">${zt`Новых заявок нет.`}</p>`}
             </section>
 
             <section class="profile-friends-block">
-                <h3>Отправленные заявки${outgoing.length ? ` (${outgoing.length})` : ''}</h3>
+                <h3>${zt`Отправленные заявки${outgoing.length ? ` (${outgoing.length})` : ''}`}</h3>
                 ${outgoing.length
                     ? `<ul class="profile-people">${outgoing.map(request => `
                         <li class="profile-person">
                             <div class="profile-person-ava" data-profile-open="${this.esc(request.target)}">${this.renderAvatarHTML(request.target, 'avatar-img', request.target)}</div>
                             <div class="profile-person-copy">
                                 <span class="profile-person-name" data-profile-open="${this.esc(request.target)}">${this.esc(request.target)}</span>
-                                <span class="profile-person-note">Ждём ответа</span>
+                                <span class="profile-person-note">${zt`Ждём ответа`}</span>
                             </div>
                             <div class="profile-person-actions">
-                                <button class="btn-flat" type="button" data-profile-action="cancel-friend" data-request-id="${this.esc(request.id)}">Отозвать</button>
+                                <button class="btn-flat" type="button" data-profile-action="cancel-friend" data-request-id="${this.esc(request.id)}">${zt`Отозвать`}</button>
                             </div>
                         </li>
                     `).join('')}</ul>`
-                    : '<p class="profile-help">Вы никому не отправляли заявок.</p>'}
+                    : `<p class="profile-help">${zt`Вы никому не отправляли заявок.`}</p>`}
             </section>
 
             <section class="profile-friends-block">
-                <h3>Друзья${friends.length ? ` (${friends.length})` : ''}</h3>
+                <h3>${zt`Друзья${friends.length ? ` (${friends.length})` : ''}`}</h3>
                 ${friends.length
                     ? `<ul class="profile-people">${friends.map(friend => `
                         <li class="profile-person">
@@ -518,11 +518,11 @@ ZaliMixin(ZaliInterface, class {
                                 <span class="profile-person-name" data-profile-open="${this.esc(friend)}">${this.esc(friend)}</span>
                             </div>
                             <div class="profile-person-actions">
-                                <button class="btn-flat" type="button" data-profile-action="remove-friend-named" data-username="${this.esc(friend)}">Удалить</button>
+                                <button class="btn-flat" type="button" data-profile-action="remove-friend-named" data-username="${this.esc(friend)}">${zt`Удалить`}</button>
                             </div>
                         </li>
                     `).join('')}</ul>`
-                    : '<p class="profile-help">Пока никого.</p>'}
+                    : `<p class="profile-help">${zt`Пока никого.`}</p>`}
             </section>
         </div>`;
     }
@@ -652,9 +652,9 @@ ZaliMixin(ZaliInterface, class {
         const label = button ? button.textContent : '';
         try {
             await navigator.clipboard.writeText(this.profileLink(username));
-            if (button) button.textContent = 'Скопировано';
+            if (button) button.textContent = zt('Скопировано');
         } catch (e) {
-            if (button) button.textContent = 'Не удалось скопировать';
+            if (button) button.textContent = zt('Не удалось скопировать');
         }
         if (button) setTimeout(() => { if (button.isConnected) button.textContent = label; }, 1600);
     }

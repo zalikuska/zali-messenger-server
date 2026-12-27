@@ -470,7 +470,7 @@ ZaliMixin(ZaliInterface, class {
             this.requestTenorResolution(url);
             return `<div class="media media-tenor media-tenor-pending">
                 <div class="tenor-badge">Tenor GIF</div>
-                <div class="tenor-hint">Загружаем анимацию...</div>
+                <div class="tenor-hint">${zt`Загружаем анимацию...`}</div>
             </div>`;
         }
 
@@ -519,7 +519,7 @@ ZaliMixin(ZaliInterface, class {
         // Автор поста — сам канал: служебную подпись «@channel» человеку не показываем (spaces.js).
         if (name === ZaliInterface.SPACE_ANON_SENDER) {
             const server = this.currentServer?.();
-            return (server?.space?.kind === 'channel' && String(server.name || '').trim()) || 'Канал';
+            return (server?.space?.kind === 'channel' && String(server.name || '').trim()) || zt('Канал');
         }
         const mapped = this._senderDisplayNames?.get(name.toLowerCase());
         return this.localNickname(name) || mapped || name;
@@ -559,9 +559,9 @@ ZaliMixin(ZaliInterface, class {
         const sender = String(msg?.sender || '').trim();
         if (!sender) return '';
         const anon = this.messageSpaceChannel?.(msg);
-        if (anon) return `<button type="button" class="msg-sender" data-space-profile="${this.esc(anon.id)}">${this.esc(anon.name || 'Канал')}</button>`;
+        if (anon) return `<button type="button" class="msg-sender" data-space-profile="${this.esc(anon.id)}">${this.esc(anon.name || zt('Канал'))}</button>`;
         const label = this.messageSenderLabel(sender);
-        const title = label === sender ? `Профиль: ${sender}` : `${label} (@${sender})`;
+        const title = label === sender ? zt`Профиль: ${sender}` : `${label} (@${sender})`;
         return `<button type="button" class="msg-sender" data-profile-open="${this.esc(sender)}" title="${this.esc(title)}">${this.esc(label)}${this.badgeHTML('user', sender)}</button>`;
     }
 
@@ -608,32 +608,32 @@ ZaliMixin(ZaliInterface, class {
         const timeLabel = this.fmtTime(startedAt || endedAt);
         const durationLabel = this.formatDuration(durationMs);
         const title = outcome === 'missed'
-            ? (direction === 'outgoing' ? 'Без ответа' : 'Пропущенный звонок')
+            ? (direction === 'outgoing' ? zt('Без ответа') : zt('Пропущенный звонок'))
             : outcome === 'rejected'
-                ? 'Звонок отклонён'
+                ? zt('Звонок отклонён')
                 : outcome === 'cancelled'
-                    ? 'Звонок отменён'
+                    ? zt('Звонок отменён')
                     // The client gave up on a call it could no longer recover — see
                     // concludeDeadVoiceCallIfNeeded. Without this it read as an
                     // ordinary completed call, which is the one thing it was not.
                     : outcome === 'failed'
-                        ? 'Звонок прерван'
-                        : 'Звонок';
+                        ? zt('Звонок прерван')
+                        : zt('Звонок');
         // Карточка — одна строка; подробности всплывают при наведении на её части
         // (data-tip, см. .call-card в style.css): иконка — кто и куда, заголовок —
         // когда, длительность — что за цифра. aria-label несёт всё сразу.
         const whoTip = direction === 'outgoing'
-            ? `Исходящий · ${peer || 'контакту'}`
-            : `Входящий · от ${peer || 'контакта'}`;
+            ? zt`Исходящий · ${peer || zt('контакту')}`
+            : zt`Входящий · от ${peer || zt('контакта')}`;
         const whenTip = whenLabel ? `${whenLabel}, ${timeLabel}` : timeLabel;
         const failed = outcome !== 'completed';
         const showDuration = !failed && durationMs > 0;
-        const label = [title, whoTip, whenTip, showDuration ? `длительность ${durationLabel}` : '']
+        const label = [title, whoTip, whenTip, showDuration ? zt`длительность ${durationLabel}` : '']
             .filter(Boolean).join(', ');
         return `<div class="call-card ${this.esc(outcome)} ${this.esc(direction)}${failed ? ' is-failed' : ''}" role="group" aria-label="${this.esc(label)}">`
             + `<span class="call-card-icon" data-tip="${this.esc(whoTip)}">${this.voiceIcon(failed ? 'phone-down' : 'phone')}</span>`
             + `<span class="call-card-title" data-tip="${this.esc(whenTip)}">${this.esc(title)}</span>`
-            + (showDuration ? `<span class="call-card-dur" data-tip="Длительность разговора">${this.esc(durationLabel)}</span>` : '')
+            + (showDuration ? `<span class="call-card-dur" data-tip="${zt`Длительность разговора`}">${this.esc(durationLabel)}</span>` : '')
             + '</div>';
     }
 
@@ -689,10 +689,10 @@ ZaliMixin(ZaliInterface, class {
             const outcome = String(call.outcome || '').trim();
             const peer = String(call.peer || msg.receiver || msg.sender || '').trim();
             const duration = this.formatDuration(call.durationMs || 0);
-            if (outcome === 'missed') return `Пропущенный звонок${peer ? ` · ${peer}` : ''}`;
-            if (outcome === 'rejected') return `Отклонённый звонок${peer ? ` · ${peer}` : ''}`;
-            if (outcome === 'cancelled') return `Отменённый звонок${peer ? ` · ${peer}` : ''}`;
-            return `Звонок${peer ? ` · ${peer}` : ''}${duration ? ` · ${duration}` : ''}`;
+            if (outcome === 'missed') return zt`Пропущенный звонок${peer ? ` · ${peer}` : ''}`;
+            if (outcome === 'rejected') return zt`Отклонённый звонок${peer ? ` · ${peer}` : ''}`;
+            if (outcome === 'cancelled') return zt`Отменённый звонок${peer ? ` · ${peer}` : ''}`;
+            return zt`Звонок${peer ? ` · ${peer}` : ''}${duration ? ` · ${duration}` : ''}`;
         }
         // Без этого превью показывало бы служебную строку с id операции.
         const coinSummary = this.coinCardSummary(msg?.text);
@@ -700,12 +700,12 @@ ZaliMixin(ZaliInterface, class {
         const attachments = this.normalizeAttachments(msg.attachments);
         if (attachments.length) {
             const first = attachments[0];
-            if (first.kind === 'sticker') return 'Стикер';
-            if (first.kind === 'video' || first.mimeType.startsWith('video/')) return 'Видео';
+            if (first.kind === 'sticker') return zt('Стикер');
+            if (first.kind === 'video' || first.mimeType.startsWith('video/')) return zt('Видео');
             if (first.kind === 'gif' || first.mimeType === 'image/gif') return 'GIF';
-            if (first.mimeType.startsWith('image/')) return 'Фото';
-            if (first.kind === 'audio' || first.mimeType.startsWith('audio/')) return 'Аудио';
-            return 'Файл';
+            if (first.mimeType.startsWith('image/')) return zt('Фото');
+            if (first.kind === 'audio' || first.mimeType.startsWith('audio/')) return zt('Аудио');
+            return zt('Файл');
         }
 
         const urls = this.extractUrls(msg.text);
@@ -717,7 +717,7 @@ ZaliMixin(ZaliInterface, class {
         }
 
         const text = (msg.text || '').trim();
-        if (!text) return 'Сообщение';
+        if (!text) return zt('Сообщение');
         return text.length > 32 ? `${text.slice(0, 32)}…` : text;
     }
 
@@ -811,7 +811,7 @@ ZaliMixin(ZaliInterface, class {
         menu.className = 'reaction-menu';
         menu.setAttribute('aria-hidden', 'true');
         menu.setAttribute('role', 'group');
-        menu.setAttribute('aria-label', 'Действия с сообщением');
+        menu.setAttribute('aria-label', zt('Действия с сообщением'));
         // Два ряда: реакции (эмодзи говорят сами за себя) и действия с текстовой
         // подписью — раньше это были две иконки без слов (↩ и корзина).
         // Иконки — общего набора (uiIcon), а не глифы ↩ ✎ 🗑: последние
@@ -820,12 +820,12 @@ ZaliMixin(ZaliInterface, class {
             `<button class="reaction-btn" type="button" data-menu-reaction="${this.esc(emoji)}" aria-label="${this.esc(emoji)}"><span class="reaction-btn-emoji">${this.esc(emoji)}</span></button>`
         )).join('')}</div>`
             + `<div class="reaction-menu-actions">`
-            + `<button class="reaction-menu-action" type="button" data-menu-reply>${this.uiIcon('reply')}<span>Ответить</span></button>`
-            + `<button class="reaction-menu-action" type="button" data-menu-copy hidden>${this.uiIcon('copy')}<span>Копировать</span></button>`
-            + `<button class="reaction-menu-action" type="button" data-menu-forward hidden>${this.uiIcon('forward')}<span>Переслать</span></button>`
-            + `<button class="reaction-menu-action" type="button" data-menu-edit hidden>${this.uiIcon('pencil')}<span>Изменить</span></button>`
-            + `<button class="reaction-menu-action is-danger" type="button" data-menu-delete hidden>${this.uiIcon('trash')}<span>Удалить</span></button>`
-            + `<button class="reaction-menu-action" type="button" data-menu-report hidden>${this.uiIcon('flag')}<span>Пожаловаться</span></button>`
+            + `<button class="reaction-menu-action" type="button" data-menu-reply>${this.uiIcon('reply')}<span>${zt`Ответить`}</span></button>`
+            + `<button class="reaction-menu-action" type="button" data-menu-copy hidden>${this.uiIcon('copy')}<span>${zt`Копировать`}</span></button>`
+            + `<button class="reaction-menu-action" type="button" data-menu-forward hidden>${this.uiIcon('forward')}<span>${zt`Переслать`}</span></button>`
+            + `<button class="reaction-menu-action" type="button" data-menu-edit hidden>${this.uiIcon('pencil')}<span>${zt`Изменить`}</span></button>`
+            + `<button class="reaction-menu-action is-danger" type="button" data-menu-delete hidden>${this.uiIcon('trash')}<span>${zt`Удалить`}</span></button>`
+            + `<button class="reaction-menu-action" type="button" data-menu-report hidden>${this.uiIcon('flag')}<span>${zt`Пожаловаться`}</span></button>`
             + `</div>`;
         document.body.appendChild(menu);
 
@@ -1115,17 +1115,17 @@ ZaliMixin(ZaliInterface, class {
         if (!isOut || !msg || msg.kind === 'call') return '';
         const id = String(msg.clientId || msg.id || '');
         if (msg.status === 'error' || msg.error) {
-            return `<div class="msg-state is-error" role="status">Не отправлено`
-                + `<button type="button" class="msg-state-btn" data-msg-retry="${this.esc(id)}">Повторить</button>`
-                + `<button type="button" class="msg-state-btn is-quiet" data-msg-discard="${this.esc(id)}">Удалить</button></div>`;
+            return `<div class="msg-state is-error" role="status">${zt`Не отправлено`}`
+                + `<button type="button" class="msg-state-btn" data-msg-retry="${this.esc(id)}">${zt`Повторить`}</button>`
+                + `<button type="button" class="msg-state-btn is-quiet" data-msg-discard="${this.esc(id)}">${zt`Удалить`}</button></div>`;
         }
         if (msg.status === 'sending') {
             if (msg.stalled) {
-                return `<div class="msg-state is-warn" role="status">Нет связи, отправим сами`
-                    + `<button type="button" class="msg-state-btn" data-msg-retry="${this.esc(id)}">Повторить сейчас</button></div>`;
+                return `<div class="msg-state is-warn" role="status">${zt`Нет связи, отправим сами`}`
+                    + `<button type="button" class="msg-state-btn" data-msg-retry="${this.esc(id)}">${zt`Повторить сейчас`}</button></div>`;
             }
             const percent = Number.isFinite(msg.uploadProgress) ? ` ${Math.round(msg.uploadProgress * 100)}%` : '';
-            return `<div class="msg-state is-pending" role="status">Отправляется…${percent}</div>`;
+            return `<div class="msg-state is-pending" role="status">${zt`Отправляется…${percent}`}</div>`;
         }
         return '';
     }
@@ -1331,13 +1331,13 @@ ZaliMixin(ZaliInterface, class {
             });
 
             if (!res.ok) {
-                throw new Error(await res.text() || 'Не удалось поставить реакцию');
+                throw new Error(await res.text() || zt('Не удалось поставить реакцию'));
             }
 
             const payload = await res.json();
             this.onReactionUpdated(payload);
         } catch (e) {
-            this.addLogEntry({ type: 'ERROR', msg: `Реакция не отправлена: ${e.message || e}`, ts: new Date().toLocaleTimeString() });
+            this.addLogEntry({ type: 'ERROR', msg: zt`Реакция не отправлена: ${e.message || e}`, ts: new Date().toLocaleTimeString() });
             this.applyLocalReaction(found, reaction);
         }
     }

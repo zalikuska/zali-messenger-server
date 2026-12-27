@@ -153,11 +153,11 @@ fn permission_titles(permissions: &[String]) -> String {
     permissions
         .iter()
         .map(|p| match p.as_str() {
-            "network.any" => "• обращаться к любым серверам в интернете и передавать им данные аддона",
-            "fs.read" => "• читать любые файлы и папки компьютера",
-            "fs.write" => "• создавать, менять и удалять любые файлы компьютера",
-            "launch" => "• открывать файлы и запускать программы",
-            "process" => "• запускать свою программу с вашими правами",
+            "network.any" => super::l10n::l("• обращаться к любым серверам в интернете и передавать им данные аддона", "• connect to any server on the internet and send it the add-on's data"),
+            "fs.read" => super::l10n::l("• читать любые файлы и папки компьютера", "• read any files and folders on this computer"),
+            "fs.write" => super::l10n::l("• создавать, менять и удалять любые файлы компьютера", "• create, change and delete any files on this computer"),
+            "launch" => super::l10n::l("• открывать файлы и запускать программы", "• open files and launch programs"),
+            "process" => super::l10n::l("• запускать свою программу с вашими правами", "• run its own program with your permissions"),
             _ => "",
         })
         .filter(|s| !s.is_empty())
@@ -173,13 +173,15 @@ pub(crate) fn confirm_install(host: &dyn AddonHost, archive: &AddonArchive, sha2
         let _ = fs::remove_file(grant_path(dir));
         return Ok(elevated);
     }
-    let message = format!(
-        "Аддон «{}» просит повышенные права:\n\n{}\n\nОн сможет делать это от вашего имени, пока открыт. Устанавливайте его, только если доверяете автору.\n\nОтпечаток: {}",
-        archive.name(),
-        permission_titles(&elevated),
-        &sha256[..32.min(sha256.len())]
-    );
-    if !host.confirm("Установить аддон с повышенными правами?", &message) {
+    let name = archive.name();
+    let lines = permission_titles(&elevated);
+    let fingerprint = &sha256[..32.min(sha256.len())];
+    let message = if super::l10n::english() {
+        format!("The add-on “{name}” is asking for elevated permissions:\n\n{lines}\n\nIt will be able to do this on your behalf while it's open. Install it only if you trust the author.\n\nFingerprint: {fingerprint}")
+    } else {
+        format!("Аддон «{name}» просит повышенные права:\n\n{lines}\n\nОн сможет делать это от вашего имени, пока открыт. Устанавливайте его, только если доверяете автору.\n\nОтпечаток: {fingerprint}")
+    };
+    if !host.confirm(super::l10n::l("Установить аддон с повышенными правами?", "Install an add-on with elevated permissions?"), &message) {
         return Err("Установка отменена".into());
     }
     Ok(elevated)
@@ -257,12 +259,14 @@ pub(crate) fn session_start(host: Arc<dyn AddonHost>, root: &Path, payload: &Val
         return Err("Повышенные права этого файла не подтверждались при установке — переустановите аддон".into());
     }
     if !elevated.is_empty() {
-        let message = format!(
-            "Аддон «{}» запускается с повышенными правами:\n\n{}\n\nЗапустить?",
-            archive.name(),
-            permission_titles(&elevated)
-        );
-        if !host.confirm("Запустить аддон с повышенными правами?", &message) {
+        let name = archive.name();
+        let lines = permission_titles(&elevated);
+        let message = if super::l10n::english() {
+            format!("The add-on “{name}” runs with elevated permissions:\n\n{lines}\n\nRun it?")
+        } else {
+            format!("Аддон «{name}» запускается с повышенными правами:\n\n{lines}\n\nЗапустить?")
+        };
+        if !host.confirm(super::l10n::l("Запустить аддон с повышенными правами?", "Run an add-on with elevated permissions?"), &message) {
             return Err("Запуск отменён".into());
         }
     }

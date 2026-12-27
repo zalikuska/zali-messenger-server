@@ -21,7 +21,7 @@ ZaliMixin(ZaliInterface, class {
         if (!elevated.length) return;
         // Системный диалог ждёт ответа пользователя — таймаут с запасом.
         const res = await this.addonNativeRequest('session.start', { addonId: instance.id }, ZALI_ADDON_SESSION_TIMEOUT_MS);
-        if (!res?.sessionId) throw this.addonError('denied', 'Запуск отменён');
+        if (!res?.sessionId) throw this.addonError('denied', zt('Запуск отменён'));
         instance.sessionId = String(res.sessionId);
     }
 
@@ -35,7 +35,7 @@ ZaliMixin(ZaliInterface, class {
     /** Методы SDK с повышенными правами — подмешиваются в addonRpcExtraMethods(). */
     addonElevatedRpcMethods() {
         const call = (op, fields = {}) => (instance) => {
-            if (!instance.sessionId) throw this.addonError('denied', 'Аддон запущен без повышенных прав');
+            if (!instance.sessionId) throw this.addonError('denied', zt('Аддон запущен без повышенных прав'));
             return this.addonNativeRequest(op, { sessionId: instance.sessionId, ...fields });
         };
         const pathOf = (params) => String(params?.path ?? '');
@@ -44,7 +44,7 @@ ZaliMixin(ZaliInterface, class {
                 run: (instance) => {
                     const p = instance.manifest.permissions;
                     if (!p.includes('fs.read') && !p.includes('fs.write')) {
-                        throw this.addonError('permission_denied', 'Аддон не просил доступ к файлам');
+                        throw this.addonError('permission_denied', zt('Аддон не просил доступ к файлам'));
                     }
                     return call('fs.paths')(instance);
                 },

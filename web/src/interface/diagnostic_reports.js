@@ -217,19 +217,19 @@ ZaliMixin(ZaliInterface, class {
         const btn = document.getElementById('sendDiagnosticsBtn');
         const note = document.getElementById('sendDiagnosticsNote');
         if (btn) btn.disabled = true;
-        if (note) note.textContent = 'Отправляем…';
+        if (note) note.textContent = zt('Отправляем…');
         const id = await this.sendDiagnosticReport('manual', {}, { manual: true });
         if (btn) btn.disabled = false;
         if (note) {
             note.textContent = id
-                ? `Отправлено. Номер отчёта: ${id.slice(0, 8)}`
+                ? zt`Отправлено. Номер отчёта: ${id.slice(0, 8)}`
                 : this._diagLastReportStatus === 429
-                    ? 'Слишком много отчётов за последний час — попробуйте позже.'
-                    : 'Не удалось отправить — проверьте соединение и попробуйте ещё раз.';
+                    ? zt('Слишком много отчётов за последний час — попробуйте позже.')
+                    : zt('Не удалось отправить — проверьте соединение и попробуйте ещё раз.');
         }
         this.addLogEntry({
             type: id ? 'SUCCESS' : 'WARN',
-            msg: id ? `Диагностика отправлена, отчёт ${id}` : 'Диагностику отправить не удалось',
+            msg: id ? zt`Диагностика отправлена, отчёт ${id}` : zt('Диагностику отправить не удалось'),
             ts: new Date().toLocaleTimeString(),
         });
     }

@@ -39,7 +39,7 @@ ZaliMixin(ZaliInterface, class {
             if (result.retry) return;
             try { localStorage.removeItem(ZALI_PENDING_REF_KEY); } catch (e) { /* не критично */ }
             if (result.ok) {
-                this.addLogEntry({ type: 'SUCCESS', msg: `Вас пригласил ${code} — это учтено`, ts: new Date().toLocaleTimeString() });
+                this.addLogEntry({ type: 'SUCCESS', msg: zt`Вас пригласил ${code} — это учтено`, ts: new Date().toLocaleTimeString() });
             }
         }, 900);
     }
@@ -56,10 +56,10 @@ ZaliMixin(ZaliInterface, class {
                 return { ok: true };
             }
             const retry = res.status >= 500 || res.status === 401 || res.status === 429;
-            return { ok: false, retry, message: (await res.text()) || 'Не удалось указать пригласившего' };
+            return { ok: false, retry, message: (await res.text()) || zt('Не удалось указать пригласившего') };
         } catch (e) {
             this.trace(`sendReferralClaim error=${e}`);
-            return { ok: false, retry: true, message: 'Нет связи с сервером' };
+            return { ok: false, retry: true, message: zt('Нет связи с сервером') };
         }
     }
 
@@ -90,18 +90,18 @@ ZaliMixin(ZaliInterface, class {
             <span class="zc-tile-sign">${this.zaliSign('gift')}</span>
             <div class="zc-gift-row-main">
                 <span class="zc-payout-server">${reward} ZC</span>
-                <span class="zc-gift-row-meta">За друга по вашей ссылке</span>
+                <span class="zc-gift-row-meta">${zt`За друга по вашей ссылке`}</span>
             </div>
-            <button type="button" class="zc-card-btn zc-gift-row-btn is-primary" data-zc-ref-copy>${this._referralCopied ? 'Скопировано' : 'Копировать'}</button>
+            <button type="button" class="zc-card-btn zc-gift-row-btn is-primary" data-zc-ref-copy>${this._referralCopied ? zt('Скопировано') : zt('Копировать')}</button>
         </div>`];
 
         const entryRow = (entry, caption) => {
             const points = Math.min(Number(entry.points) || 0, data.threshold);
             const pct = data.threshold > 0 ? Math.round(points / data.threshold * 100) : 0;
             const paid = entry.status === 'paid';
-            const meta = paid ? 'Порог набран, монеты выплачены'
-                : entry.status === 'blocked' ? 'Не засчитано: общее устройство'
-                : `${points} из ${data.threshold} баллов`;
+            const meta = paid ? zt('Порог набран, монеты выплачены')
+                : entry.status === 'blocked' ? zt('Не засчитано: общее устройство')
+                : zt`${points} из ${data.threshold} баллов`;
             return `<div class="zc-payout-row zc-person-row"${this.profileOpenAttrs(entry.username)} role="button" tabindex="0">
                 ${this.zaliCoinPersonTileHTML(entry.username)}
                 <div class="zc-gift-row-main">
@@ -112,7 +112,7 @@ ZaliMixin(ZaliInterface, class {
                 ${paid && !caption ? `<span class="zc-payout-amount">+${this.formatCoinAmount(entry.reward)}<em>ZC</em></span>` : '<span></span>'}
             </div>`;
         };
-        if (data.invitedBy) rows.push(entryRow(data.invitedBy, 'Вас пригласил '));
+        if (data.invitedBy) rows.push(entryRow(data.invitedBy, zt('Вас пригласил ')));
         (data.invited || []).forEach(entry => rows.push(entryRow(entry, '')));
         this.setHTMLIfChanged(list, rows.join(''));
 
@@ -121,10 +121,10 @@ ZaliMixin(ZaliInterface, class {
         if (form) form.hidden = !data.canClaim;
         const note = document.getElementById('zaliCoinReferralNote');
         if (note) {
-            const rules = `Баллы: ${data.dayBonus} за каждый день общения и 1 за сообщение, до ${data.dailyCap} в день. Переписка с пригласившим не считается.`;
+            const rules = zt`Баллы: ${data.dayBonus} за каждый день общения и 1 за сообщение, до ${data.dailyCap} в день. Переписка с пригласившим не считается.`;
             const pool = data.poolLeft >= data.reward
-                ? `В фонде ${this.formatCoinAmount(data.poolLeft)} ZC.`
-                : 'Фонд программы закончился.';
+                ? zt`В фонде ${this.formatCoinAmount(data.poolLeft)} ZC.`
+                : zt('Фонд программы закончился.');
             note.textContent = `${rules} ${pool}`;
         }
     }
@@ -182,7 +182,7 @@ ZaliMixin(ZaliInterface, class {
         if (!referee) return;
         this.addLogEntry({
             type: 'SUCCESS',
-            msg: `+${this.formatCoinAmount(payload.amount)} ZaliCoin за приглашение ${referee}`,
+            msg: zt`+${this.formatCoinAmount(payload.amount)} ZaliCoin за приглашение ${referee}`,
             ts: new Date().toLocaleTimeString(),
         });
         if (this.isZaliCoinViewActive()) void this.refreshZaliCoinView();

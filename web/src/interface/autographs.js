@@ -186,7 +186,7 @@ ZaliMixin(ZaliInterface, class {
 
         if (!interactive) return rotated;
         return `<g class="autograph-node" data-autograph-id="${this.esc(autograph?.id || '')}" data-autograph-author="${this.esc(author)}">
-            <title>${this.esc(`Автограф: ${author}`)}</title>
+            <title>${this.esc(zt`Автограф: ${author}`)}</title>
             ${rotated}
         </g>`;
     }
@@ -209,11 +209,11 @@ ZaliMixin(ZaliInterface, class {
 
         const nodes = approved.map(item => this.renderAutographNode(item)).join('');
         const empty = !approved.length && !drawing
-            ? `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" dominant-baseline="middle" class="autograph-wall-empty-text">Стена пуста — оставьте первый автограф</text>`
+            ? `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" dominant-baseline="middle" class="autograph-wall-empty-text">${zt`Стена пуста — оставьте первый автограф`}</text>`
             : '';
 
         return `<div class="autograph-wall${drawing ? ' drawing' : ''}" id="autographWall">
-            <svg class="autograph-wall-svg" id="autographWallSvg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Стена автографов">
+            <svg class="autograph-wall-svg" id="autographWallSvg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${zt`Стена автографов`}">
                 ${this.renderAutographWallDefs()}
                 <rect x="0" y="0" width="${W}" height="${H}" fill="url(#autographGrid)"></rect>
                 <g class="autograph-wall-nodes">${nodes}</g>
@@ -229,7 +229,7 @@ ZaliMixin(ZaliInterface, class {
         const paths = (Array.isArray(autograph?.strokes) ? autograph.strokes : []).map(stroke => (
             `<path d="${this.esc(stroke?.d || '')}" fill="none" stroke="${this.esc(this.safeCssColor(stroke?.color) || '#cbff00')}" stroke-width="${Number(stroke?.width) || 2}" stroke-linecap="round" stroke-linejoin="round"></path>`
         )).join('');
-        return `<svg class="autograph-preview-svg" viewBox="${viewBox}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Автограф">${paths}</svg>`;
+        return `<svg class="autograph-preview-svg" viewBox="${viewBox}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${zt`Автограф`}">${paths}</svg>`;
     }
 
     // ------------------------------------------------------------
@@ -418,7 +418,7 @@ ZaliMixin(ZaliInterface, class {
         if (!drawing || !owner || drawing.submitting) return;
         const strokes = (drawing.strokes || []).filter(stroke => stroke.points?.length);
         if (!strokes.length) {
-            this.setProfileState({ drawing: { ...drawing, error: 'Сначала нарисуйте что-нибудь' } });
+            this.setProfileState({ drawing: { ...drawing, error: zt('Сначала нарисуйте что-нибудь') } });
             return;
         }
 
@@ -463,12 +463,12 @@ ZaliMixin(ZaliInterface, class {
                 }),
             });
             if (res.status === 403) {
-                this.setProfileState({ drawing: { ...this.ensureProfileState().drawing, submitting: false, error: 'Владелец закрыл автографы для вас' } });
+                this.setProfileState({ drawing: { ...this.ensureProfileState().drawing, submitting: false, error: zt('Владелец закрыл автографы для вас') } });
                 return;
             }
             if (!res.ok) {
                 const message = await res.text().catch(() => '');
-                this.setProfileState({ drawing: { ...this.ensureProfileState().drawing, submitting: false, error: message || 'Не удалось отправить автограф' } });
+                this.setProfileState({ drawing: { ...this.ensureProfileState().drawing, submitting: false, error: message || zt('Не удалось отправить автограф') } });
                 return;
             }
             const body = await res.json().catch(() => ({}));
@@ -476,15 +476,15 @@ ZaliMixin(ZaliInterface, class {
             this.addLogEntry({
                 type: 'SUCCESS',
                 msg: body?.status === 'approved'
-                    ? 'Автограф добавлен на стену'
-                    : 'Автограф отправлен на одобрение владельцу',
+                    ? zt('Автограф добавлен на стену')
+                    : zt('Автограф отправлен на одобрение владельцу'),
                 ts: new Date().toLocaleTimeString(),
             });
             await this.loadProfileAutographs();
         } catch (e) {
             const current = this.ensureProfileState().drawing;
             if (current) {
-                this.setProfileState({ drawing: { ...current, submitting: false, error: 'Не удалось отправить автограф' } });
+                this.setProfileState({ drawing: { ...current, submitting: false, error: zt('Не удалось отправить автограф') } });
             }
         }
     }

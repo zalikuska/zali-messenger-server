@@ -839,12 +839,27 @@ fn html_escape(value: &str) -> String {
         .replace('\'', "&#39;")
 }
 
-fn error_page(message: &str) -> Response {
+/// Отказы, которые человек видит на странице сервера, а не в клиенте.
+fn fatal_in_english(message: &str) -> &str {
+    match message {
+        "В запросе нет client_id." => "The request has no client_id.",
+        "Приложение не найдено: возможно, его удалили." => "App not found: it may have been deleted.",
+        "Сервер не смог проверить приложение. Попробуйте позже." => "The server couldn't verify the app. Try again later.",
+        "Адрес возврата не зарегистрирован для этого приложения." => "The redirect address isn't registered for this app.",
+        other => other,
+    }
+}
+
+fn error_page(lang: crate::lang::Lang, message: &str) -> Response {
+    let message = lang.pick(message, fatal_in_english(message));
+    let code = lang.pick("ru", "en");
+    let title = lang.pick("Вход через Zali", "Sign in with Zali");
+    let heading = lang.pick("Не удалось войти через Zali", "Couldn't sign in with Zali");
     let body = format!(
-        "<!DOCTYPE html><html lang=\"ru\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\
-         <title>Вход через Zali</title><style>body{{font:16px/1.5 system-ui,sans-serif;background:#0f1012;color:#e8e8e8;display:grid;place-items:center;min-height:100vh;margin:0}}\
+        "<!DOCTYPE html><html lang=\"{code}\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\
+         <title>{title}</title><style>body{{font:16px/1.5 system-ui,sans-serif;background:#0f1012;color:#e8e8e8;display:grid;place-items:center;min-height:100vh;margin:0}}\
          main{{max-width:420px;padding:32px}}h1{{font-size:20px;margin:0 0 8px}}p{{color:#a0a0a0;margin:0}}</style></head>\
-         <body><main><h1>Не удалось войти через Zali</h1><p>{}</p></main></body></html>",
+         <body><main><h1>{heading}</h1><p>{}</p></main></body></html>",
         html_escape(message)
     );
     (StatusCode::BAD_REQUEST, Html(body)).into_response()
@@ -856,6 +871,7 @@ pub(crate) async fn authorize_entry(
     State(state): State<Arc<AppState>>,
     RawQuery(raw): RawQuery,
     Query(params): Query<AuthorizeParams>,
+    lang: crate::lang::Lang,
 ) -> Response {
     let issuer = &state.config.oauth.issuer;
     match validate_authorize(&state, &params).await {
@@ -863,7 +879,7 @@ pub(crate) async fn authorize_entry(
             let target = append_query(&state.config.oauth.web_client_url, &[("oauth", raw.as_deref().unwrap_or(""))]);
             redirect_found(&target)
         }
-        Err(AuthorizeError::Fatal(message)) => error_page(&message),
+        Err(AuthorizeError::Fatal(message)) => error_page(lang, &message),
         Err(AuthorizeError::Redirect { redirect_uri, state: s, error, description }) => {
             redirect_found(&error_redirect(issuer, &redirect_uri, s.as_deref(), error, &description))
         }

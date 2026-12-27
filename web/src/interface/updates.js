@@ -132,20 +132,20 @@ ZaliMixin(ZaliInterface, class {
             el.setAttribute('role', 'button');
             el.setAttribute('aria-haspopup', 'true');
             el.setAttribute('tabindex', '0');
-            el.title = 'Состояние соединения';
+            el.title = zt('Состояние соединения');
             this.renderUpdateStrip();
             return;
         }
         const channel = status.critical ? 'critical' : this.updateChannelOf(status.version);
         // Критическое — своей алой надписью (update_screen.js закрывает приложение экраном).
-        let text = status.critical ? 'Критически Важное Обновление' : 'Доступно обновление';
-        let hint = `Версия ${status.version}: нажмите, чтобы посмотреть и обновить`;
+        let text = status.critical ? zt('Критически Важное Обновление') : zt('Доступно обновление');
+        let hint = zt`Версия ${status.version}: нажмите, чтобы посмотреть и обновить`;
         if (status.readyToInstall) {
-            text = 'Установить обновление';
-            hint = 'Загружено — нажмите, чтобы установить';
+            text = zt('Установить обновление');
+            hint = zt('Загружено — нажмите, чтобы установить');
         } else if (status.downloading) {
-            text = `Загрузка… ${Math.round((status.progress || 0) * 100)}%`;
-            hint = `Скачиваем версию ${status.version}`;
+            text = zt`Загрузка… ${Math.round((status.progress || 0) * 100)}%`;
+            hint = zt`Скачиваем версию ${status.version}`;
         } else if (status.error) {
             hint = status.error;
         }
@@ -180,20 +180,20 @@ ZaliMixin(ZaliInterface, class {
             return;
         }
         let state = 'available';
-        let text = `Обновление ${status.version}`;
-        let action = 'Обновить';
+        let text = zt`Обновление ${status.version}`;
+        let action = zt('Обновить');
         if (status.readyToInstall) {
             state = 'ready';
-            text = 'Обновление загружено';
-            action = 'Установить';
+            text = zt('Обновление загружено');
+            action = zt('Установить');
         } else if (status.downloading) {
             state = 'downloading';
-            text = `Загрузка… ${Math.round((status.progress || 0) * 100)}%`;
+            text = zt`Загрузка… ${Math.round((status.progress || 0) * 100)}%`;
             action = '';
         } else if (status.error) {
             state = 'error';
-            text = 'Не удалось обновить';
-            action = 'Подробнее';
+            text = zt('Не удалось обновить');
+            action = zt('Подробнее');
         }
         strip.dataset.state = state;
         strip.style.setProperty('--update-progress', `${Math.round((status.progress || 0) * 100)}%`);
@@ -201,7 +201,7 @@ ZaliMixin(ZaliInterface, class {
             + `<span class="update-strip-text">${this.esc(text)}</span>`
             + (action ? `<span class="update-strip-action">${this.esc(action)}</span>` : '')
             + `</button>`
-            + (state === 'available' ? `<button type="button" class="update-strip-close" id="updateStripClose" aria-label="Скрыть">×</button>` : '');
+            + (state === 'available' ? `<button type="button" class="update-strip-close" id="updateStripClose" aria-label="${zt`Скрыть`}">×</button>` : '');
         if (html !== this._updateStripHtml) {
             strip.innerHTML = html;
             this._updateStripHtml = html;
@@ -417,11 +417,11 @@ ZaliMixin(ZaliInterface, class {
                 progress: 0,
                 readyToInstall: false,
                 error: !releaseSigned
-                    ? `Обновление ${latestVersion} не подписано разработчиками, поэтому не будет установлено автоматически. Дождитесь исправленной сборки или скачайте приложение заново с официального сайта.`
+                    ? zt`Обновление ${latestVersion} не подписано разработчиками, поэтому не будет установлено автоматически. Дождитесь исправленной сборки или скачайте приложение заново с официального сайта.`
                     : installKeepsFailing
                     ? (platform === 'android'
-                        ? `Обновление ${latestVersion} уже устанавливалось, но версия не сменилась. Если установщик сообщил «Приложение не установлено», APK подписан другим ключом — установите его вручную.`
-                        : `Обновление ${latestVersion} уже устанавливалось, но версия не сменилась. Установите его вручную (на Windows — запустите приложение от имени администратора либо скачайте .exe по ссылке ниже).`)
+                        ? zt`Обновление ${latestVersion} уже устанавливалось, но версия не сменилась. Если установщик сообщил «Приложение не установлено», APK подписан другим ключом — установите его вручную.`
+                        : zt`Обновление ${latestVersion} уже устанавливалось, но версия не сменилась. Установите его вручную (на Windows — запустите приложение от имени администратора либо скачайте .exe по ссылке ниже).`)
                     : '',
             };
             this.renderHub();
@@ -535,7 +535,7 @@ ZaliMixin(ZaliInterface, class {
             signature: status.signature,
         });
         if (!stillSigned) {
-            this.S.updateStatus = { ...status, downloadUrl: '', releaseSigned: false, error: 'Подпись обновления не сходится — загрузка отменена.' };
+            this.S.updateStatus = { ...status, downloadUrl: '', releaseSigned: false, error: zt('Подпись обновления не сходится — загрузка отменена.') };
             this.renderUpdateModal();
             return;
         }
@@ -570,7 +570,7 @@ ZaliMixin(ZaliInterface, class {
             const current = this.S.updateStatus || {};
             if (!current.available) return;
             this.forgetUpdateInstallAttempt(current.version);
-            this.S.updateStatus = { ...current, error: String(payload?.message || 'Не удалось начать установку.') };
+            this.S.updateStatus = { ...current, error: String(payload?.message || zt('Не удалось начать установку.')) };
             this.renderUpdateModal();
             this.renderHub();
             this.openUpdateModal();

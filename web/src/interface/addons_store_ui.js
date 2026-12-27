@@ -75,7 +75,7 @@ ZaliMixin(ZaliInterface, class {
             if (st.query) params.set('q', st.query);
             if (st.filter !== 'all') params.set('filter', st.filter);
             const res = await this.apiFetch(`/api/addons/store${params.toString() ? `?${params}` : ''}`, { interactive: true });
-            if (!res.ok) throw new Error(`Ошибка ${res.status}`);
+            if (!res.ok) throw new Error(zt`Ошибка ${res.status}`);
             const data = await res.json();
             if (seq !== st.seq) return;
             st.items = Array.isArray(data?.items) ? data.items : [];
@@ -150,15 +150,15 @@ ZaliMixin(ZaliInterface, class {
     storeActionFor(item) {
         const state = this.storeInstallState(item);
         const canInstall = this.addonsAvailable();
-        if (state.installed && !state.outdated) return { label: 'Установлено', disabled: true, kind: 'ghost' };
-        if (!canInstall) return { label: 'Недоступно здесь', disabled: true, kind: 'ghost' };
-        if (state.outdated) return { label: `Обновить до ${item.version}`, disabled: false, kind: 'primary' };
-        if (!item.owned && item.price > 0) return { label: `Купить · ${this.formatCoinAmount(item.price)} ZC`, disabled: false, kind: 'primary' };
-        return { label: 'Установить', disabled: false, kind: 'primary' };
+        if (state.installed && !state.outdated) return { label: zt('Установлено'), disabled: true, kind: 'ghost' };
+        if (!canInstall) return { label: zt('Недоступно здесь'), disabled: true, kind: 'ghost' };
+        if (state.outdated) return { label: zt`Обновить до ${item.version}`, disabled: false, kind: 'primary' };
+        if (!item.owned && item.price > 0) return { label: zt`Купить · ${this.formatCoinAmount(item.price)} ZC`, disabled: false, kind: 'primary' };
+        return { label: zt('Установить'), disabled: false, kind: 'primary' };
     }
 
     storeFilterLabel(filter) {
-        return { all: 'Все', free: 'Бесплатные', paid: 'Платные', owned: 'Мои' }[filter] || filter;
+        return { all: zt('Все'), free: zt('Бесплатные'), paid: zt('Платные'), owned: zt('Мои') }[filter] || filter;
     }
 
     renderHubStore() {
@@ -178,12 +178,12 @@ ZaliMixin(ZaliInterface, class {
             if (show) balanceEl.textContent = `${this.formatCoinAmount(st.balance)} ZC`;
         }
         if (!this.S.session?.token) {
-            this.setHTMLIfChanged(grid, '<div class="store-empty"><strong>Войдите в аккаунт</strong><span>Магазин аддонов доступен после входа.</span></div>');
+            this.setHTMLIfChanged(grid, `<div class="store-empty"><strong>${zt`Войдите в аккаунт`}</strong><span>${zt`Магазин аддонов доступен после входа.`}</span></div>`);
             return;
         }
         if (st.error) {
-            this.setHTMLIfChanged(grid, `<div class="store-empty is-error" role="alert"><strong>Не удалось открыть магазин</strong><span>${this.esc(st.error)}</span>
-                <button class="btn-flat" type="button" data-store-action="retry">Повторить</button></div>`);
+            this.setHTMLIfChanged(grid, `<div class="store-empty is-error" role="alert"><strong>${zt`Не удалось открыть магазин`}</strong><span>${this.esc(st.error)}</span>
+                <button class="btn-flat" type="button" data-store-action="retry">${zt`Повторить`}</button></div>`);
             return;
         }
         if (!st.loaded || (st.loading && !st.items.length)) {
@@ -196,8 +196,8 @@ ZaliMixin(ZaliInterface, class {
         if (!st.items.length) {
             const searching = !!st.query || st.filter !== 'all';
             this.setHTMLIfChanged(grid, searching
-                ? '<div class="store-empty"><strong>Ничего не нашлось</strong><span>Измените запрос или фильтр.</span></div>'
-                : '<div class="store-empty"><strong>В магазине пока пусто</strong><span>Аддоны появляются здесь после официальной подписи.</span></div>');
+                ? `<div class="store-empty"><strong>${zt`Ничего не нашлось`}</strong><span>${zt`Измените запрос или фильтр.`}</span></div>`
+                : `<div class="store-empty"><strong>${zt`В магазине пока пусто`}</strong><span>${zt`Аддоны появляются здесь после официальной подписи.`}</span></div>`);
             return;
         }
         const F = window.ZaliAddonFormat;
@@ -214,7 +214,7 @@ ZaliMixin(ZaliInterface, class {
             }).join('') + (extra ? `<li class="store-perm">+${extra}</li>` : '');
             const price = item.price > 0
                 ? `<span class="store-price is-paid">${this.esc(this.formatCoinAmount(item.price))} <small>ZC</small></span>`
-                : '<span class="store-price">Бесплатно</span>';
+                : `<span class="store-price">${zt`Бесплатно`}</span>`;
             return `<article class="store-card" data-store-id="${this.esc(item.id)}">
                 <div class="store-card-cover"></div>
                 <div class="store-card-icon" aria-hidden="true">
@@ -223,13 +223,13 @@ ZaliMixin(ZaliInterface, class {
                 </div>
                 <div class="store-card-body">
                     <h4 class="store-card-name">${this.esc(item.name)}</h4>
-                    <p class="store-card-meta"><span class="store-official" title="Официальная подпись ZaliMessenger">Официальный</span> @${this.esc(item.owner)} · ${this.esc(item.version)} · ${this.esc(this.addonSizeLabel(item.size))}</p>
-                    <p class="store-card-desc">${this.esc(item.summary || 'Без описания')}</p>
-                    ${permChips ? `<ul class="store-perms" aria-label="Разрешения">${permChips}</ul>` : '<p class="store-perms-none">Без доступа к файлам и сети</p>'}
+                    <p class="store-card-meta"><span class="store-official" title="${zt`Официальная подпись ZaliMessenger`}">${zt`Официальный`}</span> @${this.esc(item.owner)} · ${this.esc(item.version)} · ${this.esc(this.addonSizeLabel(item.size))}</p>
+                    <p class="store-card-desc">${this.esc(item.summary || zt('Без описания'))}</p>
+                    ${permChips ? `<ul class="store-perms" aria-label="${zt`Разрешения`}">${permChips}</ul>` : `<p class="store-perms-none">${zt`Без доступа к файлам и сети`}</p>`}
                 </div>
                 <div class="store-card-foot">
                     ${price}
-                    <button class="${this.esc(action.kind === 'primary' ? 'auth-btn primary' : 'btn-flat')} store-get" type="button" data-store-action="get"${action.disabled || busy ? ' disabled' : ''}${busy ? ' aria-busy="true"' : ''}>${busy ? 'Загрузка…' : this.esc(action.label)}</button>
+                    <button class="${this.esc(action.kind === 'primary' ? 'auth-btn primary' : 'btn-flat')} store-get" type="button" data-store-action="get"${action.disabled || busy ? ' disabled' : ''}${busy ? ' aria-busy="true"' : ''}>${busy ? zt('Загрузка…') : this.esc(action.label)}</button>
                 </div>
             </article>`;
         }).join('');
@@ -256,13 +256,13 @@ ZaliMixin(ZaliInterface, class {
         if (!item.owned && item.price > 0) {
             const balance = Number.isFinite(Number(st.balance)) ? Number(st.balance) : Number(this.S.zaliCoinBalance) || 0;
             if (balance < item.price) {
-                this.setStoreStatus(`Не хватает ZaliCoin: нужно ${this.formatCoinAmount(item.price)} ZC, на балансе ${this.formatCoinAmount(balance)} ZC.`, 'error');
+                this.setStoreStatus(zt`Не хватает ZaliCoin: нужно ${this.formatCoinAmount(item.price)} ZC, на балансе ${this.formatCoinAmount(balance)} ZC.`, 'error');
                 return;
             }
             const ok = await this.confirmAction({
-                title: `Купить «${item.name}»?`,
-                message: `${this.formatCoinAmount(item.price)} ZC уйдут автору @${item.owner}. На вашем балансе ${this.formatCoinAmount(balance)} ZC. Покупка привязана к аккаунту: переустановить аддон можно в любой момент без доплаты.`,
-                confirmLabel: `Купить за ${this.formatCoinAmount(item.price)} ZC`,
+                title: zt`Купить «${item.name}»?`,
+                message: zt`${this.formatCoinAmount(item.price)} ZC уйдут автору @${item.owner}. На вашем балансе ${this.formatCoinAmount(balance)} ZC. Покупка привязана к аккаунту: переустановить аддон можно в любой момент без доплаты.`,
+                confirmLabel: zt`Купить за ${this.formatCoinAmount(item.price)} ZC`,
                 danger: false,
             });
             if (!ok) return;
@@ -274,7 +274,7 @@ ZaliMixin(ZaliInterface, class {
                 const res = await this.apiFetch(`/api/addons/store/${encodeURIComponent(id)}/buy`, { method: 'POST', body: '{}', interactive: true });
                 let body = null;
                 try { body = await res.json(); } catch (e) { /* пустой ответ */ }
-                if (!res.ok) throw new Error(String(body?.message || `Сервер отказал (${res.status})`));
+                if (!res.ok) throw new Error(String(body?.message || zt`Сервер отказал (${res.status})`));
                 item.owned = true;
                 if (Number.isFinite(Number(body?.balance))) {
                     st.balance = Number(body.balance);
@@ -284,7 +284,7 @@ ZaliMixin(ZaliInterface, class {
             const res = await this.apiFetch(`/api/addons/store/${encodeURIComponent(id)}/download`, { interactive: true });
             let body = null;
             try { body = await res.json(); } catch (e) { /* пустой ответ */ }
-            if (!res.ok) throw new Error(String(body?.message || `Сервер отказал (${res.status})`));
+            if (!res.ok) throw new Error(String(body?.message || zt`Сервер отказал (${res.status})`));
             const bin = atob(String(body.dataBase64 || ''));
             const bytes = new Uint8Array(bin.length);
             for (let i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);

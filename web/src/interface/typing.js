@@ -79,7 +79,7 @@ ZaliMixin(ZaliInterface, class {
     /** Строка под именем в шапке лички, пока собеседник печатает: вместо «в сети». */
     typingHeaderHTML(peer) {
         if (!peer || !this.isPeerTyping()) return '';
-        return '<span class="chat-hdr-presence is-typing">печатает<span class="typing-dots" aria-hidden="true"><i></i><i></i><i></i></span></span>';
+        return `<span class="chat-hdr-presence is-typing">${zt`печатает`}<span class="typing-dots" aria-hidden="true"><i></i><i></i><i></i></span></span>`;
     }
 
     syncTypingCloud() {

@@ -18,19 +18,19 @@ ZaliMixin(ZaliInterface, class {
 
     soundKindInfo(kind) {
         return kind === 'ring'
-            ? { pref: 'ringtone', fallback: 'gruv', title: 'Рингтон звонка' }
-            : { pref: 'messageSound', fallback: 'gruv', title: 'Звук сообщения' };
+            ? { pref: 'ringtone', fallback: 'gruv', title: zt('Рингтон звонка') }
+            : { pref: 'messageSound', fallback: 'gruv', title: zt('Звук сообщения') };
     }
 
     soundCatalog(kind) {
         const synth = window.ZaliSoundSynth;
         if (kind === 'voice') return synth ? synth.list('voice') : [];
         const custom = this.customSoundMeta(kind);
-        const own = custom ? [{ id: 'custom', name: custom.name, hint: 'Свой файл' }] : [];
+        const own = custom ? [{ id: 'custom', name: custom.name, hint: zt('Свой файл') }] : [];
         const classic = {
             id: 'classic',
-            name: 'Классика',
-            hint: kind === 'ring' ? 'Прежний рингтон' : 'Прежний сигнал',
+            name: zt('Классика'),
+            hint: kind === 'ring' ? zt('Прежний рингтон') : zt('Прежний сигнал'),
         };
         return [...own, ...(synth ? synth.list(kind) : []), classic];
     }
@@ -123,7 +123,7 @@ ZaliMixin(ZaliInterface, class {
 
     async setCustomSound(kind, file) {
         if (file.size > 8 * 1024 * 1024) {
-            this.showToast?.({ title: 'Файл слишком большой', text: 'Максимум 8 МБ.' });
+            this.showToast?.({ title: zt('Файл слишком большой'), text: zt('Максимум 8 МБ.') });
             return;
         }
         const ctx = this.ensureSoundContext();
@@ -133,15 +133,15 @@ ZaliMixin(ZaliInterface, class {
             bytes = await file.arrayBuffer();
             await ctx.decodeAudioData(bytes.slice(0));
         } catch (error) {
-            this.showToast?.({ title: 'Не удалось открыть файл', text: 'Выберите аудиофайл (mp3, m4a, aac, wav, ogg, flac).' });
+            this.showToast?.({ title: zt('Не удалось открыть файл'), text: zt('Выберите аудиофайл (mp3, m4a, aac, wav, ogg, flac).') });
             return;
         }
         if (!(await this.customSoundIdb(kind, 'put', bytes))) {
-            this.showToast?.({ title: 'Не удалось сохранить', text: 'Хранилище устройства недоступно.' });
+            this.showToast?.({ title: zt('Не удалось сохранить'), text: zt('Хранилище устройства недоступно.') });
             return;
         }
         this.customSoundDropBuffers(kind);
-        this.customSoundSetMeta(kind, { name: String(file.name || 'Свой звук').replace(/\.[^.]+$/, '').slice(0, 60) || 'Свой звук' });
+        this.customSoundSetMeta(kind, { name: String(file.name || zt('Свой звук')).replace(/\.[^.]+$/, '').slice(0, 60) || zt('Свой звук') });
         this.setSelectedSound(kind, 'custom');
         this.previewSound(kind, 'custom');
     }
@@ -812,7 +812,7 @@ self.onmessage = (event) => {
             const options = this.soundCatalog(kind).map((sound) => {
                 const active = sound.id === selected;
                 return `
-                    <button type="button" class="sound-option${active ? ' active' : ''}" ${kind === 'voice' ? 'aria-label="Прослушать"' : `role="radio" aria-checked="${this.esc(String(active))}"`} data-sound-kind="${this.esc(kind)}" data-sound-id="${this.esc(sound.id)}">
+                    <button type="button" class="sound-option${active ? ' active' : ''}" ${kind === 'voice' ? `aria-label="${zt`Прослушать`}"` : `role="radio" aria-checked="${this.esc(String(active))}"`} data-sound-kind="${this.esc(kind)}" data-sound-id="${this.esc(sound.id)}">
                         <span class="sound-option-icon" aria-hidden="true">
                             <svg class="sound-icon-play" viewBox="0 0 16 16" width="12" height="12"><path d="M5.2 3.1v9.8L13 8z" fill="currentColor"/></svg>
                             <span class="sound-icon-bars"><i></i><i></i><i></i></span>
@@ -827,12 +827,12 @@ self.onmessage = (event) => {
                 const on = this.voiceSoundsEnabled();
                 return `
                 <div class="sound-group${on ? '' : ' is-off'}">
-                    <span class="sound-group-title">Голосовой канал</span>
+                    <span class="sound-group-title">${zt`Голосовой канал`}</span>
                     <label class="server-toggle settings-toggle sound-voice-toggle">
                         <input type="checkbox" data-voice-sounds${on ? ' checked' : ''}>
                         <span>
-                            <strong>Звуки захода, выхода и демонстрации</strong>
-                            <small>Когда кто-то заходит в канал, где вы сидите, выходит из него, включает или выключает демонстрацию экрана</small>
+                            <strong>${zt`Звуки захода, выхода и демонстрации`}</strong>
+                            <small>${zt`Когда кто-то заходит в канал, где вы сидите, выходит из него, включает или выключает демонстрацию экрана`}</small>
                         </span>
                     </label>
                     <div class="sound-options">${options}</div>
@@ -845,8 +845,8 @@ self.onmessage = (event) => {
                     <span class="sound-group-title">${this.esc(title)}</span>
                     <div class="sound-options" role="radiogroup" aria-label="${this.esc(title)}">${options}</div>
                     <div class="sound-custom-actions">
-                        <button class="btn-flat" type="button" data-sound-pick="${this.esc(kind)}">${has ? 'Заменить файл…' : 'Свой звук…'}</button>
-                        ${has ? `<button class="btn-flat" type="button" data-sound-remove="${this.esc(kind)}">Убрать свой звук</button>` : ''}
+                        <button class="btn-flat" type="button" data-sound-pick="${this.esc(kind)}">${has ? zt('Заменить файл…') : zt('Свой звук…')}</button>
+                        ${has ? `<button class="btn-flat" type="button" data-sound-remove="${this.esc(kind)}">${zt`Убрать свой звук`}</button>` : ''}
                         <input type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.oga,.opus,.flac,.weba,.webm,.mp4,.aif,.aiff,.caf" hidden data-sound-file="${this.esc(kind)}">
                     </div>
                 </div>`;

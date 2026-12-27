@@ -456,7 +456,7 @@ ZaliMixin(ZaliInterface, class {
             // screen and then some. Voice channels have no text chat of their own
             // (sendInputMessage() no-ops for them), so this box just says that
             // instead of duplicating the call view.
-            this.setMessagesPlaceholder(box, '<div class="voice-empty voice-channel-no-chat">Голосовые каналы не поддерживают текстовые сообщения</div>');
+            this.setMessagesPlaceholder(box, `<div class="voice-empty voice-channel-no-chat">${zt`Голосовые каналы не поддерживают текстовые сообщения`}</div>`);
             if (isServers && server) {
                 this.ensureConversationCryptoKey({ serverId: server.id, channelId: channel?.id || null, reason: 'updateChatHeaderCryptoKey' });
                 this.renderServerChatHeader(server, channel);
@@ -471,7 +471,7 @@ ZaliMixin(ZaliInterface, class {
             if (isServers && channel && this.isServerHistoryPending(this.currentServerChatKey())) {
                 // История ещё в пути — не обещать «Нет сообщений» (см.
                 // markServerHistoryPending): спокойная пустая лента без анимации.
-                this.setMessagesPlaceholder(box, '<div class="msgs-pending" aria-busy="true" aria-label="Загрузка сообщений"></div>');
+                this.setMessagesPlaceholder(box, `<div class="msgs-pending" aria-busy="true" aria-label="${zt`Загрузка сообщений`}"></div>`);
                 return;
             }
             // Личка: история уже запрошена у оболочки и в пути — не обещать «Нет сообщений» и не
@@ -480,7 +480,7 @@ ZaliMixin(ZaliInterface, class {
             // история идёт долго). Спокойная пустая лента; если ответ не придёт — по истечении
             // срока перерисуем и покажем обычное пустое состояние.
             if (!isServers && this.S.current && this.isDmHistoryPending?.(this.S.current)) {
-                this.setMessagesPlaceholder(box, '<div class="msgs-pending" aria-busy="true" aria-label="Загрузка сообщений"></div>');
+                this.setMessagesPlaceholder(box, `<div class="msgs-pending" aria-busy="true" aria-label="${zt`Загрузка сообщений`}"></div>`);
                 clearTimeout(this._dmPendingRerender);
                 this._dmPendingRerender = setTimeout(() => this.scheduleRenderMessages(), 10100);
                 return;
@@ -489,28 +489,28 @@ ZaliMixin(ZaliInterface, class {
                 const hasServers = (this.S.servers || []).some(Boolean);
                 this.setMessagesPlaceholder(box, !channel
                     ? `<div class="empty-state">
-                    <div class="empty-ttl">${hasServers ? 'Выберите канал' : 'Серверов пока нет'}</div>
-                    <div class="empty-sub">${hasServers ? 'Каналы сервера — в списке слева' : 'Создайте свой сервер или войдите по коду'}</div>
+                    <div class="empty-ttl">${hasServers ? zt('Выберите канал') : zt('Серверов пока нет')}</div>
+                    <div class="empty-sub">${hasServers ? zt('Каналы сервера — в списке слева') : zt('Создайте свой сервер или войдите по коду')}</div>
                     ${hasServers ? '' : this.emptyActionsHTML('servers')}
                 </div>`
                     : `<div class="empty-state is-chat">
-                    <div class="empty-ttl">${server?.space ? this.esc(this.spaceEmptyText(server)[0]) : 'Сообщений пока нет'}</div>
-                    <div class="empty-sub">${server?.space ? this.esc(this.spaceEmptyText(server)[1]) : 'Вы можете быть первым'}</div>
+                    <div class="empty-ttl">${server?.space ? this.esc(this.spaceEmptyText(server)[0]) : zt('Сообщений пока нет')}</div>
+                    <div class="empty-sub">${server?.space ? this.esc(this.spaceEmptyText(server)[1]) : zt('Вы можете быть первым')}</div>
                 </div>`);
                 return;
             }
             if (!this.S.current && (this.S.contacts || []).length > 0) {
                 // Диалоги есть, просто ни один не открыт (старт после долгого перерыва).
                 this.setMessagesPlaceholder(box, `<div class="empty-state">
-                <div class="empty-ttl">Выберите чат</div>
-                <div class="empty-sub">Откройте диалог из списка слева</div>
+                <div class="empty-ttl">${zt`Выберите чат`}</div>
+                <div class="empty-sub">${zt`Откройте диалог из списка слева`}</div>
             </div>`);
                 return;
             }
             if (!this.S.current) {
                 this.setMessagesPlaceholder(box, `<div class="empty-state">
-                <div class="empty-ttl">Пока нет диалогов</div>
-                <div class="empty-sub">Найдите человека по логину и напишите ему</div>
+                <div class="empty-ttl">${zt`Пока нет диалогов`}</div>
+                <div class="empty-sub">${zt`Найдите человека по логину и напишите ему`}</div>
                 ${this.emptyActionsHTML('contacts')}
             </div>`);
                 return;
@@ -518,8 +518,8 @@ ZaliMixin(ZaliInterface, class {
             // Ни иллюстрации, ни скелетона из пузырей в пустой ленте нет: на телефоне они читались
             // «призрачными сообщениями».
             this.setMessagesPlaceholder(box, `<div class="empty-state is-chat">
-                <div class="empty-ttl">Сообщений пока нет</div>
-                <div class="empty-sub">Вы можете быть первым</div>
+                <div class="empty-ttl">${zt`Сообщений пока нет`}</div>
+                <div class="empty-sub">${zt`Вы можете быть первым`}</div>
             </div>`);
             return;
         }
@@ -604,7 +604,7 @@ ZaliMixin(ZaliInterface, class {
             const msg = item.msg;
             if (threadPostId && itemIndex > 0 && String(items[itemIndex - 1].msg.id || '') === threadPostId) {
                 // Пост от комментариев отделяет плашка; дата под ней — только если день другой.
-                rows.push(this.spaceThreadSepHTML('Комментарии'));
+                rows.push(this.spaceThreadSepHTML(zt('Комментарии')));
             }
             const isOut = this.isOutgoingMessage(msg);
             const isCall = msg.kind === 'call';
@@ -692,7 +692,7 @@ ZaliMixin(ZaliInterface, class {
                         ${senderLabelHtml}
                         <div class="notice-pill"${hoverTimeLabel ? ` title="${this.esc(hoverTimeLabel)}"` : ''}>
                             <span class="notice-icon" aria-hidden="true">${noticeType === 'transfer' ? '💸' : '🔐'}</span>
-                            <span class="notice-text">${this.renderMessageText(msg.text)}</span>
+                            <span class="notice-text">${this.renderMessageText(ZaliI18n.wire(msg.text))}</span>
                         </div>
                     </div>
                 </div>`);

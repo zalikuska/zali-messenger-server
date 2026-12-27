@@ -60,8 +60,8 @@ object MessageNotifier {
     private fun ensureChannel(context: Context) {
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
         if (manager.getNotificationChannel(CHANNEL_ID) != null) return
-        val channel = NotificationChannel(CHANNEL_ID, "Сообщения", NotificationManager.IMPORTANCE_HIGH)
-            .apply { description = "Новые сообщения Zali Messenger" }
+        val channel = NotificationChannel(CHANNEL_ID, L("Сообщения", "Messages"), NotificationManager.IMPORTANCE_HIGH)
+            .apply { description = L("Новые сообщения Zali Messenger", "New Zali Messenger messages") }
         manager.createNotificationChannel(channel)
     }
 
@@ -69,9 +69,9 @@ object MessageNotifier {
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
         if (manager.getNotificationChannel(QUIET_CHANNEL_ID) != null) return
         val channel = NotificationChannel(
-            QUIET_CHANNEL_ID, "Тихие (пока вы играете)", NotificationManager.IMPORTANCE_LOW
+            QUIET_CHANNEL_ID, L("Тихие (пока вы играете)", "Quiet (while you're gaming)"), NotificationManager.IMPORTANCE_LOW
         ).apply {
-            description = "Сообщения, уведомления о которых отложены до конца игры"
+            description = L("Сообщения, уведомления о которых отложены до конца игры", "Messages whose notifications are held until the game ends")
             setSound(null, null)
             enableVibration(false)
             setShowBadge(true)
@@ -131,7 +131,7 @@ object MessageNotifier {
                 }
             }
             .setContentTitle(sender.ifEmpty { "Zali Messenger" })
-            .setContentText("Новых сообщений: $count")
+            .setContentText(L("Новых сообщений: $count", "New messages: $count"))
             .setNumber(count)
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setCategory(NotificationCompat.CATEGORY_MESSAGE)
@@ -204,9 +204,9 @@ object MessageNotifier {
         }
         return when {
             trimmed.isNotEmpty() -> trimmed.take(180)
-            attachmentCount == 1 -> "Вложение"
-            attachmentCount > 1 -> "Вложения: $attachmentCount"
-            else -> "Новое сообщение"
+            attachmentCount == 1 -> L("Вложение", "Attachment")
+            attachmentCount > 1 -> L("Вложения: $attachmentCount", "Attachments: $attachmentCount")
+            else -> L("Новое сообщение", "New message")
         }
     }
 
@@ -311,7 +311,7 @@ object MessageNotifier {
             }
             .setContentTitle(title)
             .setContentText(bodyFor(text, attachmentCount))
-            .apply { if (count > 1) setSubText("Новых сообщений: $count") }
+            .apply { if (count > 1) setSubText(L("Новых сообщений: $count", "New messages: $count")) }
             .setNumber(count)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory(NotificationCompat.CATEGORY_MESSAGE)

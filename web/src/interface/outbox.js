@@ -30,7 +30,7 @@ ZaliMixin(ZaliInterface, class {
             localStorage.setItem(this.pendingOutboxStorageKey(), JSON.stringify(next));
         } catch (e) {
             this.trace(`savePendingOutbox localStorage failed reason=${e?.name || e?.message || e}`);
-            this.warnStorageFallback('pending_outbox', `Не удалось сохранить очередь отправки в localStorage: ${e?.name || e?.message || e}`);
+            this.warnStorageFallback('pending_outbox', zt`Не удалось сохранить очередь отправки в localStorage: ${e?.name || e?.message || e}`);
         }
         this.trace(`savePendingOutbox count=${next.length}`);
         this.saveInjectedPendingOutbox(next);
@@ -413,7 +413,7 @@ ZaliMixin(ZaliInterface, class {
 
         if (recovered > 0) {
             this.trace(`recoverOrphanSendingMessages recovered=${recovered}`);
-            this.addLogEntry({ type: 'WARN', msg: `Восстановлено зависших сообщений: ${recovered}`, ts: new Date().toLocaleTimeString() });
+            this.addLogEntry({ type: 'WARN', msg: zt`Восстановлено зависших сообщений: ${recovered}`, ts: new Date().toLocaleTimeString() });
             this.scheduleFlushPendingOutbox(150);
         }
     }
@@ -535,7 +535,7 @@ ZaliMixin(ZaliInterface, class {
                 this.trace(`flushPendingOutbox attachments lost clientId=${String(item.clientId || '').trim()} declared=${declaredAttachments.length}`);
                 this.markMessageStatus(item.clientId, 'error');
                 this.dropPendingOutbox(item.clientId);
-                this.addLogEntry({ type: 'ERROR', msg: 'Вложения сообщения утеряны после перезапуска, отправка отменена. Прикрепите файлы заново.', ts: new Date().toLocaleTimeString() });
+                this.addLogEntry({ type: 'ERROR', msg: zt('Вложения сообщения утеряны после перезапуска, отправка отменена. Прикрепите файлы заново.'), ts: new Date().toLocaleTimeString() });
                 continue;
             }
 

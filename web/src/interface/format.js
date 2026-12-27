@@ -33,8 +33,8 @@ function zaliEnsureFormatters() {
     try { zone = new Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { zone = ''; }
     if (zaliTimeFormat && zone === zaliFormatTimeZone) return;
     zaliFormatTimeZone = zone;
-    zaliTimeFormat = new Intl.DateTimeFormat('ru-RU', { hour: '2-digit', minute: '2-digit' });
-    zaliDayMonthFormat = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long' });
+    zaliTimeFormat = new Intl.DateTimeFormat(ZaliI18n.locale, { hour: '2-digit', minute: '2-digit' });
+    zaliDayMonthFormat = new Intl.DateTimeFormat(ZaliI18n.locale, { day: 'numeric', month: 'long' });
     zaliTimeMemo.clear();
     zaliDayMonthMemo.clear();
 }
@@ -82,12 +82,7 @@ ZaliMixin(ZaliInterface, class {
     }
 
     ruPlural(n, one, few, many) {
-        const abs = Math.abs(Math.trunc(Number(n) || 0));
-        const d10 = abs % 10;
-        const d100 = abs % 100;
-        if (d10 === 1 && d100 !== 11) return one;
-        if (d10 >= 2 && d10 <= 4 && (d100 < 12 || d100 > 14)) return few;
-        return many;
+        return ztPlural(Math.trunc(Number(n) || 0), [one, few, many]);
     }
 
     // Значение уходит в inline-`style`. Раньше `rgb\([^)]+\)` пропускал кавычки,
@@ -275,8 +270,8 @@ ZaliMixin(ZaliInterface, class {
             const now = new Date();
             const yesterday = new Date(now); yesterday.setDate(yesterday.getDate()-1);
             const day = zaliLocalDayIndex(messageDate);
-            if (day === zaliLocalDayIndex(now))       return 'Сегодня';
-            if (day === zaliLocalDayIndex(yesterday)) return 'Вчера';
+            if (day === zaliLocalDayIndex(now))       return zt('Сегодня');
+            if (day === zaliLocalDayIndex(yesterday)) return zt('Вчера');
             return zaliMemoFormat(zaliDayMonthMemo, day, () => zaliDayMonthFormat.format(messageDate));
         } catch(e) { return ''; }
     }

@@ -58,7 +58,7 @@ ZaliMixin(ZaliInterface, class {
         } catch (e) {
             if (this.S.spaceAdmin?.serverId === server.id) {
                 this.S.spaceAdmin.loading = false;
-                this.S.spaceAdmin.error = e?.message || 'Не удалось загрузить список';
+                this.S.spaceAdmin.error = e?.message || zt('Не удалось загрузить список');
                 this.renderSpaceAdmin();
             }
         }
@@ -113,17 +113,17 @@ ZaliMixin(ZaliInterface, class {
         const channel = server?.space?.kind === 'channel';
         return {
             channel,
-            title: channel ? 'Управление каналом' : 'Управление группой',
-            members: channel ? 'Подписчики' : 'Участники',
-            one: channel ? 'канал' : 'группа',
+            title: channel ? zt('Управление каналом') : zt('Управление группой'),
+            members: channel ? zt('Подписчики') : zt('Участники'),
+            one: channel ? zt('канал') : zt('группа'),
         };
     }
 
     spaceAdminSections(server) {
         const w = this.spaceAdminWords(server);
         return [
-            ['main', 'Основное'],
-            ['admins', 'Администраторы'],
+            ['main', zt('Основное')],
+            ['admins', zt('Администраторы')],
             ['members', w.members],
         ];
     }
@@ -149,9 +149,9 @@ ZaliMixin(ZaliInterface, class {
                     <h2 id="saTitle">${this.esc(w.title)}</h2>
                     <p>${this.esc(server.name || '')}</p>
                 </div>
-                <button class="server-modal-close" type="button" data-sa="close" aria-label="Закрыть">×</button>
+                <button class="server-modal-close" type="button" data-sa="close" aria-label="${zt`Закрыть`}">×</button>
             </header>
-            <nav class="sa-tabs" role="tablist" aria-label="Разделы управления">${tabs}</nav>
+            <nav class="sa-tabs" role="tablist" aria-label="${zt`Разделы управления`}">${tabs}</nav>
             <div class="sa-body">
                 ${state.error ? `<div class="sa-error" role="alert">${this.esc(state.error)}</div>` : ''}
                 ${this.spaceAdminSectionHTML(server, state.section)}
@@ -179,47 +179,47 @@ ZaliMixin(ZaliInterface, class {
         const isOwner = this.normalizeMemberRole(server.myRole || server.my_role || '') === 'owner';
         const handle = server.space?.handle || '';
         const swatches = ['#cbff00', '#3ddc97', '#38bdf8', '#818cf8', '#c084fc', '#f472b6', '#fb7185', '#fb923c', '#facc15', '#94a3b8']
-            .map(hex => `<button type="button" class="sm-swatch${state.draft.color === hex ? ' is-active' : ''}" data-sa="color" data-sa-id="${this.esc(hex)}" style="--sw:${this.esc(hex)}" aria-label="Цвет ${this.esc(hex)}"></button>`).join('');
+            .map(hex => `<button type="button" class="sm-swatch${state.draft.color === hex ? ' is-active' : ''}" data-sa="color" data-sa-id="${this.esc(hex)}" style="--sw:${this.esc(hex)}" aria-label="${zt`Цвет ${this.esc(hex)}`}"></button>`).join('');
         const address = handle
-            ? `<button type="button" class="sa-handle" data-sa="copy-link"><span>@${this.esc(handle)}</span><small>${state.copied ? 'Ссылка скопирована' : 'Нажмите, чтобы скопировать ссылку'}</small></button>`
-            : `<p class="sm-note">${w.channel ? 'Закрытый канал' : 'Закрытая группа'}: войти можно только по приглашению.</p>
-                <button type="button" class="btn-flat sa-invite" data-sa="invite">Пригласить</button>`;
+            ? `<button type="button" class="sa-handle" data-sa="copy-link"><span>@${this.esc(handle)}</span><small>${state.copied ? zt('Ссылка скопирована') : zt('Нажмите, чтобы скопировать ссылку')}</small></button>`
+            : `<p class="sm-note">${zt`${w.channel ? zt('Закрытый канал') : zt('Закрытая группа')}: войти можно только по приглашению.`}</p>
+                <button type="button" class="btn-flat sa-invite" data-sa="invite">${zt`Пригласить`}</button>`;
         return `
             <section class="sm-group">
-                <h3 class="sm-group-title">Оформление</h3>
+                <h3 class="sm-group-title">${zt`Оформление`}</h3>
                 <div class="sa-avatar-row">
                     <span class="sa-avatar-big" aria-hidden="true">${this.renderServerAvatarHTML(server, 'avatar-img')}</span>
                     <div class="sa-avatar-actions">
-                        <label class="btn-flat sa-file">Загрузить картинку<input type="file" accept="image/*" data-sa-file hidden></label>
-                        <button type="button" class="btn-flat" data-sa="avatar-remove">Убрать</button>
+                        <label class="btn-flat sa-file">${zt`Загрузить картинку`}<input type="file" accept="image/*" data-sa-file hidden></label>
+                        <button type="button" class="btn-flat" data-sa="avatar-remove">${zt`Убрать`}</button>
                     </div>
                 </div>
                 <label class="sm-field">
-                    <span>Название</span>
-                    <input class="settings-input" type="text" maxlength="64" data-sa-field="name" value="${this.esc(state.draft.name)}" placeholder="${w.channel ? 'Название канала' : 'Название группы'}">
+                    <span>${zt`Название`}</span>
+                    <input class="settings-input" type="text" maxlength="64" data-sa-field="name" value="${this.esc(state.draft.name)}" placeholder="${w.channel ? zt('Название канала') : zt('Название группы')}">
                 </label>
                 <label class="sm-field">
-                    <span>Описание</span>
-                    <textarea class="settings-textarea" rows="3" maxlength="240" data-sa-field="description" placeholder="${w.channel ? 'О чём этот канал' : 'О чём эта группа'}">${this.esc(state.draft.description)}</textarea>
+                    <span>${zt`Описание`}</span>
+                    <textarea class="settings-textarea" rows="3" maxlength="240" data-sa-field="description" placeholder="${w.channel ? zt('О чём этот канал') : zt('О чём эта группа')}">${this.esc(state.draft.description)}</textarea>
                 </label>
                 <div class="sm-field">
-                    <span>Цвет</span>
-                    <div class="sm-swatches" role="group" aria-label="Цвет">${swatches}</div>
+                    <span>${zt`Цвет`}</span>
+                    <div class="sm-swatches" role="group" aria-label="${zt`Цвет`}">${swatches}</div>
                 </div>
                 <div class="sa-savebar">
-                    <button type="button" class="auth-btn primary" data-sa="save" data-sa-save>${state.saving ? 'Сохранение…' : 'Сохранить'}</button>
+                    <button type="button" class="auth-btn primary" data-sa="save" data-sa-save>${state.saving ? zt('Сохранение…') : zt('Сохранить')}</button>
                 </div>
             </section>
             <section class="sm-group">
-                <h3 class="sm-group-title">Адрес</h3>
+                <h3 class="sm-group-title">${zt`Адрес`}</h3>
                 ${address}
             </section>
             <section class="sm-group sm-danger">
                 <div class="sm-danger-copy">
-                    <strong>${isOwner ? `Удалить ${w.one === 'канал' ? 'канал' : 'группу'}` : `Покинуть ${w.one === 'канал' ? 'канал' : 'группу'}`}</strong>
-                    <span>${isOwner ? 'Все сообщения и участники исчезнут без возможности восстановления.' : 'Вы перестанете быть администратором и выйдете.'}</span>
+                    <strong>${isOwner ? zt`Удалить ${w.one === zt('канал') ? zt('канал') : zt('группу')}` : zt`Покинуть ${w.one === zt('канал') ? zt('канал') : zt('группу')}`}</strong>
+                    <span>${isOwner ? zt('Все сообщения и участники исчезнут без возможности восстановления.') : zt('Вы перестанете быть администратором и выйдете.')}</span>
                 </div>
-                <button type="button" class="btn-flat server-delete-btn" data-sa="${isOwner ? 'delete' : 'leave'}">${isOwner ? 'Удалить' : 'Покинуть'}</button>
+                <button type="button" class="btn-flat server-delete-btn" data-sa="${isOwner ? 'delete' : 'leave'}">${isOwner ? zt('Удалить') : zt('Покинуть')}</button>
             </section>`;
     }
 
@@ -247,21 +247,21 @@ ZaliMixin(ZaliInterface, class {
         const isOwner = this.normalizeMemberRole(server.myRole || server.my_role || '') === 'owner';
         const staff = state.members.filter(m => this.spaceAdminRole(m) !== 'member');
         const note = w.channel
-            ? 'Администраторы публикуют посты и управляют каналом. Подписчики их не видят: посты выходят от имени канала.'
-            : 'Администраторы управляют группой: меняют оформление и убирают участников.';
+            ? zt('Администраторы публикуют посты и управляют каналом. Подписчики их не видят: посты выходят от имени канала.')
+            : zt('Администраторы управляют группой: меняют оформление и убирают участников.');
         const rows = staff.length
             ? staff.map(m => this.spaceAdminRowHTML(m, isOwner && this.spaceAdminRole(m) === 'admin'
-                ? `<button type="button" class="btn-flat" data-sa="demote" data-sa-id="${this.esc(m.username)}">Снять</button>` : '')).join('')
-            : '<div class="sa-empty">Список загружается…</div>';
+                ? `<button type="button" class="btn-flat" data-sa="demote" data-sa-id="${this.esc(m.username)}">${zt`Снять`}</button>` : '')).join('')
+            : `<div class="sa-empty">${zt`Список загружается…`}</div>`;
         const picker = isOwner ? `
             <section class="sm-group">
-                <h3 class="sm-group-title">Назначить администратора</h3>
-                <input class="settings-input" type="search" data-sa-field="filter" value="${this.esc(state.filter)}" placeholder="Найти среди ${this.esc(w.members.toLowerCase())}" autocomplete="off">
+                <h3 class="sm-group-title">${zt`Назначить администратора`}</h3>
+                <input class="settings-input" type="search" data-sa-field="filter" value="${this.esc(state.filter)}" placeholder="${zt`Найти среди ${this.esc(w.members.toLowerCase())}`}" autocomplete="off">
                 <div class="sa-list" data-sa-list>${this.spaceAdminListHTML('admins')}</div>
-            </section>` : `<p class="sm-note">Назначать и снимать администраторов может только владелец.</p>`;
+            </section>` : `<p class="sm-note">${zt`Назначать и снимать администраторов может только владелец.`}</p>`;
         return `
             <section class="sm-group">
-                <div class="sm-card-head"><h3 class="sm-group-title">Администраторы</h3><span class="sm-count">${staff.length}</span></div>
+                <div class="sm-card-head"><h3 class="sm-group-title">${zt`Администраторы`}</h3><span class="sm-count">${staff.length}</span></div>
                 <p class="sm-note">${this.esc(note)}</p>
                 <div class="sa-list">${rows}</div>
             </section>
@@ -276,7 +276,7 @@ ZaliMixin(ZaliInterface, class {
         return `
             <section class="sm-group">
                 <div class="sm-card-head"><h3 class="sm-group-title">${this.esc(w.members)}</h3><span class="sm-count">${state.members.length}</span></div>
-                <input class="settings-input" type="search" data-sa-field="filter" value="${this.esc(state.filter)}" placeholder="Поиск по имени" autocomplete="off">
+                <input class="settings-input" type="search" data-sa-field="filter" value="${this.esc(state.filter)}" placeholder="${zt`Поиск по имени`}" autocomplete="off">
                 <div class="sa-list" data-sa-list>${this.spaceAdminListHTML('members')}</div>
             </section>`;
     }
@@ -287,19 +287,19 @@ ZaliMixin(ZaliInterface, class {
         const server = this.spaceAdminServer();
         if (!state || !server) return '';
         const q = String(state.filter || '').trim().toLowerCase();
-        if (state.loading) return '<div class="sa-empty">Загрузка…</div>';
+        if (state.loading) return `<div class="sa-empty">${zt`Загрузка…`}</div>`;
         let list = state.members.filter(m => !q || String(m.username || '').toLowerCase().includes(q));
         if (section === 'admins') list = list.filter(m => this.spaceAdminRole(m) === 'member');
         if (!list.length) {
-            return `<div class="sa-empty">${q ? 'Никого не нашлось' : (section === 'admins' ? 'Все уже администраторы' : 'Пока никого')}</div>`;
+            return `<div class="sa-empty">${q ? zt('Никого не нашлось') : (section === 'admins' ? zt('Все уже администраторы') : zt('Пока никого'))}</div>`;
         }
         const me = String(this.myName() || '').toLowerCase();
         return list.slice(0, 200).map(m => {
             let action = '';
             if (section === 'admins') {
-                action = `<button type="button" class="btn-flat" data-sa="promote" data-sa-id="${this.esc(m.username)}">Назначить</button>`;
+                action = `<button type="button" class="btn-flat" data-sa="promote" data-sa-id="${this.esc(m.username)}">${zt`Назначить`}</button>`;
             } else if (String(m.username || '').toLowerCase() !== me && this.spaceAdminRole(m) !== 'owner') {
-                action = `<button type="button" class="server-member-remove" data-sa="remove" data-sa-id="${this.esc(m.username)}" title="Убрать" aria-label="Убрать ${this.esc(m.username)}">×</button>`;
+                action = `<button type="button" class="server-member-remove" data-sa="remove" data-sa-id="${this.esc(m.username)}" title="${zt`Убрать`}" aria-label="${zt`Убрать ${this.esc(m.username)}`}">×</button>`;
             }
             return this.spaceAdminRowHTML(m, action);
         }).join('');
@@ -307,9 +307,9 @@ ZaliMixin(ZaliInterface, class {
 
     spaceAdminRowHTML(member, actionHTML = '') {
         const role = this.spaceAdminRole(member);
-        const roleLabel = role === 'owner' ? 'Владелец' : role === 'admin' ? 'Администратор' : '';
+        const roleLabel = role === 'owner' ? zt('Владелец') : role === 'admin' ? zt('Администратор') : '';
         const joined = member.joinedAt ? (this.fmtDate(member.joinedAt) || '') : '';
-        const meta = [roleLabel, joined ? `вступил ${joined.toLowerCase()}` : ''].filter(Boolean).join(' · ');
+        const meta = [roleLabel, joined ? zt`вступил ${joined.toLowerCase()}` : ''].filter(Boolean).join(' · ');
         return `<div class="sa-row">
             ${this.presenceAvatarSlotHTML(member.username, `<span class="sm-member-ava" aria-hidden="true">${this.esc(String(member.username || '?').trim().charAt(0).toUpperCase() || '?')}</span>`)}
             <div class="sa-row-info">
@@ -383,12 +383,12 @@ ZaliMixin(ZaliInterface, class {
                     color: state.draft.color,
                 }),
             });
-            if (!res.ok) throw new Error(await this.responseErrorText(res, 'Не удалось сохранить'));
+            if (!res.ok) throw new Error(await this.responseErrorText(res, zt('Не удалось сохранить')));
             await this.loadServers({ silent: true });
             this.scheduleServerAssetRefresh();
         } catch (e) {
             state.saving = false;
-            return this.spaceAdminFail(e, 'Не удалось сохранить');
+            return this.spaceAdminFail(e, zt('Не удалось сохранить'));
         }
         if (this.S.spaceAdmin) {
             this.S.spaceAdmin.saving = false;
@@ -405,7 +405,7 @@ ZaliMixin(ZaliInterface, class {
             this.scheduleServerAssetRefresh();
             this.renderSpaceAdmin();
         } catch (e) {
-            this.spaceAdminFail(e, 'Не удалось загрузить картинку');
+            this.spaceAdminFail(e, zt('Не удалось загрузить картинку'));
         }
     }
 
@@ -414,13 +414,13 @@ ZaliMixin(ZaliInterface, class {
         if (!server) return;
         try {
             const res = await this.apiFetch(this.apiRoutes.servers.assets(server.id, 'avatar'), { method: 'DELETE' });
-            if (!res.ok && res.status !== 204) throw new Error(await this.responseErrorText(res, 'Не удалось убрать картинку'));
+            if (!res.ok && res.status !== 204) throw new Error(await this.responseErrorText(res, zt('Не удалось убрать картинку')));
             this.clearServerAssetCache(server.id, 'avatar');
             await this.loadServers({ silent: true });
             this.scheduleServerAssetRefresh();
             this.renderSpaceAdmin();
         } catch (e) {
-            this.spaceAdminFail(e, 'Не удалось убрать картинку');
+            this.spaceAdminFail(e, zt('Не удалось убрать картинку'));
         }
     }
 
@@ -444,10 +444,10 @@ ZaliMixin(ZaliInterface, class {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ username, role }),
             });
-            if (!res.ok) throw new Error(await this.responseErrorText(res, 'Не удалось изменить роль'));
+            if (!res.ok) throw new Error(await this.responseErrorText(res, zt('Не удалось изменить роль')));
             await this.spaceAdminReloadMembers();
         } catch (e) {
-            this.spaceAdminFail(e, 'Не удалось изменить роль');
+            this.spaceAdminFail(e, zt('Не удалось изменить роль'));
         }
     }
 
@@ -457,36 +457,36 @@ ZaliMixin(ZaliInterface, class {
         if (!state || !server || !username) return;
         const w = this.spaceAdminWords(server);
         const ok = await this.confirmAction({
-            title: `Убрать ${username}?`,
-            message: `${username} перестанет получать сообщения ${w.channel ? 'канала' : 'группы'}. Вернуться можно по ссылке.`,
-            confirmLabel: 'Убрать',
+            title: zt`Убрать ${username}?`,
+            message: zt`${username} перестанет получать сообщения ${w.channel ? zt('канала') : zt('группы')}. Вернуться можно по ссылке.`,
+            confirmLabel: zt('Убрать'),
         });
         if (!ok) return;
         try {
             const res = await this.apiFetch(this.apiRoutes.servers.member(state.serverId, username), { method: 'DELETE' });
-            if (!res.ok && res.status !== 204) throw new Error(await this.responseErrorText(res, 'Не удалось убрать'));
+            if (!res.ok && res.status !== 204) throw new Error(await this.responseErrorText(res, zt('Не удалось убрать')));
             await this.spaceAdminReloadMembers();
         } catch (e) {
-            this.spaceAdminFail(e, 'Не удалось убрать');
+            this.spaceAdminFail(e, zt('Не удалось убрать'));
         }
     }
 
     async spaceAdminDelete(server) {
         const w = this.spaceAdminWords(server);
         const ok = await this.confirmAction({
-            title: `Удалить ${w.channel ? 'канал' : 'группу'}?`,
-            message: `«${server.name}» будет удалён${w.channel ? '' : 'а'} вместе со всеми сообщениями. Это нельзя отменить.`,
-            confirmLabel: 'Удалить',
+            title: zt`Удалить ${w.channel ? zt('канал') : zt('группу')}?`,
+            message: zt`«${server.name}» будет удалён${w.channel ? '' : zt('а')} вместе со всеми сообщениями. Это нельзя отменить.`,
+            confirmLabel: zt('Удалить'),
         });
         if (!ok) return;
         this._leavingSpaceId = server.id;
         try {
             const res = await this.apiFetch(this.apiRoutes.servers.byId(server.id), { method: 'DELETE' });
-            if (!res.ok && res.status !== 204) throw new Error(await this.responseErrorText(res, 'Не удалось удалить'));
+            if (!res.ok && res.status !== 204) throw new Error(await this.responseErrorText(res, zt('Не удалось удалить')));
             this.closeSpaceAdmin();
             await this.loadServers({ silent: true });
         } catch (e) {
-            this.spaceAdminFail(e, 'Не удалось удалить');
+            this.spaceAdminFail(e, zt('Не удалось удалить'));
         } finally {
             this._leavingSpaceId = '';
         }
@@ -495,16 +495,16 @@ ZaliMixin(ZaliInterface, class {
     async spaceAdminLeave(server) {
         const w = this.spaceAdminWords(server);
         const ok = await this.confirmAction({
-            title: `Покинуть ${w.channel ? 'канал' : 'группу'}?`,
-            message: `Вы выйдете из «${server.name}».`,
-            confirmLabel: 'Покинуть',
+            title: zt`Покинуть ${w.channel ? zt('канал') : zt('группу')}?`,
+            message: zt`Вы выйдете из «${server.name}».`,
+            confirmLabel: zt('Покинуть'),
         });
         if (!ok) return;
         try {
             await this.leaveServerMembership(server);
             this.closeSpaceAdmin();
         } catch (e) {
-            this.spaceAdminFail(e, 'Не удалось выйти');
+            this.spaceAdminFail(e, zt('Не удалось выйти'));
         }
     }
 });

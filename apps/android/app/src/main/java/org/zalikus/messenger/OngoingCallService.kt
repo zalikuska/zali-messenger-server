@@ -163,8 +163,8 @@ class OngoingCallService : Service() {
         val manager = getSystemService(NotificationManager::class.java)
         if (manager != null && manager.getNotificationChannel(CHANNEL_ID) == null) {
             manager.createNotificationChannel(
-                NotificationChannel(CHANNEL_ID, "Идущий звонок", NotificationManager.IMPORTANCE_LOW).apply {
-                    description = "Держит звонок, пока приложение свёрнуто или экран выключен"
+                NotificationChannel(CHANNEL_ID, L("Идущий звонок", "Ongoing call"), NotificationManager.IMPORTANCE_LOW).apply {
+                    description = L("Держит звонок, пока приложение свёрнуто или экран выключен", "Keeps the call going while the app is in the background or the screen is off")
                     setShowBadge(false)
                 }
             )
@@ -177,8 +177,8 @@ class OngoingCallService : Service() {
         }
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.mipmap.ic_launcher)
-            .setContentTitle("Идёт звонок")
-            .setContentText("Нажмите, чтобы вернуться")
+            .setContentTitle(L("Идёт звонок", "Call in progress"))
+            .setContentText(L("Нажмите, чтобы вернуться", "Tap to return"))
             .setContentIntent(content)
             .setOngoing(true)
             .setCategory(NotificationCompat.CATEGORY_CALL)

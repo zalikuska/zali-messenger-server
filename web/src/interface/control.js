@@ -30,10 +30,10 @@ ZaliMixin(ZaliInterface, class {
             logout: '',
             chats: '',
             open: '{chat} | {server, channel}',
-            messages: '{chat | server+channel, limit=20} — по умолчанию открытый разговор',
+            messages: zt('{chat | server+channel, limit=20} — по умолчанию открытый разговор'),
             send: '{text, chat? | server+channel?}',
             view: '{name: chat|settings|hub|coin}',
-            welcome: '— открыть приветствие нового аккаунта',
+            welcome: zt('— открыть приветствие нового аккаунта'),
             'contact.add': '{user}',
             'server.create': '{name}',
             'channel.create': '{server, name, kind: text|voice}',
@@ -42,18 +42,18 @@ ZaliMixin(ZaliInterface, class {
             'voice.accept': '{video?}',
             'voice.reject': '',
             'voice.leave': '',
-            'voice.mute': '{on?} — без on переключает',
+            'voice.mute': zt('{on?} — без on переключает'),
             'voice.deafen': '{on?}',
             'voice.camera': '{on, device?}',
             'voice.state': '',
             devices: '',
             'screen.sources': '{thumbs?: false, thumbWidth?: 320}',
-            'screen.start': '{source: id | номер | часть названия, kind?: display|window, height?, fps?, audio?}',
+            'screen.start': zt('{source: id | номер | часть названия, kind?: display|window, height?, fps?, audio?}'),
             'screen.stop': '',
             logs: '{n=60, kind: voice|journal}',
             api: '{method, path, body?}',
-            eval: '{code} — тело async-функции, this = интерфейс',
-            wait: '{code, timeout=10000} — ждёт истинного результата выражения',
+            eval: zt('{code} — тело async-функции, this = интерфейс'),
+            wait: zt('{code, timeout=10000} — ждёт истинного результата выражения'),
         };
     }
 
@@ -202,8 +202,8 @@ ZaliMixin(ZaliInterface, class {
         const ok = await this.executeAuth(register ? 'register' : 'login', name, pass, { logAttempt: false, silent: true });
         if (!ok) {
             throw new Error(this.S.auth?.error || (register
-                ? `не удалось войти как ${name}: логин занят с другим паролем или сервер недоступен`
-                : `не удалось войти как ${name}: неверный пароль или сервер недоступен`));
+                ? zt`не удалось войти как ${name}: логин занят с другим паролем или сервер недоступен`
+                : zt`не удалось войти как ${name}: неверный пароль или сервер недоступен`));
         }
         return this.controlState();
     }
@@ -505,9 +505,9 @@ ZaliMixin(ZaliInterface, class {
             if (!url) return;
             try {
                 await navigator.clipboard.writeText(url);
-                this._controlNote = 'Скопировано';
+                this._controlNote = zt('Скопировано');
             } catch (e) {
-                this._controlNote = 'Не удалось скопировать — выделите строку вручную';
+                this._controlNote = zt('Не удалось скопировать — выделите строку вручную');
             }
             this.applyControlStatus();
         });
@@ -549,16 +549,16 @@ ZaliMixin(ZaliInterface, class {
         const text = document.getElementById('controlSettingsStatus');
         if (!text) return;
         if (this._controlError) {
-            text.textContent = `Ошибка: ${this._controlError}`;
+            text.textContent = zt`Ошибка: ${this._controlError}`;
         } else if (!st) {
-            text.textContent = 'Проверяю…';
+            text.textContent = zt('Проверяю…');
         } else if (!st.enabled) {
-            text.textContent = 'Выключено: приложение не принимает команды.';
+            text.textContent = zt('Выключено: приложение не принимает команды.');
         } else if (!st.running) {
-            text.textContent = 'Включено, но вход не запущен — см. журнал приложения.';
+            text.textContent = zt('Включено, но вход не запущен — см. журнал приложения.');
         } else {
             const note = this._controlNote ? `${this._controlNote}. ` : '';
-            text.textContent = `${note}Работает на 127.0.0.1:${st.port}. Подключение: python3 scripts/zali_ctl.py pair '<строка>'. «Новый токен» сразу отключает все прежние подключения.`;
+            text.textContent = zt`${note}Работает на 127.0.0.1:${st.port}. Подключение: python3 scripts/zali_ctl.py pair '<строка>'. «Новый токен» сразу отключает все прежние подключения.`;
         }
     }
 

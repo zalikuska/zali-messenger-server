@@ -34,8 +34,8 @@ function ZaliMixin(target, part) {
         }
     };
 
-    copyMembers(part.prototype, target.prototype, 'метод', new Set(['constructor']));
-    copyMembers(part, target, 'статик', STATIC_SKIP);
+    copyMembers(part.prototype, target.prototype, zt('метод'), new Set(['constructor']));
+    copyMembers(part, target, zt('статик'), STATIC_SKIP);
 }
 
 window.ZaliMixin = ZaliMixin;

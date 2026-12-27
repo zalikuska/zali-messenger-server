@@ -67,7 +67,7 @@ ZaliMixin(ZaliInterface, class {
             const files = Array.from(e.dataTransfer.files || []);
             const file = files.find(f => /\.zali$/i.test(f.name)) || files[0];
             if (!file) return;
-            if (files.length > 1) this.setAddonsStatus('Брошено несколько файлов — ставлю первый .zali; остальные ставьте по одному.');
+            if (files.length > 1) this.setAddonsStatus(zt('Брошено несколько файлов — ставлю первый .zali; остальные ставьте по одному.'));
             this.installAddonFromFile(file);
         });
     }
@@ -98,7 +98,7 @@ ZaliMixin(ZaliInterface, class {
         try {
             await this.launchAddon(id);
         } catch (error) {
-            this.setAddonsStatus(`Не удалось открыть аддон: ${error?.message || error}`, 'error');
+            this.setAddonsStatus(zt`Не удалось открыть аддон: ${error?.message || error}`, 'error');
             // Строка состояния живёт во вкладке «Аддоны»: с главной ошибку не видно.
             if (this._hubTab !== 'addons') this.setHubTab('addons');
         } finally {
@@ -219,13 +219,13 @@ ZaliMixin(ZaliInterface, class {
             installBtn.disabled = !!this._addonInstallBusy;
         }
         if (!available) {
-            this.setHTMLIfChanged(list, '<p class="hub-addons-empty">Аддоны недоступны в этой версии приложения.</p>');
+            this.setHTMLIfChanged(list, `<p class="hub-addons-empty">${zt`Аддоны недоступны в этой версии приложения.`}</p>`);
             return;
         }
         if (this._addonsError) {
             this.setHTMLIfChanged(list, `<div class="hub-addons-note is-error">
-                <span>Не удалось открыть хранилище аддонов: ${this.esc(this._addonsError)}</span>
-                <button class="btn-flat" type="button" data-addon-action="retry">Повторить</button>
+                <span>${zt`Не удалось открыть хранилище аддонов: ${this.esc(this._addonsError)}`}</span>
+                <button class="btn-flat" type="button" data-addon-action="retry">${zt`Повторить`}</button>
             </div>`);
             return;
         }
@@ -233,7 +233,7 @@ ZaliMixin(ZaliInterface, class {
         if (!items.length) {
             // Пока список читается из хранилища — тишина, а не «ничего нет» (гайдлайны §4).
             this.setHTMLIfChanged(list, this._addonsLoading ? ''
-                : '<p class="hub-addons-empty">Пока ничего не установлено. Выберите аддон в магазине ниже или установите файл .zali.</p>');
+                : `<p class="hub-addons-empty">${zt`Пока ничего не установлено. Выберите аддон в магазине ниже или установите файл .zali.`}</p>`);
             return;
         }
         const F = window.ZaliAddonFormat;
@@ -250,17 +250,17 @@ ZaliMixin(ZaliInterface, class {
                     <div class="hub-component-top">
                         <strong>${this.esc(m.name)}</strong>
                         <span class="hub-component-version">${this.esc(m.version)}</span>
-                        ${fresh ? '<span class="hub-addon-flag is-new">Новый</span>' : ''}
-                        ${elevated ? '<span class="hub-addon-flag is-elevated">Повышенные права</span>' : ''}
-                        ${meta.signature?.state === 'official' ? '<span class="hub-addon-flag is-official">Официальный</span>' : meta.signature?.state === 'self' ? `<span class="hub-addon-flag is-self" title="Самоподпись: автор @${this.esc(meta.signature.owner || '')}">Автор @${this.esc(meta.signature.owner || '')}</span>` : ''}
-                        ${running ? (instance.recorder ? '<span class="hub-addon-flag is-recording">Идёт запись</span>' : '<span class="hub-addon-flag is-running">Работает</span>') : ''}
+                        ${fresh ? `<span class="hub-addon-flag is-new">${zt`Новый`}</span>` : ''}
+                        ${elevated ? `<span class="hub-addon-flag is-elevated">${zt`Повышенные права`}</span>` : ''}
+                        ${meta.signature?.state === 'official' ? `<span class="hub-addon-flag is-official">${zt`Официальный`}</span>` : meta.signature?.state === 'self' ? `<span class="hub-addon-flag is-self" title="${zt`Самоподпись: автор @${this.esc(meta.signature.owner || '')}`}">${zt`Автор @${this.esc(meta.signature.owner || '')}`}</span>` : ''}
+                        ${running ? (instance.recorder ? `<span class="hub-addon-flag is-recording">${zt`Идёт запись`}</span>` : `<span class="hub-addon-flag is-running">${zt`Работает`}</span>`) : ''}
                     </div>
-                    <p>${this.esc(m.description || 'Без описания')}</p>
+                    <p>${this.esc(m.description || zt('Без описания'))}</p>
                 </div>
                 <div class="hub-addon-actions">
-                    <button class="btn-flat" type="button" data-addon-action="open"${launching ? ' disabled aria-busy="true"' : ''}>${launching ? 'Запуск…' : running ? 'Развернуть' : 'Открыть'}</button>
-                    ${running ? '<button class="btn-flat" type="button" data-addon-action="stop">Остановить</button>' : ''}
-                    <button class="hub-addon-more" type="button" data-addon-action="details" title="Об аддоне" aria-label="Об аддоне «${this.esc(m.name)}»">
+                    <button class="btn-flat" type="button" data-addon-action="open"${launching ? ' disabled aria-busy="true"' : ''}>${launching ? zt('Запуск…') : running ? zt('Развернуть') : zt('Открыть')}</button>
+                    ${running ? `<button class="btn-flat" type="button" data-addon-action="stop">${zt`Остановить`}</button>` : ''}
+                    <button class="hub-addon-more" type="button" data-addon-action="details" title="${zt`Об аддоне`}" aria-label="${zt`Об аддоне «${this.esc(m.name)}»`}">
                         <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="4.5" cy="10" r="1.6"/><circle cx="10" cy="10" r="1.6"/><circle cx="15.5" cy="10" r="1.6"/></svg>
                     </button>
                 </div>
@@ -281,14 +281,14 @@ ZaliMixin(ZaliInterface, class {
         this.setAddonsStatus('');
         if (!this.addonsAvailable()) return;
         if (Number(file?.size || 0) > F.LIMITS.fileBytes) {
-            this.setAddonsStatus('Файл не подошёл: аддон больше 32 МБ.', 'error');
+            this.setAddonsStatus(zt('Файл не подошёл: аддон больше 32 МБ.'), 'error');
             return;
         }
         let info;
         try {
             info = await this.addonInspect(new Uint8Array(await file.arrayBuffer()));
         } catch (error) {
-            this.setAddonsStatus(`Файл не подошёл: ${error?.message || error}`, 'error');
+            this.setAddonsStatus(zt`Файл не подошёл: ${error?.message || error}`, 'error');
             return;
         }
         const m = info.manifest;
@@ -304,13 +304,13 @@ ZaliMixin(ZaliInterface, class {
         if (registry?.registered && registry.owner !== this.myName()) {
             const byOwner = signed && info.signature.owner === registry.owner && info.signature.kind === registry.kind;
             if (!byOwner) {
-                const text = `id «${m.id}» закреплён за @${registry.owner}, а этот файл не подписан им. Выберите другой id в manifest.json — или попросите владельца подписать файл.`;
+                const text = zt`id «${m.id}» закреплён за @${registry.owner}, а этот файл не подписан им. Выберите другой id в manifest.json — или попросите владельца подписать файл.`;
                 this.setAddonsStatus(text, 'error');
                 await this.confirmAction({
-                    title: 'Этот id занят',
+                    title: zt('Этот id занят'),
                     message: text,
-                    confirmLabel: 'Понятно',
-                    cancelLabel: 'Закрыть',
+                    confirmLabel: zt('Понятно'),
+                    cancelLabel: zt('Закрыть'),
                     danger: false,
                 });
                 return;
@@ -321,7 +321,7 @@ ZaliMixin(ZaliInterface, class {
 
         this._addonInstallBusy = true;
         this.renderHubAddons();
-        this.setAddonsStatus(existing ? `Обновляем «${m.name}»…` : `Устанавливаем «${m.name}»…`);
+        this.setAddonsStatus(existing ? zt`Обновляем «${m.name}»…` : zt`Устанавливаем «${m.name}»…`);
         try {
             if (this.addonInstances().has(m.id)) this.stopAddon(m.id);
             const meta = await this.addonInstallMeta(info, existing);
@@ -331,9 +331,9 @@ ZaliMixin(ZaliInterface, class {
             this._addonJustInstalled = existing ? null : m.id;
             this._addonScrollToNew = !existing;
             await this.refreshAddonsList();
-            this.setAddonsStatus(existing ? `«${m.name}» обновлён до ${m.version}.` : `«${m.name}» установлен — откройте его кнопкой «Открыть».`, 'success');
+            this.setAddonsStatus(existing ? zt`«${m.name}» обновлён до ${m.version}.` : zt`«${m.name}» установлен — откройте его кнопкой «Открыть».`, 'success');
         } catch (error) {
-            this.setAddonsStatus(`Не удалось установить «${m.name}»: ${error?.message || error}`, 'error');
+            this.setAddonsStatus(zt`Не удалось установить «${m.name}»: ${error?.message || error}`, 'error');
         } finally {
             this._addonInstallBusy = false;
             this.renderHubAddons();
@@ -373,17 +373,13 @@ ZaliMixin(ZaliInterface, class {
 
     addonSizeLabel(bytes) {
         const n = Number(bytes || 0);
-        if (n >= 1024 * 1024) return `${(n / (1024 * 1024)).toFixed(1).replace('.', ',')} МБ`;
-        if (n >= 1024) return `${Math.max(1, Math.round(n / 1024))} КБ`;
-        return `${n} Б`;
+        if (n >= 1024 * 1024) return zt`${(n / (1024 * 1024)).toFixed(1).replace('.', ',')} МБ`;
+        if (n >= 1024) return zt`${Math.max(1, Math.round(n / 1024))} КБ`;
+        return zt`${n} Б`;
     }
 
     addonFilesWord(n) {
-        const last = n % 10;
-        const tens = n % 100;
-        if (tens >= 11 && tens <= 14) return 'файлов';
-        if (last === 1) return 'файл';
-        return last >= 2 && last <= 4 ? 'файла' : 'файлов';
+        return ztPlural(n, ['файл', 'файла', 'файлов']); // i18n-wire
     }
 
     addonFingerprintLabel(sha256) {
@@ -397,11 +393,11 @@ ZaliMixin(ZaliInterface, class {
         const row = (permission) => {
             const info = F.permissionInfo(permission);
             const hosts = permission === 'network' && manifest.network.length
-                ? `<span class="addon-perm-hosts">Сайты: ${this.esc(manifest.network.join(', '))}</span>`
+                ? `<span class="addon-perm-hosts">${zt`Сайты:`} ${this.esc(manifest.network.join(', '))}</span>`
                 : '';
             const isNew = newSet && newSet.has(permission);
             return `<li class="addon-perm${unsupported.includes(permission) ? ' is-unsupported' : ''}">
-                <strong>${this.esc(info?.title || permission)}${isNew ? ' <em class="addon-perm-new">новое</em>' : ''}</strong>
+                <strong>${this.esc(info?.title || permission)}${isNew ? ` <em class="addon-perm-new">${zt`новое`}</em>` : ''}</strong>
                 <span>${this.esc(info?.description || '')}</span>
                 ${hosts}
             </li>`;
@@ -410,14 +406,14 @@ ZaliMixin(ZaliInterface, class {
         const elevated = manifest.permissions.filter(p => F.isElevated(p));
         let html = '';
         if (!normal.length && !elevated.length) {
-            html += '<p class="addon-perm-none">Только свой интерфейс и свои настройки — без файлов, сети и микрофона.</p>';
+            html += `<p class="addon-perm-none">${zt`Только свой интерфейс и свои настройки — без файлов, сети и микрофона.`}</p>`;
         }
         if (normal.length) html += `<ul class="addon-perm-list">${normal.map(row).join('')}</ul>`;
         if (elevated.length) {
             html += `<div class="addon-perm-elevated">
-                <h3>Повышенные права</h3>
+                <h3>${zt`Повышенные права`}</h3>
                 <ul class="addon-perm-list">${elevated.map(row).join('')}</ul>
-                <p>Система попросит подтвердить их при установке и при каждом запуске. Давайте их только аддонам, автору которых доверяете.</p>
+                <p>${zt`Система попросит подтвердить их при установке и при каждом запуске. Давайте их только аддонам, автору которых доверяете.`}</p>
             </div>`;
         }
         return html;
@@ -430,26 +426,26 @@ ZaliMixin(ZaliInterface, class {
         const row = (tone, title, text) => `<div class="addon-sign is-${this.esc(tone)}" role="note">
             <strong>${this.esc(title)}</strong>${text ? `<span>${text}</span>` : ''}</div>`;
         if (s.state === 'official') {
-            return row('official', 'Официальный аддон ZaliMessenger', `Подписан сертификатом разработчиков. Автор ${owner}.`);
+            return row('official', zt('Официальный аддон ZaliMessenger'), zt`Подписан сертификатом разработчиков. Автор ${owner}.`);
         }
         if (s.state === 'self') {
-            let note = 'Приложение за него не ручается: с ZaliCoin он работает с предупреждением.';
+            let note = zt('Приложение за него не ручается: с ZaliCoin он работает с предупреждением.');
             if (registry && registry.registered && (registry.owner !== s.owner || registry.kind !== 'self')) {
-                note = `<b>В реестре сервера автор другой — @${this.esc(registry.owner)}. Не доверяйте этому файлу.</b>`;
+                note = `<b>${zt`В реестре сервера автор другой — @${this.esc(registry.owner)}. Не доверяйте этому файлу.`}</b>`;
             } else if (registry && !registry.registered) {
-                note = 'Автора нет в реестре этого сервера — переводы недоступны.';
+                note = zt('Автора нет в реестре этого сервера — переводы недоступны.');
             }
-            return row('self', `Самоподпись · автор ${owner}`, note);
+            return row('self', zt`Самоподпись · автор ${owner}`, note);
         }
         if (s.state === 'unverified') {
-            return row('warn', 'Подпись не проверена', `${this.esc(s.reason || 'Нет ключа проверки')}. Аддон не сможет принимать ZaliCoin.`);
+            return row('warn', zt('Подпись не проверена'), zt`${this.esc(s.reason || zt('Нет ключа проверки'))}. Аддон не сможет принимать ZaliCoin.`);
         }
         if (s.state === 'invalid') {
-            return row('bad', 'Подпись недействительна', `${this.esc(s.reason || 'Файл повреждён')}. Не ставьте файл, если не знаете, откуда он.`);
+            return row('bad', zt('Подпись недействительна'), zt`${this.esc(s.reason || zt('Файл повреждён'))}. Не ставьте файл, если не знаете, откуда он.`);
         }
-        return row('none', 'Без подписи', signing
-            ? 'После подписи аддон закрепится за вашим аккаунтом и сможет принимать ZaliCoin и пользоваться облаком.'
-            : 'Не может принимать ZaliCoin и пользоваться облаком ZaliMessenger.');
+        return row('none', zt('Без подписи'), signing
+            ? zt('После подписи аддон закрепится за вашим аккаунтом и сможет принимать ZaliCoin и пользоваться облаком.')
+            : zt('Не может принимать ZaliCoin и пользоваться облаком ZaliMessenger.'));
     }
 
     showAddonInstallDialog(info, existing, unsupported, registry = null) {
@@ -458,7 +454,7 @@ ZaliMixin(ZaliInterface, class {
         const oldPermissions = new Set(existing?.manifest?.permissions || []);
         const newSet = existing ? new Set(m.permissions.filter(p => !oldPermissions.has(p))) : null;
         const sub = [
-            existing ? `Обновление ${existing.manifest.version} → ${m.version}` : `Версия ${m.version}`,
+            existing ? zt`Обновление ${existing.manifest.version} → ${m.version}` : zt`Версия ${m.version}`,
             m.author,
             this.addonSizeLabel(info.size),
         ].filter(Boolean).join(' · ');
@@ -467,28 +463,28 @@ ZaliMixin(ZaliInterface, class {
         const signedState = info.signature?.state;
         const cloudNeedsSignature = m.permissions.includes('cloud') && signedState !== 'self' && signedState !== 'official';
         const blocked = unsupported.length
-            ? `<p class="addon-dialog-error" role="alert">Здесь нельзя выдать: ${this.esc(unsupported.map(p => F.permissionInfo(p)?.title || p).join(', '))}. ${unsupported.some(p => F.isElevated(p)) ? 'Такие аддоны работают в приложении для macOS и Windows.' : ''}</p>`
+            ? `<p class="addon-dialog-error" role="alert">${zt`Здесь нельзя выдать:`} ${this.esc(unsupported.map(p => F.permissionInfo(p)?.title || p).join(', '))}. ${unsupported.some(p => F.isElevated(p)) ? zt('Такие аддоны работают в приложении для macOS и Windows.') : ''}</p>`
             : '';
         const html = `
             <div class="addon-dialog-head">
                 ${this.addonIconHtml({ manifest: m, iconDataUrl: this.addonIconDataUrl(info) })}
                 <div>
-                    <h2 id="addonDialogTitle">${existing ? 'Обновить' : 'Установить'} «${this.esc(m.name)}»?</h2>
+                    <h2 id="addonDialogTitle">${existing ? zt('Обновить') : zt('Установить')} «${this.esc(m.name)}»?</h2>
                     <p class="addon-dialog-sub">${this.esc(sub)}</p>
                 </div>
             </div>
             ${m.description ? `<p class="addon-dialog-desc">${this.esc(m.description)}</p>` : ''}
-            <section class="addon-dialog-perms" aria-label="Что сможет аддон">
-                <h3>Что сможет аддон</h3>
+            <section class="addon-dialog-perms" aria-label="${zt`Что сможет аддон`}">
+                <h3>${zt`Что сможет аддон`}</h3>
                 ${this.addonPermissionsHtml(m, { newSet, unsupported })}
             </section>
             ${blocked}
-            ${cloudNeedsSignature ? '<p class="addon-dialog-error" role="alert">Аддон просит облако ZaliMessenger, но не подписан: облако ему откроется только после подписи автора.</p>' : ''}
+            ${cloudNeedsSignature ? `<p class="addon-dialog-error" role="alert">${zt`Аддон просит облако ZaliMessenger, но не подписан: облако ему откроется только после подписи автора.`}</p>` : ''}
             ${this.addonSignatureHtml(info.signature, registry)}
-            <p class="addon-dialog-fp">Отпечаток SHA-256: <code>${this.esc(this.addonFingerprintLabel(info.sha256))}</code></p>
+            <p class="addon-dialog-fp">${zt`Отпечаток SHA-256:`} <code>${this.esc(this.addonFingerprintLabel(info.sha256))}</code></p>
             <div class="coin-transfer-actions">
-                <button class="btn-flat" type="button" data-dialog-action="cancel">Отмена</button>
-                <button class="auth-btn primary" type="button" data-dialog-action="ok"${unsupported.length ? ' disabled' : ''}>${existing ? 'Обновить' : 'Установить'}</button>
+                <button class="btn-flat" type="button" data-dialog-action="cancel">${zt`Отмена`}</button>
+                <button class="auth-btn primary" type="button" data-dialog-action="ok"${unsupported.length ? ' disabled' : ''}>${existing ? zt('Обновить') : zt('Установить')}</button>
             </div>`;
         return this.openAddonDialog(html).then(action => action === 'ok');
     }
@@ -521,19 +517,19 @@ ZaliMixin(ZaliInterface, class {
             } catch (error) { /* нет связи — строка просто не показывается */ }
         }
         const cloudLine = cloud
-            ? `Облако ZaliMessenger: занято ${this.addonSizeLabel(Number(cloud.bytes) || 0)} из ${this.addonSizeLabel(Number(cloud.quota) || 0)} у всех пользователей аддона; ваши данные — ${this.addonSizeLabel(Number(cloud.mine) || 0)}`
+            ? zt`Облако ZaliMessenger: занято ${this.addonSizeLabel(Number(cloud.bytes) || 0)} из ${this.addonSizeLabel(Number(cloud.quota) || 0)} у всех пользователей аддона; ваши данные — ${this.addonSizeLabel(Number(cloud.mine) || 0)}`
             : '';
         // Журнал чтения: автор не может собирать данные незаметно.
         const reads = Number(audit?.reads) || 0;
         const listings = Number(audit?.listings) || 0;
         const auditLine = audit && (reads || listings)
-            ? `Автор аддона читал ваши данные: ${reads} раз(а), просматривал список данных: ${listings} раз(а)${audit.lastAt ? `; последний раз ${new Date(Number(audit.lastAt) * 1000).toLocaleString('ru-RU')}` : ''}`
-            : (audit ? 'Автор аддона ваши данные пока не читал' : '');
+            ? zt`Автор аддона читал ваши данные: ${reads} раз(а), просматривал список данных: ${listings} раз(а)${audit.lastAt ? zt`; последний раз ${new Date(Number(audit.lastAt) * 1000).toLocaleString(ZaliI18n.locale)}` : ''}`
+            : (audit ? zt('Автор аддона ваши данные пока не читал') : '');
         const dataLine = usage
-            ? (usage.files ? `Данные аддона: ${this.addonSizeLabel(usage.bytes)} (${usage.files} ${this.addonFilesWord(usage.files)})` : 'Данных аддон пока не сохранил')
+            ? (usage.files ? zt`Данные аддона: ${this.addonSizeLabel(usage.bytes)} (${usage.files} ${this.addonFilesWord(usage.files)})` : zt('Данных аддон пока не сохранил'))
             : '';
-        const sub = [`Версия ${m.version}`, m.author, this.addonSizeLabel(meta.size)].filter(Boolean).join(' · ');
-        const installed = meta.updatedAt ? new Date(meta.updatedAt).toLocaleDateString('ru-RU') : '';
+        const sub = [zt`Версия ${m.version}`, m.author, this.addonSizeLabel(meta.size)].filter(Boolean).join(' · ');
+        const installed = meta.updatedAt ? new Date(meta.updatedAt).toLocaleDateString(ZaliI18n.locale) : '';
         const html = `
             <div class="addon-dialog-head">
                 ${this.addonIconHtml(meta)}
@@ -543,42 +539,42 @@ ZaliMixin(ZaliInterface, class {
                 </div>
             </div>
             ${m.description ? `<p class="addon-dialog-desc">${this.esc(m.description)}</p>` : ''}
-            <section class="addon-dialog-perms" aria-label="Разрешения">
-                <h3>Разрешения</h3>
+            <section class="addon-dialog-perms" aria-label="${zt`Разрешения`}">
+                <h3>${zt`Разрешения`}</h3>
                 ${this.addonPermissionsHtml(m)}
             </section>
             ${meta.signature ? this.addonSignatureHtml(meta.signature, null) : ''}
-            <p class="addon-dialog-fp">Отпечаток SHA-256: <code>${this.esc(this.addonFingerprintLabel(meta.sha256))}</code>${installed ? `<br>Установлен: ${this.esc(installed)}` : ''}${dataLine ? `<br>${this.esc(dataLine)}` : ''}${cloudLine ? `<br>${this.esc(cloudLine)}` : ''}${auditLine ? `<br>${this.esc(auditLine)}` : ''}</p>
+            <p class="addon-dialog-fp">${zt`Отпечаток SHA-256:`} <code>${this.esc(this.addonFingerprintLabel(meta.sha256))}</code>${installed ? `<br>${zt`Установлен: ${this.esc(installed)}`}` : ''}${dataLine ? `<br>${this.esc(dataLine)}` : ''}${cloudLine ? `<br>${this.esc(cloudLine)}` : ''}${auditLine ? `<br>${this.esc(auditLine)}` : ''}</p>
             <div class="coin-transfer-actions addon-dialog-actions">
                 <span class="addon-dialog-danger-group">
-                    <button class="btn-flat addon-dialog-danger" type="button" data-dialog-action="remove">Удалить аддон</button>
-                    ${usage?.files ? '<button class="btn-flat" type="button" data-dialog-action="clear">Очистить данные</button>' : ''}
-                    ${cloud?.keys ? '<button class="btn-flat" type="button" data-dialog-action="clear-cloud">Удалить мои данные из облака</button>' : ''}
+                    <button class="btn-flat addon-dialog-danger" type="button" data-dialog-action="remove">${zt`Удалить аддон`}</button>
+                    ${usage?.files ? `<button class="btn-flat" type="button" data-dialog-action="clear">${zt`Очистить данные`}</button>` : ''}
+                    ${cloud?.keys ? `<button class="btn-flat" type="button" data-dialog-action="clear-cloud">${zt`Удалить мои данные из облака`}</button>` : ''}
                 </span>
-                <button class="auth-btn primary" type="button" data-dialog-action="cancel">Закрыть</button>
+                <button class="auth-btn primary" type="button" data-dialog-action="cancel">${zt`Закрыть`}</button>
             </div>`;
         const action = await this.openAddonDialog(html);
         if (action === 'clear-cloud') {
             const sure = await this.confirmAction({
-                title: `Удалить ваши данные «${m.name}» из облака?`,
-                message: 'Всё, что аддон сохранил о вас на серверах ZaliMessenger, будет стёрто — на всех устройствах и у автора аддона. Данные других пользователей и общая область не затрагиваются. Сам аддон останется установленным.',
-                confirmLabel: 'Удалить мои данные',
+                title: zt`Удалить ваши данные «${m.name}» из облака?`,
+                message: zt('Всё, что аддон сохранил о вас на серверах ZaliMessenger, будет стёрто — на всех устройствах и у автора аддона. Данные других пользователей и общая область не затрагиваются. Сам аддон останется установленным.'),
+                confirmLabel: zt('Удалить мои данные'),
             });
             if (!sure) return;
             try {
                 const res = await this.apiFetch(`/api/addons/${encodeURIComponent(meta.id)}/cloud`, { method: 'DELETE', interactive: true });
-                if (!res.ok) throw new Error(`сервер ответил ${res.status}`);
-                this.setAddonsStatus(`Ваши данные «${m.name}» удалены из облака.`, 'success');
+                if (!res.ok) throw new Error(zt`сервер ответил ${res.status}`);
+                this.setAddonsStatus(zt`Ваши данные «${m.name}» удалены из облака.`, 'success');
             } catch (error) {
-                this.setAddonsStatus(`Не удалось удалить данные «${m.name}» из облака: ${error?.message || error}`, 'error');
+                this.setAddonsStatus(zt`Не удалось удалить данные «${m.name}» из облака: ${error?.message || error}`, 'error');
             }
             return;
         }
         if (action === 'clear') {
             const sure = await this.confirmAction({
-                title: `Очистить данные «${m.name}»?`,
-                message: 'Настройки и кеш аддона будут стёрты с этого устройства. Сам аддон останется установленным.',
-                confirmLabel: 'Очистить',
+                title: zt`Очистить данные «${m.name}»?`,
+                message: zt('Настройки и кеш аддона будут стёрты с этого устройства. Сам аддон останется установленным.'),
+                confirmLabel: zt('Очистить'),
             });
             if (!sure) return;
             try {
@@ -586,17 +582,17 @@ ZaliMixin(ZaliInterface, class {
                 const wasRunning = this.addonInstances().has(meta.id);
                 if (wasRunning) this.stopAddon(meta.id);
                 for (const entry of usage.entries) await this.addonDataDelete(meta.id, entry.path);
-                this.setAddonsStatus(`Данные «${m.name}» очищены${wasRunning ? '; аддон остановлен — откройте его заново' : ''}.`, 'success');
+                this.setAddonsStatus(zt`Данные «${m.name}» очищены${wasRunning ? zt('; аддон остановлен — откройте его заново') : ''}.`, 'success');
             } catch (error) {
-                this.setAddonsStatus(`Не удалось очистить данные «${m.name}»: ${error?.message || error}`, 'error');
+                this.setAddonsStatus(zt`Не удалось очистить данные «${m.name}»: ${error?.message || error}`, 'error');
             }
             return;
         }
         if (action !== 'remove') return;
         const confirmed = await this.confirmAction({
-            title: `Удалить «${m.name}»?`,
-            message: 'Аддон и всё, что он сохранил, будут удалены с этого устройства.',
-            confirmLabel: 'Удалить аддон',
+            title: zt`Удалить «${m.name}»?`,
+            message: zt('Аддон и всё, что он сохранил, будут удалены с этого устройства.'),
+            confirmLabel: zt('Удалить аддон'),
         });
         if (!confirmed) return;
         try {
@@ -604,9 +600,9 @@ ZaliMixin(ZaliInterface, class {
             await this.addonStoreRemove(meta.id);
             this.addonReportEvent?.(meta.id, 'remove', m.version, meta.signature?.state);
             await this.refreshAddonsList();
-            this.setAddonsStatus(`«${m.name}» удалён.`, 'success');
+            this.setAddonsStatus(zt`«${m.name}» удалён.`, 'success');
         } catch (error) {
-            this.setAddonsStatus(`Не удалось удалить «${m.name}»: ${error?.message || error}`, 'error');
+            this.setAddonsStatus(zt`Не удалось удалить «${m.name}»: ${error?.message || error}`, 'error');
         }
     }
 

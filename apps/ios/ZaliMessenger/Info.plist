@@ -39,14 +39,14 @@
     <key>CADisableMinimumFrameDurationOnPhone</key>
     <true/>
     <key>NSCameraUsageDescription</key>
-    <string>Камера нужна для видеозвонков и отправки медиа в Zali Messenger.</string>
+    <string>Zali Messenger uses the camera for video calls and sending media.</string>
     <key>NSMicrophoneUsageDescription</key>
-    <string>Микрофон нужен для голосовых и видеозвонков в Zali Messenger.</string>
+    <string>Zali Messenger uses the microphone for voice and video calls.</string>
     <key>NSPhotoLibraryUsageDescription</key>
-    <string>Доступ к фото нужен для отправки изображений и установки аватара.</string>
+    <string>Photo access is needed to send images and set your avatar.</string>
     <key>NSLocationWhenInUseUsageDescription</key>
-    <string>Геопозиция нужна, чтобы показать вас на вкладке «Карта» и делиться ею с выбранными кругами — она шифруется.</string>
+    <string>Your location is used to show you on the Map tab and to share it, encrypted, with the circles you choose.</string>
     <key>NSLocalNetworkUsageDescription</key>
-    <string>Нужен доступ к сети для подключения к серверу Zali Messenger.</string>
+    <string>Network access is needed to connect to the Zali Messenger server.</string>
 </dict>
 </plist>

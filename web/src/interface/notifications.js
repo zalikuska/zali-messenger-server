@@ -248,7 +248,7 @@ ZaliMixin(ZaliInterface, class {
     }
 
     contactFollowLabel(relation) {
-        return relation?.isFollowing ? 'Не отслеживать' : 'Отслеживать';
+        return relation?.isFollowing ? zt('Не отслеживать') : zt('Отслеживать');
     }
 
     contactFollowIcon(relation) {
@@ -256,10 +256,10 @@ ZaliMixin(ZaliInterface, class {
     }
 
     contactFriendLabel(relation) {
-        if (relation?.isFriend) return 'Вы друзья';
-        if (relation?.friendRequest?.direction === 'outgoing') return 'Заявка отправлена';
-        if (relation?.friendRequest?.direction === 'incoming') return 'Принять заявку в друзья';
-        return 'Попроситься в друзья';
+        if (relation?.isFriend) return zt('Вы друзья');
+        if (relation?.friendRequest?.direction === 'outgoing') return zt('Заявка отправлена');
+        if (relation?.friendRequest?.direction === 'incoming') return zt('Принять заявку в друзья');
+        return zt('Попроситься в друзья');
     }
 
     // Пишет relation в уже открытое меню, но трогает DOM только там, где
@@ -317,18 +317,18 @@ ZaliMixin(ZaliInterface, class {
         menu.setAttribute('role', 'menu');
         menu.tabIndex = -1;
         menu.innerHTML = hasAudio ? `
-            <div class="peer-context-menu-volume-head" style="padding:8px 12px 0"><span>Экран: ${this.esc(name)}</span></div>
+            <div class="peer-context-menu-volume-head" style="padding:8px 12px 0"><span>${zt`Экран: ${this.esc(name)}`}</span></div>
             <button type="button" class="peer-context-menu-item" role="menuitem" data-action="mute">
-                ${this.voiceIcon(muted ? 'headphones' : 'headphones-off')}<span>${muted ? 'Включить звук экрана' : 'Выключить звук экрана'}</span>
+                ${this.voiceIcon(muted ? 'headphones' : 'headphones-off')}<span>${muted ? zt('Включить звук экрана') : zt('Выключить звук экрана')}</span>
             </button>
             <div class="peer-context-menu-volume">
-                <div class="peer-context-menu-volume-head"><span>Громкость</span><strong id="screenVolumeValue">${percent}%</strong></div>
+                <div class="peer-context-menu-volume-head"><span>${zt`Громкость`}</span><strong id="screenVolumeValue">${percent}%</strong></div>
                 <input type="range" min="0" max="100" step="5" value="${percent}" id="screenVolumeRange" data-unit="%" data-default="100"
-                       class="peer-context-menu-range" aria-label="Громкость звука демонстрации">
+                       class="peer-context-menu-range" aria-label="${zt`Громкость звука демонстрации`}">
             </div>
         ` : `
-            <div class="peer-context-menu-volume-head" style="padding:8px 12px 0"><span>Экран: ${this.esc(name)}</span></div>
-            <div class="peer-context-menu-item" role="note" style="opacity:.7;cursor:default">${this.voiceIcon('headphones-off')}<span>Без звука: собеседник не передаёт звук экрана</span></div>
+            <div class="peer-context-menu-volume-head" style="padding:8px 12px 0"><span>${zt`Экран: ${this.esc(name)}`}</span></div>
+            <div class="peer-context-menu-item" role="note" style="opacity:.7;cursor:default">${this.voiceIcon('headphones-off')}<span>${zt`Без звука: собеседник не передаёт звук экрана`}</span></div>
         `;
         document.body.appendChild(menu);
         const width = menu.offsetWidth;
@@ -394,11 +394,11 @@ ZaliMixin(ZaliInterface, class {
         menu.tabIndex = -1;
         menu.innerHTML = `
             <div class="peer-context-menu-volume">
-                <div class="peer-context-menu-volume-head"><span>${this.esc(title)}: снаружи</span><strong id="zoneValue">${pct}%</strong></div>
+                <div class="peer-context-menu-volume-head"><span>${zt`${this.esc(title)}: снаружи`}</span><strong id="zoneValue">${pct}%</strong></div>
                 <input type="range" min="0" max="100" step="5" value="${Number(pct)}" id="zoneRange" data-unit="%" data-default="${Number(z === '' ? 30 : 0)}"
-                       class="peer-context-menu-range" aria-label="Громкость «${this.esc(title)}» для тех, кто снаружи">
+                       class="peer-context-menu-range" aria-label="${zt`Громкость «${this.esc(title)}» для тех, кто снаружи`}">
             </div>
-            ${canJoin ? `<button type="button" class="peer-context-menu-item" role="menuitem" data-zone-join>${z ? 'Перейти в подканал' : 'Перейти в основной канал'}</button>` : ''}`;
+            ${canJoin ? `<button type="button" class="peer-context-menu-item" role="menuitem" data-zone-join>${z ? zt('Перейти в подканал') : zt('Перейти в основной канал')}</button>` : ''}`;
         document.body.appendChild(menu);
         const width = menu.offsetWidth;
         const height = menu.offsetHeight;
@@ -469,23 +469,23 @@ ZaliMixin(ZaliInterface, class {
         const inCall = !!this.voice?.roomId;
         const selfCallItems = (isSelf && fromVoice) ? `${inCall ? `
             <button type="button" class="peer-context-menu-item" role="menuitem" data-action="self-mute">
-                ${this.voiceIcon(this.voice.muted ? 'mic-off' : 'mic')}<span>${this.voice.muted ? 'Включить микрофон' : 'Выключить микрофон'}</span>
+                ${this.voiceIcon(this.voice.muted ? 'mic-off' : 'mic')}<span>${this.voice.muted ? zt('Включить микрофон') : zt('Выключить микрофон')}</span>
             </button>
             <button type="button" class="peer-context-menu-item" role="menuitem" data-action="self-deafen">
-                ${this.voiceIcon(this.voice.deafened ? 'headphones' : 'headphones-off')}<span>${this.voice.deafened ? 'Включить звук' : 'Выключить звук'}</span>
+                ${this.voiceIcon(this.voice.deafened ? 'headphones' : 'headphones-off')}<span>${this.voice.deafened ? zt('Включить звук') : zt('Выключить звук')}</span>
             </button>` : ''}
             <button type="button" class="peer-context-menu-item" role="menuitem" data-action="self-profile">
-                ${this.uiIcon('user')}<span>Мой профиль</span>
+                ${this.uiIcon('user')}<span>${zt`Мой профиль`}</span>
             </button>` : '';
         const chatItem = isSelf ? '' : `
             <button type="button" class="peer-context-menu-item" role="menuitem" data-action="open-chat">
-                ${this.uiIcon('chat')}<span>Открыть чат</span>
+                ${this.uiIcon('chat')}<span>${zt`Открыть чат`}</span>
             </button>`;
         // Без профилей первая группа меню (профиль, подписка, дружба) пропадает
         // целиком вместе со своим разделителем.
         const profileItems = !this.profilesEnabled() ? '' : `
             <button type="button" class="peer-context-menu-item" role="menuitem" data-action="profile">
-                ${this.uiIcon('user')}<span>Открыть профиль</span>
+                ${this.uiIcon('user')}<span>${zt`Открыть профиль`}</span>
             </button>
             ${isSelf ? '' : `
             <button type="button" class="peer-context-menu-item" role="menuitem" data-action="follow">
@@ -499,38 +499,38 @@ ZaliMixin(ZaliInterface, class {
         // случайного человека из голосового канала.
         const pinItem = (isSelf || fromVoice) ? '' : `
             <button type="button" class="peer-context-menu-item" role="menuitem" data-action="pin">
-                ${this.uiIcon(pinned ? 'pin-off' : 'pin')}<span>${pinned ? 'Открепить' : 'Закрепить'}</span>
+                ${this.uiIcon(pinned ? 'pin-off' : 'pin')}<span>${pinned ? zt('Открепить') : zt('Закрепить')}</span>
             </button>`;
         // Ключи переписки потеряны (сброс пароля, новое устройство) — попросить их у
         // собеседника; запрос дождётся, пока он появится в сети (history_recovery.js).
         const recovery = this.historyRecoveryStatus?.(name);
         const recoveryItem = (isSelf || fromVoice || !this.S.session?.token || this.S.session?.guest) ? '' : `
             <button type="button" class="peer-context-menu-item" role="menuitem" data-action="recover-history">
-                ${this.uiIcon('history')}<span>${recovery?.status === 'pending' ? 'Восстановление: ждём собеседника' : 'Восстановить переписку'}</span>
+                ${this.uiIcon('history')}<span>${recovery?.status === 'pending' ? zt('Восстановление: ждём собеседника') : zt('Восстановить переписку')}</span>
             </button>`;
         // Заглушать уведомления от самого себя нечего — пункта у своей строки нет.
         const muteItem = isSelf ? '' : `
             <button type="button" class="peer-context-menu-item" role="menuitem" data-action="mute">
-                ${this.uiIcon(muted ? 'bell' : 'bell-off')}<span>${muted ? 'Включить уведомления' : 'Заглушить уведомления'}</span>
+                ${this.uiIcon(muted ? 'bell' : 'bell-off')}<span>${muted ? zt('Включить уведомления') : zt('Заглушить уведомления')}</span>
             </button>`;
         const blocked = this.isUserBlocked(name);
         const localItems = isSelf ? '' : `
             <button type="button" class="peer-context-menu-item" role="menuitem" data-action="nickname">
-                ${this.uiIcon('user')}<span>${this.localNickname(name) ? 'Изменить имя для себя' : 'Имя только для меня'}</span>
+                ${this.uiIcon('user')}<span>${this.localNickname(name) ? zt('Изменить имя для себя') : zt('Имя только для меня')}</span>
             </button>
             <button type="button" class="peer-context-menu-item${blocked ? '' : ' is-danger'}" role="menuitem" data-action="block">
-                ${this.uiIcon(blocked ? 'user-plus' : 'bell-off')}<span>${blocked ? 'Разблокировать' : 'Заблокировать'}</span>
+                ${this.uiIcon(blocked ? 'user-plus' : 'bell-off')}<span>${blocked ? zt('Разблокировать') : zt('Заблокировать')}</span>
             </button>`;
         menu.innerHTML = `${selfCallItems}${chatItem}${profileItems}${pinItem}${recoveryItem}${muteItem}${localItems}
             ${(fromVoice && isSelf) ? '' : `<div class="peer-context-menu-volume">
-                <div class="peer-context-menu-volume-head"><span>Громкость</span><strong id="contactVolumeValue">${percent}%</strong></div>
+                <div class="peer-context-menu-volume-head"><span>${zt`Громкость`}</span><strong id="contactVolumeValue">${percent}%</strong></div>
                 <input type="range" min="0" max="200" step="5" value="${percent}" id="contactVolumeRange" data-unit="%" data-default="100"
-                       class="peer-context-menu-range" aria-label="Громкость собеседника">
+                       class="peer-context-menu-range" aria-label="${zt`Громкость собеседника`}">
             </div>`}
             ${(isSelf || fromVoice) ? '' : `
             <div class="peer-context-menu-sep" aria-hidden="true"></div>
             <button type="button" class="peer-context-menu-item is-danger" role="menuitem" data-action="remove">
-                ${this.uiIcon('trash')}<span>Удалить из контактов</span>
+                ${this.uiIcon('trash')}<span>${zt`Удалить из контактов`}</span>
             </button>`}
         `;
         if (!isSelf && this.profilesEnabled()) this.applyContactRelationToMenu(menu, relation);
@@ -982,7 +982,7 @@ ZaliMixin(ZaliInterface, class {
         // Заблокированный: ни счётчика, ни тоста, ни звука.
         if (this.isUserBlocked(from)) return;
         // Карточка ZaliCoin — в уведомлении по-человечески, без служебного id.
-        text = this.coinCardSummary(text) || text;
+        text = this.coinCardSummary(text) || ZaliI18n.wire(text);
         const isChannel = !!(serverId && channelId);
         const muteKey = isChannel ? `${serverId}:${channelId}` : String(peer || '').trim();
         if (!muteKey) return;
@@ -1097,11 +1097,11 @@ ZaliMixin(ZaliInterface, class {
     // and the same precedence on macOS): message text wins, then an attachment count,
     // then a generic fallback.
     notificationBodyFor(text, attachmentCount = 0) {
-        const trimmed = String(text || '').trim();
+        const trimmed = ZaliI18n.wire(String(text || '').trim());
         if (trimmed) return Array.from(trimmed).slice(0, 180).join('');
-        if (attachmentCount === 1) return 'Вложение';
-        if (attachmentCount > 1) return `Вложения: ${attachmentCount}`;
-        return 'Новое сообщение';
+        if (attachmentCount === 1) return zt('Вложение');
+        if (attachmentCount > 1) return zt`Вложения: ${attachmentCount}`;
+        return zt('Новое сообщение');
     }
 
     // Browser/PWA only. postNativeMessage(SHOW_NOTIFICATION) above returns false
@@ -1126,10 +1126,10 @@ ZaliMixin(ZaliInterface, class {
         const from = String(sender || '').trim();
         if (!from) return;
         const isChannel = !!(serverId && channelId);
-        const title = spaceTitle || (isChannel ? `${from} в канале` : from);
+        const title = spaceTitle || (isChannel ? zt`${from} в канале` : from);
         const preview = this.notificationBodyFor(text, attachmentCount);
         const options = {
-            body: count > 1 ? `Новых сообщений: ${count} · ${preview}` : preview,
+            body: count > 1 ? zt`Новых сообщений: ${count} · ${preview}` : preview,
             icon: './icon-192.png',
             badge: './icon-192.png',
             tag: isChannel ? `zali:${serverId}:${channelId}` : `zali:dm:${from}`,
@@ -1169,13 +1169,23 @@ ZaliMixin(ZaliInterface, class {
         }
     }
 
-    // Total unread count across DMs and server channels — feeds the Windows
-    // taskbar overlay badge (see syncTaskbarBadge). Mirrors the per-surface sums
-    // already used by renderHub()/renderServers() for their own badges.
+    // Непрочитанное, которое видит человек: у строк чатов и каналов и в суммах (значок приложения,
+    // «Чаты»/«Сервера», лента серверов, плитка хаба). У заглушённой переписки его нет вовсе — ни
+    // кружка, ни выделения строки. S.unread / S.channelUnread считают как раньше: сняли мут —
+    // число появилось. Ключ — как в S.mutedChats: собеседник или `<сервер>:<канал>`.
+    audibleUnread(map, key) {
+        return (this.S.mutedChats || {})[key] ? 0 : Number(map?.[key] || 0);
+    }
+
+    dmUnreadTotal() {
+        const map = this.S.unread || {};
+        return Object.keys(map).reduce((sum, key) => sum + this.audibleUnread(map, key), 0);
+    }
+
+    // Общее непрочитанное (личка + каналы) для значка приложения, без заглушённых.
     computeTotalUnreadCount() {
-        const dmTotal = Object.values(this.S.unread || {}).reduce((sum, value) => sum + Number(value || 0), 0);
-        const channelTotal = Object.values(this.S.channelUnread || {}).reduce((sum, value) => sum + Number(value || 0), 0);
-        return dmTotal + channelTotal;
+        const { spaces, servers } = this.spaceUnreadSplit();
+        return this.dmUnreadTotal() + spaces + servers;
     }
 
     syncTaskbarBadge() {

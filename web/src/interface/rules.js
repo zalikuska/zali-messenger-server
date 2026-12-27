@@ -2,13 +2,14 @@
 // Часть класса ZaliInterface (см. web/src/interface.js).
 //
 // Текст — docs/legal/RULES.md, единственный источник: bundle_web.py кладёт его в
-// window.ZALI_RULES_MD. Создать аккаунт можно только с отмеченным согласием
+// window.ZALI_RULES_MD, а перевод RULES.en.md — в ZALI_RULES_MD_EN. Создать аккаунт можно только с отмеченным согласием
 // (проверка в submitAuth). Проверка клиентская: сервер о правилах не знает.
 // Вход в существующий аккаунт согласия не требует.
 ZaliMixin(ZaliInterface, class {
 
     rulesMarkdown() {
-        return typeof window.ZALI_RULES_MD === 'string' ? window.ZALI_RULES_MD : '';
+        const text = ZaliI18n.lang === 'en' ? window.ZALI_RULES_MD_EN : window.ZALI_RULES_MD;
+        return typeof text === 'string' ? text : '';
     }
 
     rulesAccepted() {
@@ -99,11 +100,11 @@ ZaliMixin(ZaliInterface, class {
         const overlay = document.createElement('div');
         overlay.className = 'rules-dialog';
         overlay.innerHTML = `
-            <div class="rules-dialog-box" role="dialog" aria-modal="true" aria-label="Правила сообщества">
+            <div class="rules-dialog-box" role="dialog" aria-modal="true" aria-label="${zt`Правила сообщества`}">
                 <div class="rules-dialog-body" tabindex="0"></div>
                 <div class="rules-dialog-actions">
-                    <button class="auth-link rules-dialog-close" type="button">Закрыть</button>
-                    <button class="auth-btn primary rules-dialog-accept" type="button">Принимаю</button>
+                    <button class="auth-link rules-dialog-close" type="button">${zt`Закрыть`}</button>
+                    <button class="auth-btn primary rules-dialog-accept" type="button">${zt`Принимаю`}</button>
                 </div>
             </div>`;
         const body = overlay.querySelector('.rules-dialog-body');
@@ -112,7 +113,7 @@ ZaliMixin(ZaliInterface, class {
             body.appendChild(this.renderRulesMarkdown(md));
         } else {
             const p = document.createElement('p');
-            p.textContent = 'Текст правил не встроен в эту сборку.';
+            p.textContent = zt('Текст правил не встроен в эту сборку.');
             body.appendChild(p);
         }
         const closeBtn = overlay.querySelector('.rules-dialog-close');
@@ -151,7 +152,7 @@ ZaliMixin(ZaliInterface, class {
     }
 
     rulesRequiredMessage() {
-        return 'Чтобы создать аккаунт, примите Правила сообщества';
+        return zt('Чтобы создать аккаунт, примите Правила сообщества');
     }
 
     bindAuthRulesEvents() {

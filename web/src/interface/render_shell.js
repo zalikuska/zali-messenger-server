@@ -37,7 +37,7 @@ ZaliMixin(ZaliInterface, class {
         if (list.length === 0) {
             // contacts-empty-art — иллюстрация «найти → добавить → написать»
             // (оформление «Фокус»); при пустом поиске она не к месту.
-            this.commitListHTML(el, 'contacts', `<div class="contacts-empty">${q ? '' : '<div class="contacts-empty-art" aria-hidden="true"></div>'}<span>${q ? 'Ничего не найдено' : 'Добавьте первый контакт'}</span>${q ? '' : this.emptyActionsHTML('contacts')}</div>`);
+            this.commitListHTML(el, 'contacts', `<div class="contacts-empty">${q ? '' : '<div class="contacts-empty-art" aria-hidden="true"></div>'}<span>${q ? zt('Ничего не найдено') : zt('Добавьте первый контакт')}</span>${q ? '' : this.emptyActionsHTML('contacts')}</div>`);
             return;
         }
 
@@ -47,12 +47,12 @@ ZaliMixin(ZaliInterface, class {
             this.initChat(contact);
             const msgs = this.S.chats[contact];
             const last = msgs[msgs.length-1];
-            let preview = '<span style="color:var(--text3);font-style:italic;font-size:10px">Начните диалог...</span>';
+            let preview = `<span style="color:var(--text3);font-style:italic;font-size:10px">${zt`Начните диалог...`}</span>`;
             if (last) {
-                const who = last.sender === this.myName() ? 'Вы: ' : '';
+                const who = last.sender === this.myName() ? zt('Вы: ') : '';
                 preview = who + this.esc(this.messageSummary(last));
             }
-            const cnt = this.S.unread[contact] || 0;
+            const cnt = this.audibleUnread(this.S.unread, contact);
             const badge = cnt > 0 ? `<div class="badge">${cnt > 99 ? '99+' : cnt}</div>` : '';
             const active = contact === this.S.current && !this.inSpaceView() ? 'active' : '';
             const muted = this.isPeerMuted(contact);
@@ -68,7 +68,7 @@ ZaliMixin(ZaliInterface, class {
                 preview = `<span class="contact-game"><span class="game-activity-text">${this.esc(this.gameActivityLabel(game))}</span></span>`;
             }
             if (this.isUserBlocked(contact)) {
-                preview = '<span class="contact-blocked">Заблокирован</span>';
+                preview = `<span class="contact-blocked">${zt`Заблокирован`}</span>`;
             }
             const shownName = this.contactDisplayName(contact);
             const gameBadge = game
@@ -87,8 +87,8 @@ ZaliMixin(ZaliInterface, class {
                     ${timeLabel ? `<span class="contact-time">${this.esc(timeLabel)}</span>` : ''}
                     ${badge}
                     ${muted ? this.contactMuteIndicatorHTML() : ''}
-                    <button class="contact-more" type="button" data-contact-more="${this.esc(contact)}" title="Действия с контактом" aria-label="${this.esc(`Действия с контактом ${contact}`)}" aria-haspopup="menu">${this.uiIcon('more')}</button>
-                    <button class="contact-remove" type="button" data-remove-contact="${this.esc(contact)}" title="Удалить контакт">×</button>
+                    <button class="contact-more" type="button" data-contact-more="${this.esc(contact)}" title="${zt`Действия с контактом`}" aria-label="${this.esc(zt`Действия с контактом ${contact}`)}" aria-haspopup="menu">${this.uiIcon('more')}</button>
+                    <button class="contact-remove" type="button" data-remove-contact="${this.esc(contact)}" title="${zt`Удалить контакт`}">×</button>
                 </div>
             </div>`;
         });
@@ -100,15 +100,15 @@ ZaliMixin(ZaliInterface, class {
         if (!timestamp) return '';
         // fmtDate() answers «Сегодня» exactly when the row wants a time.
         const day = this.fmtDate(timestamp);
-        return day === 'Сегодня' ? this.fmtTime(timestamp) : day;
+        return day === zt('Сегодня') ? this.fmtTime(timestamp) : day;
     }
 
     contactPinBadgeHTML() {
-        return `<span class="contact-pin-badge" title="Закреплён" aria-label="Закреплён">${this.uiIcon('pin')}</span>`;
+        return `<span class="contact-pin-badge" title="${zt`Закреплён`}" aria-label="${zt`Закреплён`}">${this.uiIcon('pin')}</span>`;
     }
 
     contactMuteIndicatorHTML() {
-        return `<span class="contact-mute-indicator" title="Уведомления отключены" aria-label="Уведомления отключены">${this.uiIcon('bell-off')}</span>`;
+        return `<span class="contact-mute-indicator" title="${zt`Уведомления отключены`}" aria-label="${zt`Уведомления отключены`}">${this.uiIcon('bell-off')}</span>`;
     }
 
     /**
@@ -133,13 +133,13 @@ ZaliMixin(ZaliInterface, class {
         ].filter(Boolean).join(' · ');
         // «↶» — стрелка, развёрнутая назад: обратно к выбору сервера (лента
         // встаёт на место шапки, mobile_server_bar.js).
-        this.setHTMLIfChanged(box, `<button type="button" class="m-server-card-back" data-server-bar="picker" aria-label="Выбрать другой сервер"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 14 4 9l5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        this.setHTMLIfChanged(box, `<button type="button" class="m-server-card-back" data-server-bar="picker" aria-label="${zt`Выбрать другой сервер`}"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 14 4 9l5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
             ${this.renderServerAvatarHTML(server, 'm-server-card-ava')}
             <span class="m-server-card-copy">
-                <strong>${this.esc(server.name || 'Сервер')}</strong>
+                <strong>${this.esc(server.name || zt('Сервер'))}</strong>
                 <span>${this.esc(meta)}</span>
             </span>
-            <button type="button" class="m-server-card-menu" data-server-menu="${this.esc(server.id)}" aria-label="${this.esc(`Меню сервера ${server.name || ''}`)}" aria-haspopup="menu">${this.uiIcon('more')}</button>`);
+            <button type="button" class="m-server-card-menu" data-server-menu="${this.esc(server.id)}" aria-label="${this.esc(zt`Меню сервера ${server.name || ''}`)}" aria-haspopup="menu">${this.uiIcon('more')}</button>`);
         if (box.hidden) box.hidden = false;
         this.syncMobileServerBar?.();
     }
@@ -510,13 +510,13 @@ ZaliMixin(ZaliInterface, class {
     emptyActionsHTML(kind) {
         if (kind === 'servers') {
             return '<div class="empty-actions">'
-                + '<button class="auth-btn primary" type="button" data-empty-action="server-create">Создать сервер</button>'
-                + '<button class="btn-flat" type="button" data-empty-action="server-join">Войти по коду</button>'
+                + `<button class="auth-btn primary" type="button" data-empty-action="server-create">${zt`Создать сервер`}</button>`
+                + `<button class="btn-flat" type="button" data-empty-action="server-join">${zt`Войти по коду`}</button>`
                 + '</div>';
         }
         if (kind === 'contacts') {
             return '<div class="empty-actions">'
-                + '<button class="auth-btn primary" type="button" data-empty-action="find-person">Найти человека</button>'
+                + `<button class="auth-btn primary" type="button" data-empty-action="find-person">${zt`Найти человека`}</button>`
                 + '</div>';
         }
         return '';
@@ -550,8 +550,8 @@ ZaliMixin(ZaliInterface, class {
         if (!server) {
             const hasServers = (this.S.servers || []).some(Boolean);
             this.commitListHTML(target, 'servers', hasServers
-                ? empty('Выберите сервер', 'Серверы — в ленте сверху')
-                : empty('Серверов пока нет', 'Создайте свой сервер или войдите по коду', this.emptyActionsHTML('servers')));
+                ? empty(zt('Выберите сервер'), zt('Серверы — в ленте сверху'))
+                : empty(zt('Серверов пока нет'), zt('Создайте свой сервер или войдите по коду'), this.emptyActionsHTML('servers')));
             return;
         }
         // Каналы не фильтруются по S.searchQ: это запрос поиска по личкам, а поле
@@ -564,12 +564,12 @@ ZaliMixin(ZaliInterface, class {
                 const kind = this.normalizeChannelKind(ch.kind);
                 const active = ch.id === this.S.activeChannel ? ' active' : '';
                 const inCall = kind === 'voice' && !!inCallRoomId && inCallRoomId === this.voiceRoomKeyForChannel(server.id, ch.id);
-                const count = kind === 'voice' ? 0 : Number(this.S.channelUnread?.[`${server.id}:${ch.id}`] || 0);
+                const count = kind === 'voice' ? 0 : this.audibleUnread(this.S.channelUnread, `${server.id}:${ch.id}`);
                 const badge = count > 0 ? `<div class="badge">${count > 99 ? '99+' : count}</div>` : '';
                 const muted = kind !== 'voice' && this.isChannelMuted(server.id, ch.id);
                 const sub = ch.topic
                     ? this.esc(ch.topic)
-                    : (kind === 'voice' ? (inCall ? 'Вы в канале' : 'Голосовой канал') : 'Текстовый канал');
+                    : (kind === 'voice' ? (inCall ? zt('Вы в канале') : zt('Голосовой канал')) : zt('Текстовый канал'));
                 // is-generic — подпись лишь повторяет иконку («Текстовый канал»):
                 // оформление «Фокус» её прячет, тема канала и «Вы в канале» остаются.
                 const genericSub = !ch.topic && !inCall;
@@ -584,16 +584,16 @@ ZaliMixin(ZaliInterface, class {
                         <div class="contact-prev${genericSub ? ' is-generic' : ''}">${sub}</div>
                     </div>
                     <div class="contact-actions">
-                        ${inCall ? `<button type="button" class="svm-plus" data-voice-sub-add title="Создать подканал" aria-label="Создать подканал">${this.uiIcon('plus')}</button>` : ''}
+                        ${inCall ? `<button type="button" class="svm-plus" data-voice-sub-add title="${zt`Создать подканал`}" aria-label="${zt`Создать подканал`}">${this.uiIcon('plus')}</button>` : ''}
                         ${timer}
                         ${badge}
-                        ${muted ? `<span class="contact-mute-indicator" title="Уведомления отключены" aria-label="Уведомления отключены">${this.uiIcon('bell-off')}</span>` : ''}
+                        ${muted ? `<span class="contact-mute-indicator" title="${zt`Уведомления отключены`}" aria-label="${zt`Уведомления отключены`}">${this.uiIcon('bell-off')}</span>` : ''}
                     </div>
                 </div>${membersHTML}`;
             }).join('');
         const html = rows
             ? `<div class="sidebar-channel-list">${rows}</div>`
-            : empty('Каналов нет', 'Создайте канал в настройках сервера');
+            : empty(zt('Каналов нет'), zt('Создайте канал в настройках сервера'));
         this.commitListHTML(target, 'servers', html);
         this.fillVoiceChannelTimers();
         if ((server.channels || []).some(ch => ch && this.normalizeChannelKind(ch.kind) === 'voice')) this.ensureServerVoicePoll();

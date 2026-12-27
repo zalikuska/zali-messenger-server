@@ -62,6 +62,12 @@
         "historyPage"
       ]
     },
+    "SET_LANGUAGE": {
+      "fields": [
+        "language",
+        "preference"
+      ]
+    },
     "SET_APPEARANCE": {
       "fields": [
         "appearance",

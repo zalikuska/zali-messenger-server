@@ -85,12 +85,12 @@ ZaliMixin(ZaliInterface, class {
             this.expandAddon(id);
             return running;
         }
-        if (!this.addonsSandboxAvailable()) throw this.addonError('unsupported', 'Аддоны недоступны в этой версии приложения');
+        if (!this.addonsSandboxAvailable()) throw this.addonError('unsupported', zt('Аддоны недоступны в этой версии приложения'));
         if (this.addonInstances().size >= ZALI_ADDON_MAX_RUNNING) {
-            throw this.addonError('busy', `Работает уже ${ZALI_ADDON_MAX_RUNNING} аддона — остановите один из них в хабе`);
+            throw this.addonError('busy', zt`Работает уже ${ZALI_ADDON_MAX_RUNNING} аддона — остановите один из них в хабе`);
         }
         const meta = (this._addonsList || []).find(item => item.id === id);
-        if (!meta) throw this.addonError('not_found', 'Аддон не установлен');
+        if (!meta) throw this.addonError('not_found', zt('Аддон не установлен'));
 
         const F = window.ZaliAddonFormat;
         const bytes = await this.addonStoreGetArchive(id);
@@ -98,12 +98,12 @@ ZaliMixin(ZaliInterface, class {
         // подменён, а права выдавались конкретному отпечатку.
         const info = await this.addonInspect(bytes);
         if (meta.sha256 && info.sha256 && meta.sha256 !== info.sha256) {
-            throw this.addonError('tampered', 'Файл аддона изменился после установки — переустановите его');
+            throw this.addonError('tampered', zt('Файл аддона изменился после установки — переустановите его'));
         }
-        if (info.manifest.id !== id) throw this.addonError('tampered', 'Файл аддона не совпадает с установленным');
+        if (info.manifest.id !== id) throw this.addonError('tampered', zt('Файл аддона не совпадает с установленным'));
         for (const permission of info.manifest.permissions) {
             if (!this.addonPermissionSupported(permission, info.manifest)) {
-                throw this.addonError('unsupported', `Нужно разрешение «${F.permissionInfo(permission)?.title || permission}», а здесь его нет`);
+                throw this.addonError('unsupported', zt`Нужно разрешение «${F.permissionInfo(permission)?.title || permission}», а здесь его нет`);
             }
         }
 
@@ -113,7 +113,7 @@ ZaliMixin(ZaliInterface, class {
         if (info.signature?.digest) {
             const registry = await this.addonRegistryLookup(id).catch(() => null);
             if (Array.isArray(registry?.revoked) && registry.revoked.includes(info.signature.digest)) {
-                throw this.addonError('revoked', 'Эта версия аддона отозвана оператором сервера — обновите или удалите аддон');
+                throw this.addonError('revoked', zt('Эта версия аддона отозвана оператором сервера — обновите или удалите аддон'));
             }
         }
 
@@ -162,7 +162,7 @@ ZaliMixin(ZaliInterface, class {
     mountAddonFrame(instance) {
         this.installAddonMessageListener();
         const stage = document.getElementById('addonStage');
-        if (!stage) throw this.addonError('failed', 'Нет места для аддона в разметке');
+        if (!stage) throw this.addonError('failed', zt('Нет места для аддона в разметке'));
         const wrap = document.createElement('div');
         wrap.className = 'addon-frame-wrap is-loading';
         wrap.dataset.addonId = instance.id;
@@ -172,11 +172,11 @@ ZaliMixin(ZaliInterface, class {
                 <span class="addon-frame-spinner" aria-hidden="true"></span>
                 <span class="addon-frame-state-text"></span>
                 <div class="addon-frame-error-actions" hidden>
-                    <button class="auth-btn primary addon-frame-restart" type="button">Перезапустить</button>
-                    <button class="btn-flat addon-frame-close" type="button">Закрыть аддон</button>
+                    <button class="auth-btn primary addon-frame-restart" type="button">${zt`Перезапустить`}</button>
+                    <button class="btn-flat addon-frame-close" type="button">${zt`Закрыть аддон`}</button>
                 </div>
             </div>`;
-        wrap.querySelector('.addon-frame-state-text').textContent = `Запуск «${instance.manifest.name}»…`;
+        wrap.querySelector('.addon-frame-state-text').textContent = zt`Запуск «${instance.manifest.name}»…`;
         wrap.querySelector('.addon-frame-close').addEventListener('click', () => this.stopAddon(instance.id));
         wrap.querySelector('.addon-frame-restart').addEventListener('click', () => {
             this.stopAddon(instance.id);
@@ -198,7 +198,7 @@ ZaliMixin(ZaliInterface, class {
             // Первый load — наш srcdoc. Любой следующий — аддон увёл свой фрейм
             // (location, ссылка, reload): там уже не наш документ и не наш CSP.
             if (instance.loadCount > 1) {
-                this.failAddon(instance, 'Аддон попытался открыть другую страницу и был остановлен.');
+                this.failAddon(instance, zt('Аддон попытался открыть другую страницу и был остановлен.'));
             }
         });
         iframe.srcdoc = this.buildAddonDocument(instance);
@@ -207,7 +207,7 @@ ZaliMixin(ZaliInterface, class {
         instance.iframe = iframe;
         instance.wrap = wrap;
         instance.helloTimer = setTimeout(() => {
-            if (!instance.ready) this.failAddon(instance, 'Аддон не запустился: документ не загрузился.');
+            if (!instance.ready) this.failAddon(instance, zt('Аддон не запустился: документ не загрузился.'));
         }, ZALI_ADDON_HELLO_TIMEOUT_MS);
     }
 
@@ -229,7 +229,7 @@ ZaliMixin(ZaliInterface, class {
             const actions = wrap.querySelector('.addon-frame-error-actions');
             if (actions) actions.hidden = false;
         }
-        this.addLogEntry?.({ type: 'WARN', msg: `Аддон ${instance.id}: ${message}`, ts: new Date().toLocaleTimeString() });
+        this.addLogEntry?.({ type: 'WARN', msg: zt`Аддон ${instance.id}: ${message}`, ts: new Date().toLocaleTimeString() });
         this.renderHubAddons?.();
     }
 
@@ -547,7 +547,7 @@ ZaliMixin(ZaliInterface, class {
         const method = String(msg.method || '');
         const params = msg.params && typeof msg.params === 'object' ? msg.params : {};
         if (instance.inflight >= ZALI_ADDON_MAX_INFLIGHT) {
-            this.postToAddon(instance, { channel: ZALI_ADDON_RPC, id, ok: false, error: { code: 'busy', message: 'Слишком много одновременных вызовов' } });
+            this.postToAddon(instance, { channel: ZALI_ADDON_RPC, id, ok: false, error: { code: 'busy', message: zt('Слишком много одновременных вызовов') } });
             return;
         }
         instance.inflight += 1;
@@ -562,7 +562,7 @@ ZaliMixin(ZaliInterface, class {
                     channel: ZALI_ADDON_RPC,
                     id,
                     ok: false,
-                    error: { code: String(error?.code || 'failed'), message: String(error?.message || error || 'Ошибка') },
+                    error: { code: String(error?.code || 'failed'), message: String(error?.message || error || zt('Ошибка')) },
                 });
             })
             .finally(() => { instance.inflight = Math.max(0, instance.inflight - 1); });
@@ -596,7 +596,7 @@ ZaliMixin(ZaliInterface, class {
                 run: (instance, params) => {
                     const path = String(params.path || '').replace(/^\/+/, '');
                     const bytes = instance.files.get(path);
-                    if (!bytes) throw this.addonError('not_found', `Нет файла «${path.slice(0, 80)}» в аддоне`);
+                    if (!bytes) throw this.addonError('not_found', zt`Нет файла «${path.slice(0, 80)}» в аддоне`);
                     const data = bytes.slice().buffer;
                     return { result: { data, mimeType: window.ZaliAddonFormat.mimeForPath(path) }, transfer: [data] };
                 },
@@ -609,10 +609,10 @@ ZaliMixin(ZaliInterface, class {
 
     async dispatchAddonRpc(instance, method, params) {
         const entry = Object.prototype.hasOwnProperty.call(this.addonRpcMethods(), method) ? this.addonRpcMethods()[method] : null;
-        if (!entry) throw this.addonError('unknown_method', `Метода «${method.slice(0, 40)}» нет в этой версии приложения`);
+        if (!entry) throw this.addonError('unknown_method', zt`Метода «${method.slice(0, 40)}» нет в этой версии приложения`);
         if (entry.permission && !instance.manifest.permissions.includes(entry.permission)) {
             const title = window.ZaliAddonFormat.permissionInfo(entry.permission)?.title || entry.permission;
-            throw this.addonError('permission_denied', `Аддон не просил разрешение «${title}»`);
+            throw this.addonError('permission_denied', zt`Аддон не просил разрешение «${title}»`);
         }
         return await entry.run(instance, params);
     }
@@ -665,7 +665,7 @@ ZaliMixin(ZaliInterface, class {
         const json = JSON.stringify(instance.kv || {});
         const bytes = new TextEncoder().encode(json);
         if (bytes.length > window.ZaliAddonFormat.LIMITS.storageBytes) {
-            throw this.addonError('quota', 'Настройки аддона больше 1 МБ — сохраняйте крупное через zali.cache');
+            throw this.addonError('quota', zt('Настройки аддона больше 1 МБ — сохраняйте крупное через zali.cache'));
         }
         // Записи по очереди: иначе поздняя могла бы лечь раньше ранней.
         instance.kvWrite = instance.kvWrite.catch(() => {}).then(() => this.addonDataWrite(instance.id, ZALI_ADDON_KV_PATH, bytes));
@@ -674,7 +674,7 @@ ZaliMixin(ZaliInterface, class {
 
     addonKvKey(params) {
         const key = String(params.key ?? '');
-        if (!key || key.length > 256) throw this.addonError('bad_params', 'Ключ — строка от 1 до 256 символов');
+        if (!key || key.length > 256) throw this.addonError('bad_params', zt('Ключ — строка от 1 до 256 символов'));
         return key;
     }
 
@@ -689,7 +689,7 @@ ZaliMixin(ZaliInterface, class {
         const key = this.addonKvKey(params);
         let value;
         try { value = JSON.parse(String(params.json ?? 'null')); } catch (e) {
-            throw this.addonError('bad_params', 'Значение не JSON');
+            throw this.addonError('bad_params', zt('Значение не JSON'));
         }
         const previous = Object.prototype.hasOwnProperty.call(kv, key) ? kv[key] : undefined;
         kv[key] = value;
@@ -753,18 +753,18 @@ ZaliMixin(ZaliInterface, class {
         document.body.classList.toggle('addon-expanded', !!expanded);
         if (titleEl) titleEl.textContent = expanded ? (expanded.title || expanded.manifest.name) : '';
         // Идущая запись с микрофона видна всегда — и в развёрнутом, и в свёрнутом виде.
-        const recDot = '<span class="tb-addon-rec" title="Идёт запись с микрофона" aria-label="Идёт запись с микрофона"></span>';
+        const recDot = `<span class="tb-addon-rec" title="${zt`Идёт запись с микрофона`}" aria-label="${zt`Идёт запись с микрофона`}"></span>`;
         if (expanded) {
             const name = expanded.manifest.name;
-            slot.innerHTML = `<button class="tb-addon-btn" type="button" data-addon-tb="collapse" title="Свернуть «${this.esc(name)}»" aria-label="Свернуть аддон «${this.esc(name)}»">
+            slot.innerHTML = `<button class="tb-addon-btn" type="button" data-addon-tb="collapse" title="${zt`Свернуть «${this.esc(name)}»`}" aria-label="${zt`Свернуть аддон «${this.esc(name)}»`}">
                 ${expanded.recorder ? recDot : ''}
                 <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3.5 6.25 8 10.75l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                <span class="tb-addon-btn-label">Свернуть</span>
+                <span class="tb-addon-btn-label">${zt`Свернуть`}</span>
             </button>`;
         } else if (running.length) {
             const last = running.slice().sort((a, b) => b.collapsedAt - a.collapsedAt)[0];
             const more = running.length - 1;
-            slot.innerHTML = `<button class="tb-addon-chip" type="button" data-addon-tb="expand" data-addon-id="${this.esc(last.id)}" title="Развернуть «${this.esc(last.manifest.name)}»" aria-label="Развернуть аддон «${this.esc(last.manifest.name)}»">
+            slot.innerHTML = `<button class="tb-addon-chip" type="button" data-addon-tb="expand" data-addon-id="${this.esc(last.id)}" title="${zt`Развернуть «${this.esc(last.manifest.name)}»`}" aria-label="${zt`Развернуть аддон «${this.esc(last.manifest.name)}»`}">
                 ${running.some(i => i.recorder) ? recDot : '<span class="tb-addon-dot" aria-hidden="true"></span>'}
                 <span class="tb-addon-chip-name">${this.esc(last.title || last.manifest.name)}</span>
                 ${more > 0 ? `<span class="tb-addon-more">+${Number(more)}</span>` : ''}
@@ -777,9 +777,9 @@ ZaliMixin(ZaliInterface, class {
         const stageBar = document.getElementById('addonStageBar');
         if (stageBar) {
             stageBar.innerHTML = expanded
-                ? `<button class="tb-addon-btn" type="button" data-addon-tb="collapse" aria-label="Свернуть аддон «${this.esc(expanded.manifest.name)}»">
+                ? `<button class="tb-addon-btn" type="button" data-addon-tb="collapse" aria-label="${zt`Свернуть аддон «${this.esc(expanded.manifest.name)}»`}">
                     <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 6.25 8 10.75l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                    <span class="tb-addon-btn-label">Свернуть</span>
+                    <span class="tb-addon-btn-label">${zt`Свернуть`}</span>
                 </button>
                 <span class="addon-stage-title">${this.esc(expanded.title || expanded.manifest.name)}</span>`
                 : '';

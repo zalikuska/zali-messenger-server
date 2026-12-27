@@ -44,6 +44,7 @@ enum BridgeProtocolMessageType: String, CaseIterable {
     case sendMessage = "SEND_MESSAGE"
     case setAppearance = "SET_APPEARANCE"
     case setKey = "SET_KEY"
+    case setLanguage = "SET_LANGUAGE"
     case setMessageReaction = "SET_MESSAGE_REACTION"
     case setSession = "SET_SESSION"
     case setUnreadBadge = "SET_UNREAD_BADGE"

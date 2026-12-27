@@ -91,9 +91,9 @@ ZaliMixin(ZaliInterface, class {
             seen.add(key);
             out.push({ username: value, reason: reason || '' });
         };
-        (this.S.contacts || []).forEach(name => add(name, 'в контактах'));
+        (this.S.contacts || []).forEach(name => add(name, zt('в контактах')));
         const friends = this.S.profile?.friends;
-        if (Array.isArray(friends)) friends.forEach(name => add(typeof name === 'string' ? name : name?.username, 'друг'));
+        if (Array.isArray(friends)) friends.forEach(name => add(typeof name === 'string' ? name : name?.username, zt('друг')));
         return out;
     }
 
@@ -106,7 +106,7 @@ ZaliMixin(ZaliInterface, class {
         if (!res.ok) throw new Error(`suggest ${res.status}`);
         const data = await res.json();
         const users = (Array.isArray(data?.users) ? data.users : [])
-            .map(item => ({ username: String(item?.username || ''), reason: String(item?.reason || '') }))
+            .map(item => ({ username: String(item?.username || ''), reason: ZaliI18n.server(String(item?.reason || '')) }))
             .filter(item => item.username);
         this._userSuggestCache.set(key, { at: Date.now(), users });
         return users;
@@ -141,11 +141,11 @@ ZaliMixin(ZaliInterface, class {
                 list.push({ username, reason });
             };
             if (includeSelf && me && (!lowerQuery || me.toLowerCase().includes(lowerQuery))) {
-                push(me, 'вывести себе');
+                push(me, zt('вывести себе'));
             }
             ranked.forEach(item => push(item.username, item.reason));
             this.userSuggestPool(input).forEach((name) => {
-                if (!lowerQuery || String(name).toLowerCase().includes(lowerQuery)) push(name, 'участник сервера');
+                if (!lowerQuery || String(name).toLowerCase().includes(lowerQuery)) push(name, zt('участник сервера'));
             });
             return list.slice(0, ZALI_SUGGEST_LIMIT + 2);
         };

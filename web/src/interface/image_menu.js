@@ -30,13 +30,13 @@ ZaliMixin(ZaliInterface, class {
         menu.tabIndex = -1;
         menu.innerHTML = `
             <button type="button" class="peer-context-menu-item" role="menuitem" data-action="open">
-                ${this.uiIcon('eye')}<span>Открыть</span>
+                ${this.uiIcon('eye')}<span>${zt`Открыть`}</span>
             </button>
             <button type="button" class="peer-context-menu-item" role="menuitem" data-action="copy">
-                ${this.uiIcon('copy')}<span>Копировать изображение</span>
+                ${this.uiIcon('copy')}<span>${zt`Копировать изображение`}</span>
             </button>
             <button type="button" class="peer-context-menu-item" role="menuitem" data-action="save">
-                <span>Сохранить как…</span>
+                <span>${zt`Сохранить как…`}</span>
             </button>`;
         document.body.appendChild(menu);
 
@@ -105,7 +105,7 @@ ZaliMixin(ZaliInterface, class {
         }
         this.addLogEntry({
             type: ok ? 'SUCCESS' : 'WARN',
-            msg: ok ? 'Изображение скопировано' : 'Не удалось скопировать изображение',
+            msg: ok ? zt('Изображение скопировано') : zt('Не удалось скопировать изображение'),
             ts: new Date().toLocaleTimeString(),
         });
         return ok;

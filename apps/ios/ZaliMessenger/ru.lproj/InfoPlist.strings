@@ -1,0 +1,5 @@
+"NSCameraUsageDescription" = "Камера нужна для видеозвонков и отправки медиа в Zali Messenger.";
+"NSMicrophoneUsageDescription" = "Микрофон нужен для голосовых и видеозвонков в Zali Messenger.";
+"NSPhotoLibraryUsageDescription" = "Доступ к фото нужен для отправки изображений и установки аватара.";
+"NSLocationWhenInUseUsageDescription" = "Геопозиция нужна, чтобы показать вас на вкладке «Карта» и делиться ею с выбранными кругами — она шифруется.";
+"NSLocalNetworkUsageDescription" = "Нужен доступ к сети для подключения к серверу Zali Messenger.";

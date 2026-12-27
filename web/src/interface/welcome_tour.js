@@ -74,12 +74,12 @@ ZaliMixin(ZaliInterface, class {
             <div class="wt-shell">
                 <header class="wt-top">
                     <div class="wt-progress" aria-hidden="true"><span class="wt-progress-fill"></span></div>
-                    <button type="button" class="wt-skip" data-wt-skip>Пропустить</button>
+                    <button type="button" class="wt-skip" data-wt-skip>${zt`Пропустить`}</button>
                 </header>
                 <div class="wt-stage"></div>
                 <footer class="wt-nav">
-                    <button type="button" class="wt-btn wt-btn--ghost" data-wt-back>Назад</button>
-                    <button type="button" class="wt-btn wt-btn--primary" data-wt-next>Далее</button>
+                    <button type="button" class="wt-btn wt-btn--ghost" data-wt-back>${zt`Назад`}</button>
+                    <button type="button" class="wt-btn wt-btn--primary" data-wt-next>${zt`Далее`}</button>
                 </footer>
             </div>`;
         document.body.appendChild(root);
@@ -175,7 +175,7 @@ ZaliMixin(ZaliInterface, class {
         const skip = root.querySelector('[data-wt-skip]');
         if (back) back.hidden = id === 'hello' || id === 'done';
         if (skip) skip.hidden = id === 'done';
-        if (next) next.textContent = id === 'hello' ? 'Начнём' : id === 'done' ? 'Начать общение' : 'Далее';
+        if (next) next.textContent = id === 'hello' ? zt('Начнём') : id === 'done' ? zt('Начать общение') : zt('Далее');
     }
 
     onWelcomeClick(e) {
@@ -278,19 +278,19 @@ ZaliMixin(ZaliInterface, class {
             return `
                 <div class="wt-hero">
                     ${this.welcomeLogoHTML()}
-                    <h1 class="wt-title wt-title--hero" id="wtTitle" style="--k:5">Добро пожаловать${name ? `, <span class="wt-name">${name}</span>` : ''}</h1>
-                    <p class="wt-lead" style="--k:6">Настроим Zali под вас — это полминуты. Любой выбор потом меняется в настройках.</p>
+                    <h1 class="wt-title wt-title--hero" id="wtTitle" style="--k:5">${zt`Добро пожаловать`}${name ? `, <span class="wt-name">${name}</span>` : ''}</h1>
+                    <p class="wt-lead" style="--k:6">${zt`Настроим Zali под вас — это полминуты. Любой выбор потом меняется в настройках.`}</p>
                 </div>`;
         }
         if (id === 'appearance') {
             const opts = [
-                ['system', 'Как в системе', 'Следует за темой устройства'],
-                ['dark', 'Тёмная', 'Спокойная, для вечера и ночи'],
-                ['light', 'Светлая', 'Тёплая бумага вместо белого'],
+                ['system', zt('Как в системе'), zt('Следует за темой устройства')],
+                ['dark', zt('Тёмная'), zt('Спокойная, для вечера и ночи')],
+                ['light', zt('Светлая'), zt('Тёплая бумага вместо белого')],
             ];
             return `
-                ${head('Тема', 'Светлая, тёмная или та же, что у устройства. Переключается сразу — смотрите вживую.')}
-                <div class="wt-options wt-options--3" role="radiogroup" aria-label="Тема">
+                ${head(zt('Тема'), zt('Светлая, тёмная или та же, что у устройства. Переключается сразу — смотрите вживую.'))}
+                <div class="wt-options wt-options--3" role="radiogroup" aria-label="${zt`Тема`}">
                     ${opts.map(([v, label, sub], i) => `
                         <button type="button" class="wt-opt${this.esc(on(look.appearance === v))}" data-wt-appearance="${this.esc(v)}" role="radio" ${aria(look.appearance === v)} style="--k:${this.esc(String(i + 2))}">
                             <span class="wt-mini wt-mini--${this.esc(v)}" aria-hidden="true">
@@ -303,13 +303,13 @@ ZaliMixin(ZaliInterface, class {
         }
         if (id === 'scheme') {
             return `
-                ${head('Цветовая схема', 'Цвет ваших сообщений, кнопок и всего, что «моё».')}
+                ${head(zt('Цветовая схема'), zt('Цвет ваших сообщений, кнопок и всего, что «моё».'))}
                 <div class="wt-chat" aria-hidden="true" style="--k:2">
-                    <div class="wt-msg wt-msg--in">Привет! Ну как, выбрал цвет?</div>
-                    <div class="wt-msg wt-msg--out">Почти. Сейчас — <span data-wt-scheme-name>${this.esc(this.welcomeSchemeLabel(look.theme))}</span></div>
-                    <div class="wt-msg wt-msg--in">Бери тот, от которого хочется писать</div>
+                    <div class="wt-msg wt-msg--in">${zt`Привет! Ну как, выбрал цвет?`}</div>
+                    <div class="wt-msg wt-msg--out">${zt`Почти. Сейчас —`} <span data-wt-scheme-name>${this.esc(this.welcomeSchemeLabel(look.theme))}</span></div>
+                    <div class="wt-msg wt-msg--in">${zt`Бери тот, от которого хочется писать`}</div>
                 </div>
-                <div class="wt-swatches" role="radiogroup" aria-label="Цветовая схема" style="--k:3">
+                <div class="wt-swatches" role="radiogroup" aria-label="${zt`Цветовая схема`}" style="--k:3">
                     ${this.welcomeSchemes().map(([v, label]) => `
                         <button type="button" class="wt-swatch${this.esc(on(look.theme === v))}" data-wt-theme="${this.esc(v)}" role="radio" ${aria(look.theme === v)} title="${this.esc(label)}">
                             <span class="wt-swatch-dot theme-${this.esc(v)}" aria-hidden="true"></span>
@@ -321,7 +321,7 @@ ZaliMixin(ZaliInterface, class {
             const selected = new Set(this.normalizeUiV2Segments(this.uiV2Segments));
             const signs = { dm: 'person', servers: 'people', zalicoin: 'coin' };
             return `
-                ${head('Разделы и компоненты', 'Что будет на панели разделов — Хаб есть всегда, остальное по вкусу, хотя бы одно. Ниже — что включить сверх обычного.')}
+                ${head(zt('Разделы и компоненты'), zt('Что будет на панели разделов — Хаб есть всегда, остальное по вкусу, хотя бы одно. Ниже — что включить сверх обычного.'))}
                 <div class="wt-tiles" style="--k:2">
                     ${this.hubSegmentCatalog().map((item, i) => `
                         <button type="button" class="wt-tile${this.esc(on(selected.has(item.id)))}" data-wt-segment="${this.esc(item.id)}" role="checkbox" aria-checked="${this.esc(String(selected.has(item.id)))}" style="--k:${this.esc(String(i + 2))}">
@@ -331,13 +331,13 @@ ZaliMixin(ZaliInterface, class {
                         </button>`).join('')}
                 </div>
                 <div class="wt-dock" aria-hidden="true" style="--k:5">${this.welcomeDockHTML()}</div>
-                <p class="wt-hint" data-wt-seg-hint hidden>Хотя бы один раздел должен остаться</p>
+                <p class="wt-hint" data-wt-seg-hint hidden>${zt`Хотя бы один раздел должен остаться`}</p>
                 ${this.welcomeComponentsHTML()}`;
         }
         if (id === 'style') {
             return `
-                ${head('Стиль оформления', 'Оба — «Фокус»: акцент только там, где он что-то значит. Второй добавляет мягкий свет.')}
-                <div class="wt-options wt-options--2" role="radiogroup" aria-label="Стиль оформления">
+                ${head(zt('Стиль оформления'), zt('Оба — «Фокус»: акцент только там, где он что-то значит. Второй добавляет мягкий свет.'))}
+                <div class="wt-options wt-options--2" role="radiogroup" aria-label="${zt`Стиль оформления`}">
                     ${this.designModeCatalog().map((m, i) => `
                         <button type="button" class="wt-opt wt-opt--style${this.esc(on(look.style === m.id))}" data-wt-style="${this.esc(m.id)}" role="radio" ${aria(look.style === m.id)} style="--k:${this.esc(String(i + 2))}">
                             <span class="wt-style-prev wt-style-prev--${this.esc(m.id)}" aria-hidden="true">
@@ -349,18 +349,18 @@ ZaliMixin(ZaliInterface, class {
                 </div>`;
         }
         // done
-        const appearanceLabel = { system: 'как в системе', dark: 'тёмная', light: 'светлая' }[look.appearance] || look.appearance;
+        const appearanceLabel = { system: zt('как в системе'), dark: zt('тёмная'), light: zt('светлая') }[look.appearance] || look.appearance;
         const styleLabel = (this.designModeCatalog().find(m => m.id === look.style) || {}).label || '';
         return `
             <div class="wt-hero wt-hero--done">
                 ${this.welcomeLogoHTML(' wt-logo--done')}
-                <h2 class="wt-title wt-title--hero" id="wtTitle" style="--k:5">Всё готово</h2>
-                <p class="wt-lead" style="--k:6">Найдите собеседника через поиск или зайдите на сервер по ссылке-приглашению.</p>
+                <h2 class="wt-title wt-title--hero" id="wtTitle" style="--k:5">${zt`Всё готово`}</h2>
+                <p class="wt-lead" style="--k:6">${zt`Найдите собеседника через поиск или зайдите на сервер по ссылке-приглашению.`}</p>
                 <div class="wt-summary" style="--k:7">
-                    <span>Тема: ${this.esc(appearanceLabel)}</span>
-                    <span>Схема: ${this.esc(this.welcomeSchemeLabel(look.theme))}</span>
+                    <span>${zt`Тема: ${this.esc(appearanceLabel)}`}</span>
+                    <span>${zt`Схема: ${this.esc(this.welcomeSchemeLabel(look.theme))}`}</span>
                     <span>${this.esc(styleLabel)}</span>
-                    ${this.remoteControlComponentEnabled?.() ? '<span>Удалённое управление</span>' : ''}
+                    ${this.remoteControlComponentEnabled?.() ? `<span>${zt`Удалённое управление`}</span>` : ''}
                 </div>
             </div>`;
     }
@@ -372,11 +372,11 @@ ZaliMixin(ZaliInterface, class {
         const host = !!this.nativeSupports?.('nativeRemoteControl');
         return [{
             id: 'remote-control',
-            label: 'Удалённое управление',
+            label: zt('Удалённое управление'),
             sign: 'display',
             description: host
-                ? 'Отдать собеседнику управление своим экраном во время демонстрации — или управлять чужим'
-                : 'Управлять чужим экраном, когда вам его отдали. Отдавать своё умеют приложения для macOS и Windows',
+                ? zt('Отдать собеседнику управление своим экраном во время демонстрации — или управлять чужим')
+                : zt('Управлять чужим экраном, когда вам его отдали. Отдавать своё умеют приложения для macOS и Windows'),
             enabled: () => !!this.remoteControlComponentEnabled?.(),
             set: (on) => this.setRemoteControlComponentEnabled?.(on),
         }];
@@ -386,7 +386,7 @@ ZaliMixin(ZaliInterface, class {
         const items = this.welcomeComponents();
         if (!items.length) return '';
         return `
-            <h3 class="wt-subtitle" style="--k:6">Компоненты</h3>
+            <h3 class="wt-subtitle" style="--k:6">${zt`Компоненты`}</h3>
             <div class="wt-tiles" style="--k:7">
                 ${items.map(item => {
                     const on = item.enabled();
@@ -413,7 +413,7 @@ ZaliMixin(ZaliInterface, class {
     welcomeDockHTML() {
         const byId = Object.fromEntries(this.hubSegmentCatalog().map(item => [item.id, item.label]));
         const ids = this.normalizeUiV2Segments(this.uiV2Segments);
-        return [...ids.map(id => byId[id]), 'Хаб']
+        return [...ids.map(id => byId[id]), zt('Хаб')]
             .map((label, i) => `<span class="wt-dock-item${i === 0 ? ' is-active' : ''}">${this.esc(label)}</span>`).join('');
     }
 

@@ -114,9 +114,9 @@ final class NativeNotificationService {
         if !trimmedText.isEmpty {
             body = String(trimmedText.prefix(180))
         } else if attachmentCount > 0 {
-            body = attachmentCount == 1 ? "Вложение" : "Вложения: \(attachmentCount)"
+            body = attachmentCount == 1 ? L("Вложение", "Attachment") : L("Вложения: \(attachmentCount)", "Attachments: \(attachmentCount)")
         } else {
-            body = "Новое сообщение"
+            body = L("Новое сообщение", "New message")
         }
 
         // Ключ переписки: тот же, что у web (`dm:<собеседник>` / `<сервер>:<канал>`). Без него
@@ -134,11 +134,11 @@ final class NativeNotificationService {
         if let title = title?.trimmingCharacters(in: .whitespacesAndNewlines), !title.isEmpty {
             content.title = title
         } else {
-            content.title = serverId == nil && channelId == nil ? titleSender : "\(titleSender) в канале"
+            content.title = serverId == nil && channelId == nil ? titleSender : L("\(titleSender) в канале", "\(titleSender) in a channel")
         }
         content.body = body
         if unreadCount > 1 {
-            content.subtitle = "Новых сообщений: \(unreadCount)"
+            content.subtitle = L("Новых сообщений: \(unreadCount)", "New messages: \(unreadCount)")
         }
         content.sound = silent ? nil : .default
         // Стопка в центре уведомлений — по переписке, а не одна на всех «dm».

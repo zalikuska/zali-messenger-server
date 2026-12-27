@@ -439,7 +439,7 @@ ZaliMixin(ZaliInterface, class {
         }, 'ERROR');
         this.addLogEntry({
             type: 'ERROR',
-            msg: 'Связь со всеми участниками потеряна — звонок завершён',
+            msg: zt('Связь со всеми участниками потеряна — звонок завершён'),
             ts: new Date().toLocaleTimeString(),
         });
         void this.leaveVoiceRoom({ announce: true, outcome: 'failed' });
@@ -463,7 +463,7 @@ ZaliMixin(ZaliInterface, class {
         }, 'ERROR');
         this.addLogEntry({
             type: 'ERROR',
-            msg: 'Голосовая комната больше не существует на сервере — звонок завершён',
+            msg: zt('Голосовая комната больше не существует на сервере — звонок завершён'),
             ts: new Date().toLocaleTimeString(),
         });
         // Личная комната с исчезнувшим на сервере звонком мертва: запоздавший
@@ -492,7 +492,7 @@ ZaliMixin(ZaliInterface, class {
         }, 'WARN');
         this.addLogEntry({
             type: 'INFO',
-            msg: 'Звонок продолжен на другом устройстве этого аккаунта',
+            msg: zt('Звонок продолжен на другом устройстве этого аккаунта'),
             ts: new Date().toLocaleTimeString(),
         });
         if (this.voice.callTrack) this.voice.callTrack.recorded = true;
@@ -597,7 +597,7 @@ ZaliMixin(ZaliInterface, class {
         this.voiceDiag('call-dead-dm-alone', { roomId, status, seconds: Math.round(aloneMs / 1000) }, 'WARN');
         this.addLogEntry({
             type: 'INFO',
-            msg: 'Собеседник вышел из звонка — звонок завершён',
+            msg: zt('Собеседник вышел из звонка — звонок завершён'),
             ts: new Date().toLocaleTimeString(),
         });
         // События этой комнаты, уже летящие к нам, не должны её воскресить.
@@ -707,7 +707,7 @@ ZaliMixin(ZaliInterface, class {
             try {
                 await this.sendVoiceOffer(peer);
             } catch (e) {
-                this.addLogEntry({ type: 'ERROR', msg: `Не удалось начать голосовой обмен с ${peer}`, ts: new Date().toLocaleTimeString() });
+                this.addLogEntry({ type: 'ERROR', msg: zt`Не удалось начать голосовой обмен с ${peer}`, ts: new Date().toLocaleTimeString() });
             }
             if (!entry.offerSent) offerPending = true;
         }
@@ -744,10 +744,10 @@ ZaliMixin(ZaliInterface, class {
         // Перенос в подканал того же канала (поле `sub`): метку ставим себе, из канала не выходим.
         if (typeof payload?.sub === 'string') {
             if (this.voice.roomType !== 'channel' || this.voice.serverId !== serverId || this.voice.channelId !== channelId) return;
-            const by = String(payload?.by || '').trim() || 'Модератор';
-            const label = payload.sub || 'основной канал';
+            const by = String(payload?.by || '').trim() || zt('Модератор');
+            const label = payload.sub || zt('основной канал');
             this.setVoiceSubChannel?.(payload.sub);
-            this.showToast?.({ title: 'Вас перенесли', text: `${by} перенёс вас в «${label}»` });
+            this.showToast?.({ title: zt('Вас перенесли'), text: zt`${by} перенёс вас в «${label}»` });
             return;
         }
         // Только из канала этого же сервера и только в другой канал: чужое событие или повтор.
@@ -760,7 +760,7 @@ ZaliMixin(ZaliInterface, class {
         if (!channel || !this.isVoiceChannel(channel)) return;
         const wasViewing = !!this.isViewingVoiceCallRoom?.();
         const by = String(payload?.by || '').trim();
-        this.showToast?.({ title: 'Вас перенесли', text: `${by || 'Модератор'} перенёс вас в «${channel.name}»` });
+        this.showToast?.({ title: zt('Вас перенесли'), text: zt`${by || zt('Модератор')} перенёс вас в «${channel.name}»` });
         await this.joinVoiceChannel({ serverId, channelId });
         // Смотрели свой прежний канал — следом открываем новый, а не остаёмся на опустевшем.
         if (wasViewing && this.S.activeServer === serverId) this.setActiveChannel?.(channelId);
@@ -768,7 +768,7 @@ ZaliMixin(ZaliInterface, class {
 
     onVoiceMoveResult(payload) {
         if (payload?.ok) return;
-        this.showToast?.({ title: 'Не удалось перенести', text: String(payload?.message || 'Перенос отклонён'), tone: 'warn' });
+        this.showToast?.({ title: zt('Не удалось перенести'), text: String(payload?.message || zt('Перенос отклонён')), tone: 'warn' });
     }
 
     async joinVoiceChannel({ serverId = null, channelId = null } = {}) {
@@ -823,7 +823,7 @@ ZaliMixin(ZaliInterface, class {
         this.ensureVoiceLocalStream().catch((error) => {
             this.addLogEntry({
                 type: 'WARN',
-                msg: this.voice.micError || error?.message || 'Не удалось получить доступ к микрофону',
+                msg: this.voice.micError || error?.message || zt('Не удалось получить доступ к микрофону'),
                 ts: new Date().toLocaleTimeString(),
             });
         });

@@ -29,13 +29,13 @@ ZaliMixin(ZaliInterface, class {
         menu.id = 'connInfoMenu';
         menu.className = 'peer-context-menu conn-info-menu';
         menu.setAttribute('role', 'dialog');
-        menu.setAttribute('aria-label', 'Состояние соединения');
+        menu.setAttribute('aria-label', zt('Состояние соединения'));
         menu.innerHTML = `
-            <div class="conn-info-title">Соединение</div>
-            <div class="conn-info-row"><span>Статус</span><strong id="connInfoStatus"></strong></div>
-            <div class="conn-info-row" id="connInfoCallRow" hidden><span>Звонок</span><strong id="connInfoCall"></strong></div>
-            <div class="conn-info-row"><span>Пинг</span><strong id="connInfoPing"></strong></div>
-            <div class="conn-info-row"><span>Скорость</span><strong id="connInfoSpeed"></strong></div>
+            <div class="conn-info-title">${zt`Соединение`}</div>
+            <div class="conn-info-row"><span>${zt`Статус`}</span><strong id="connInfoStatus"></strong></div>
+            <div class="conn-info-row" id="connInfoCallRow" hidden><span>${zt`Звонок`}</span><strong id="connInfoCall"></strong></div>
+            <div class="conn-info-row"><span>${zt`Пинг`}</span><strong id="connInfoPing"></strong></div>
+            <div class="conn-info-row"><span>${zt`Скорость`}</span><strong id="connInfoSpeed"></strong></div>
         `;
         document.body.appendChild(menu);
         // Под надписью, по её центру.
@@ -99,7 +99,7 @@ ZaliMixin(ZaliInterface, class {
             }
         };
         const on = !!this.S.wsOn;
-        set('connInfoStatus', on ? 'Подключено' : 'Переподключение…', on ? 'good' : 'bad');
+        set('connInfoStatus', on ? zt('Подключено') : zt('Переподключение…'), on ? 'good' : 'bad');
 
         const pcs = this.voice?.peerConnections;
         const callRow = document.getElementById('connInfoCallRow');
@@ -107,29 +107,29 @@ ZaliMixin(ZaliInterface, class {
         if (pcs && pcs.size) {
             let up = 0;
             for (const entry of pcs.values()) if (entry?.pc?.connectionState === 'connected') up++;
-            set('connInfoCall', `${up} из ${pcs.size}`, up === pcs.size ? 'good' : up ? 'warn' : 'bad');
+            set('connInfoCall', zt`${up} из ${pcs.size}`, up === pcs.size ? 'good' : up ? 'warn' : 'bad');
         }
 
         const ping = this._connPingMs;
         if (typeof ping === 'number') {
-            set('connInfoPing', `${ping} мс`, ping < 120 ? 'good' : ping < 300 ? 'warn' : 'bad');
+            set('connInfoPing', zt`${ping} мс`, ping < 120 ? 'good' : ping < 300 ? 'warn' : 'bad');
         } else {
             // «…» только пока первый замер в пути; провалившийся — «нет ответа».
-            set('connInfoPing', this._connPingFailed ? 'нет ответа' : on ? '…' : 'нет связи', this._connPingFailed || !on ? 'bad' : '');
+            set('connInfoPing', this._connPingFailed ? zt('нет ответа') : on ? '…' : zt('нет связи'), this._connPingFailed || !on ? 'bad' : '');
         }
 
         const speed = this._connSpeed;
         if (speed) {
             set('connInfoSpeed', `↓ ${this.formatConnRate(speed.down)} · ↑ ${this.formatConnRate(speed.up)}`);
         } else {
-            set('connInfoSpeed', pcs && pcs.size ? '…' : 'виден в звонке');
+            set('connInfoSpeed', pcs && pcs.size ? '…' : zt('виден в звонке'));
         }
     }
 
     formatConnRate(bytesPerSec) {
         const bits = Math.max(0, Number(bytesPerSec) || 0) * 8;
-        if (bits >= 1e6) return `${(bits / 1e6).toFixed(1).replace('.', ',')} Мбит/с`;
-        return `${Math.round(bits / 1e3)} кбит/с`;
+        if (bits >= 1e6) return zt`${(bits / 1e6).toFixed(1).replace('.', ',')} Мбит/с`;
+        return zt`${Math.round(bits / 1e3)} кбит/с`;
     }
 
     async probeConnectionPing() {

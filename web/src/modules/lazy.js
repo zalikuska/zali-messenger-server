@@ -15,7 +15,7 @@
         const promise = new Promise((resolve, reject) => {
             const src = window.__ZALI_LAZY_SRC?.[name];
             if (typeof src !== 'string') {
-                reject(new Error(`ZaliLazy: в бандле нет «${name}»`));
+                reject(new Error(zt`ZaliLazy: в бандле нет «${name}»`));
                 return;
             }
             // Отдельной задачей: разбор мегабайта — заметная пауза, пусть кадр с экраном

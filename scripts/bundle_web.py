@@ -117,13 +117,17 @@ def main():
     # регистрации показывает их и требует согласия (web/src/interface/rules.js).
     # Встраиваются в бандл, а не грузятся по сети: регистрация должна работать и
     # во всех нативных шеллах, где страница открыта из локального HTML.
-    rules_path = os.path.join(project_root, "docs", "legal", "RULES.md")
-    with open(rules_path, "r", encoding="utf-8") as f:
-        rules_md = f.read()
+    # RULES.en.md — перевод для английского интерфейса; расходятся — верна русская.
+    rules = {}
+    for lang, name in (("ru", "RULES.md"), ("en", "RULES.en.md")):
+        with open(os.path.join(project_root, "docs", "legal", name), "r", encoding="utf-8") as f:
+            rules[lang] = f.read()
+    rules_md = rules["ru"]
     # ensure_ascii=True: в JS-строке не окажется U+2028/U+2029 и прочих сюрпризов.
     bundled_js = (
         "// --- GENERATED: docs/legal/RULES.md ---\n"
-        f"window.ZALI_RULES_MD = {json.dumps(rules_md, ensure_ascii=True)};\n\n"
+        f"window.ZALI_RULES_MD = {json.dumps(rules_md, ensure_ascii=True)};\n"
+        f"window.ZALI_RULES_MD_EN = {json.dumps(rules['en'], ensure_ascii=True)};\n\n"
         + bundled_js
     )
 

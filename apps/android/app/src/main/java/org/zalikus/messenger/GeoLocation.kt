@@ -438,8 +438,8 @@ class GeoShareService : Service() {
         val manager = getSystemService(NotificationManager::class.java)
         if (manager != null && manager.getNotificationChannel(CHANNEL_ID) == null) {
             manager.createNotificationChannel(
-                NotificationChannel(CHANNEL_ID, "Вы делитесь геопозицией", NotificationManager.IMPORTANCE_LOW).apply {
-                    description = "Показывается, пока геопозиция уходит участникам кругов на «Карте»"
+                NotificationChannel(CHANNEL_ID, L("Вы делитесь геопозицией", "You're sharing your location"), NotificationManager.IMPORTANCE_LOW).apply {
+                    description = L("Показывается, пока геопозиция уходит участникам кругов на «Карте»", "Shown while your location is being sent to your circles on the Map")
                     setShowBadge(false)
                 }
             )
@@ -452,8 +452,8 @@ class GeoShareService : Service() {
         }
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.mipmap.ic_launcher)
-            .setContentTitle("Вы делитесь геопозицией")
-            .setContentText("Остановить — на вкладке «Карта»")
+            .setContentTitle(L("Вы делитесь геопозицией", "You're sharing your location"))
+            .setContentText(L("Остановить — на вкладке «Карта»", "To stop, open the “Map” tab"))
             .setContentIntent(content)
             .setOngoing(true)
             .setCategory(NotificationCompat.CATEGORY_LOCATION_SHARING)

@@ -387,7 +387,7 @@ final class PrivacyRenderer {
     private var pool: CVPixelBufferPool?
     private var poolKey = (0, 0, OSType(0))
     private var labels: [Int: CIImage] = [:]
-    static let plateText = "Владелец трансляции скрыл это приложение"
+    static var plateText: String { L("Владелец трансляции скрыл это приложение", "The presenter has hidden this app") }
 
     init() {
         // Без управления цветом: незакрытые части кадра проходят YCbCr → RGB → YCbCr

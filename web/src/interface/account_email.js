@@ -100,15 +100,15 @@ ZaliMixin(ZaliInterface, class {
         const text = await res.text().catch(() => '');
         const clean = String(text || '').trim();
         if (clean && clean.length < 400 && !clean.startsWith('<')) return clean;
-        if (res.status === 429) return 'Слишком много попыток. Подождите немного.';
-        if (res.status === 503) return 'Сервер пока не отправляет письма.';
+        if (res.status === 429) return zt('Слишком много попыток. Подождите немного.');
+        if (res.status === 503) return zt('Сервер пока не отправляет письма.');
         return fallback;
     }
 
     networkErrorText(e, fallback) {
         const msg = String(e?.message || e || '');
         return NETWORK_FAILURE_TEXT_RE.test(msg) || /network/i.test(msg)
-            ? 'Нет связи с сервером. Проверьте интернет и попробуйте ещё раз.'
+            ? zt('Нет связи с сервером. Проверьте интернет и попробуйте ещё раз.')
             : (msg || fallback);
     }
 
@@ -117,7 +117,7 @@ ZaliMixin(ZaliInterface, class {
     // автоподстановка кода из письма на iOS, удаление и выделение работают сами,
     // ячейки только рисуют цифры.
 
-    otpHTML(label = 'Код из письма, 6 цифр') {
+    otpHTML(label = zt('Код из письма, 6 цифр')) {
         const cells = Array.from({ length: 6 }, () => '<span class="otp-cell"></span>').join('');
         return `
             <div class="otp" data-otp>
@@ -238,7 +238,7 @@ ZaliMixin(ZaliInterface, class {
             resendAt: 0,
             sent: false,
         };
-        this.addLogEntry({ type: 'INFO', msg: address ? 'Отправляем код подтверждения почты' : 'Почта при регистрации не указана', ts: new Date().toLocaleTimeString() });
+        this.addLogEntry({ type: 'INFO', msg: address ? zt('Отправляем код подтверждения почты') : zt('Почта при регистрации не указана'), ts: new Date().toLocaleTimeString() });
         this.updateAuthView();
         if (address) void this.flowSendEmailCode();
     }
@@ -290,14 +290,14 @@ ZaliMixin(ZaliInterface, class {
         const email = String(flow.email || '').trim();
         if (!this.looksLikeEmail(email)) {
             flow.step = 'enter';
-            flow.error = 'Проверьте адрес почты';
+            flow.error = zt('Проверьте адрес почты');
             flow.busy = false;
             this.updateAuthView();
             return;
         }
         if (!flow.password) {
             flow.step = 'enter';
-            flow.error = 'Введите пароль аккаунта';
+            flow.error = zt('Введите пароль аккаунта');
             flow.busy = false;
             this.updateAuthView();
             return;
@@ -319,9 +319,9 @@ ZaliMixin(ZaliInterface, class {
                 flow.resendAt = Date.now() + (Number(data?.pending?.resendIn ?? this.S.emailConfig?.resendCooldownSecs) || 60) * 1000;
                 flow.sent = true;
                 flow.step = 'code';
-                this.addLogEntry({ type: 'SUCCESS', msg: `Код отправлен на ${this.maskEmail(flow.email)}`, ts: new Date().toLocaleTimeString() });
+                this.addLogEntry({ type: 'SUCCESS', msg: zt`Код отправлен на ${this.maskEmail(flow.email)}`, ts: new Date().toLocaleTimeString() });
             } else {
-                const message = await this.readApiError(res, 'Не удалось отправить код');
+                const message = await this.readApiError(res, zt('Не удалось отправить код'));
                 if (res.status === 403) flow.password = '';
                 // Уже отправленный код (повтор раньше минуты) — остаёмся на вводе кода.
                 if (res.status === 429 && flow.sent) {
@@ -334,7 +334,7 @@ ZaliMixin(ZaliInterface, class {
         } catch (e) {
             if (this.S.auth.flow !== flow) return;
             flow.step = 'enter';
-            flow.error = this.networkErrorText(e, 'Не удалось отправить код');
+            flow.error = this.networkErrorText(e, zt('Не удалось отправить код'));
         } finally {
             if (this.S.auth.flow === flow) {
                 flow.busy = false;
@@ -355,7 +355,7 @@ ZaliMixin(ZaliInterface, class {
             if (res.ok) {
                 const data = await res.json().catch(() => ({}));
                 flow.resendAt = Date.now() + (Number(data?.pending?.resendIn ?? 60) || 60) * 1000;
-                flow.notice = 'Новый код отправлен. Прежний больше не действует.';
+                flow.notice = zt('Новый код отправлен. Прежний больше не действует.');
                 this._authFlowOtp?.clear();
                 this._authFlowOtp?.focus();
             } else if (res.status === 404 && flow.password) {
@@ -364,11 +364,11 @@ ZaliMixin(ZaliInterface, class {
                 await this.flowSendEmailCode();
                 return;
             } else {
-                flow.error = await this.readApiError(res, 'Не удалось отправить код');
+                flow.error = await this.readApiError(res, zt('Не удалось отправить код'));
                 if (res.status === 404) flow.step = 'enter';
             }
         } catch (e) {
-            if (this.S.auth.flow === flow) flow.error = this.networkErrorText(e, 'Не удалось отправить код');
+            if (this.S.auth.flow === flow) flow.error = this.networkErrorText(e, zt('Не удалось отправить код'));
         } finally {
             if (this.S.auth.flow === flow) {
                 flow.busy = false;
@@ -382,7 +382,7 @@ ZaliMixin(ZaliInterface, class {
         if (!flow || flow.kind !== 'email' || flow.busy) return;
         const digits = String(code || this._authFlowOtp?.value() || '').replace(/\D+/g, '');
         if (digits.length !== 6) {
-            flow.error = 'Введите все 6 цифр кода';
+            flow.error = zt('Введите все 6 цифр кода');
             this.syncAuthFlow();
             return;
         }
@@ -403,17 +403,17 @@ ZaliMixin(ZaliInterface, class {
                 this.S.accountEmail = { email: flow.email, verifiedAt: data?.verifiedAt || null, pending: null, enabled: true };
                 this._authFlowOtp?.success();
                 flow.password = '';
-                this.addLogEntry({ type: 'SUCCESS', msg: `Почта ${this.maskEmail(flow.email)} привязана к аккаунту`, ts: new Date().toLocaleTimeString() });
+                this.addLogEntry({ type: 'SUCCESS', msg: zt`Почта ${this.maskEmail(flow.email)} привязана к аккаунту`, ts: new Date().toLocaleTimeString() });
                 // Короткая пауза — ячейки успевают стать лаймовыми, это и есть «принято».
                 await new Promise(resolve => setTimeout(resolve, 420));
                 if (this.S.auth.flow !== flow) return;
                 flow.step = 'done';
             } else {
-                flow.error = await this.readApiError(res, 'Неверный код');
+                flow.error = await this.readApiError(res, zt('Неверный код'));
                 this._authFlowOtp?.error();
             }
         } catch (e) {
-            if (this.S.auth.flow === flow) flow.error = this.networkErrorText(e, 'Не удалось проверить код');
+            if (this.S.auth.flow === flow) flow.error = this.networkErrorText(e, zt('Не удалось проверить код'));
         } finally {
             if (this.S.auth.flow === flow) {
                 flow.busy = false;
@@ -449,7 +449,7 @@ ZaliMixin(ZaliInterface, class {
             if (flow.sent) {
                 void this.apiFetch(this.apiRoutes.auth.emailPending, { method: 'DELETE' }).catch(() => {});
             }
-            this.addLogEntry({ type: 'WARN', msg: 'Аккаунт оставлен без почты — восстановить пароль будет нельзя', ts: new Date().toLocaleTimeString() });
+            this.addLogEntry({ type: 'WARN', msg: zt('Аккаунт оставлен без почты — восстановить пароль будет нельзя'), ts: new Date().toLocaleTimeString() });
             this.S.accountEmail = { ...(this.S.accountEmail || {}), email: this.S.accountEmail?.email || null, pending: null };
         }
         flow.password = '';
@@ -499,7 +499,7 @@ ZaliMixin(ZaliInterface, class {
         const field = document.getElementById('authFlowLogin');
         if (field) flow.login = String(field.value || '').trim();
         if (!flow.login) {
-            flow.error = 'Укажите логин или почту';
+            flow.error = zt('Укажите логин или почту');
             this.syncAuthFlow();
             this.focusIfDesktop(field);
             return;
@@ -518,15 +518,15 @@ ZaliMixin(ZaliInterface, class {
                 const data = await res.json().catch(() => ({}));
                 flow.resendAt = Date.now() + (Number(data?.resendCooldownSecs) || 60) * 1000;
                 if (flow.step === 'code') {
-                    flow.notice = 'Если почта привязана, новый код уже в пути. Прежний больше не действует.';
+                    flow.notice = zt('Если почта привязана, новый код уже в пути. Прежний больше не действует.');
                     this._authFlowOtp?.clear();
                 }
                 flow.step = 'code';
             } else {
-                flow.error = await this.readApiError(res, 'Не удалось запросить код');
+                flow.error = await this.readApiError(res, zt('Не удалось запросить код'));
             }
         } catch (e) {
-            if (this.S.auth.flow === flow) flow.error = this.networkErrorText(e, 'Не удалось запросить код');
+            if (this.S.auth.flow === flow) flow.error = this.networkErrorText(e, zt('Не удалось запросить код'));
         } finally {
             if (this.S.auth.flow === flow) {
                 flow.busy = false;
@@ -540,7 +540,7 @@ ZaliMixin(ZaliInterface, class {
         if (!flow || flow.kind !== 'reset' || flow.busy) return;
         const digits = String(code || this._authFlowOtp?.value() || '').replace(/\D+/g, '');
         if (digits.length !== 6) {
-            flow.error = 'Введите все 6 цифр кода';
+            flow.error = zt('Введите все 6 цифр кода');
             this.syncAuthFlow();
             return;
         }
@@ -559,17 +559,17 @@ ZaliMixin(ZaliInterface, class {
                 const data = await res.json().catch(() => ({}));
                 flow.resetToken = String(data?.resetToken || '');
                 flow.username = String(data?.username || '');
-                if (!flow.resetToken) throw new Error('Сервер не выдал токен сброса');
+                if (!flow.resetToken) throw new Error(zt('Сервер не выдал токен сброса'));
                 this._authFlowOtp?.success();
                 await new Promise(resolve => setTimeout(resolve, 380));
                 if (this.S.auth.flow !== flow) return;
                 flow.step = 'password';
             } else {
-                flow.error = await this.readApiError(res, 'Неверный или устаревший код');
+                flow.error = await this.readApiError(res, zt('Неверный или устаревший код'));
                 this._authFlowOtp?.error();
             }
         } catch (e) {
-            if (this.S.auth.flow === flow) flow.error = this.networkErrorText(e, 'Не удалось проверить код');
+            if (this.S.auth.flow === flow) flow.error = this.networkErrorText(e, zt('Не удалось проверить код'));
         } finally {
             if (this.S.auth.flow === flow) {
                 flow.busy = false;
@@ -585,12 +585,12 @@ ZaliMixin(ZaliInterface, class {
         const next = String(document.getElementById('authFlowNewPassword')?.value || '');
         const repeat = String(document.getElementById('authFlowNewPasswordRepeat')?.value || '');
         if (next.length < 8) {
-            flow.error = 'Пароль должен быть не короче 8 символов';
+            flow.error = zt('Пароль должен быть не короче 8 символов');
             this.syncAuthFlow();
             return;
         }
         if (next !== repeat) {
-            flow.error = 'Пароли не совпадают';
+            flow.error = zt('Пароли не совпадают');
             this.syncAuthFlow();
             this.focusIfDesktop(document.getElementById('authFlowNewPasswordRepeat'));
             return;
@@ -612,9 +612,9 @@ ZaliMixin(ZaliInterface, class {
             });
             if (this.S.auth.flow !== flow) return;
             if (!res.ok) {
-                flow.error = await this.readApiError(res, 'Не удалось сменить пароль');
+                flow.error = await this.readApiError(res, zt('Не удалось сменить пароль'));
                 // Токен сгорел (10 минут) — вернуться к запросу кода.
-                if (/устарел/i.test(flow.error)) {
+                if (/устарел|outdated|expired/i.test(flow.error)) {
                     flow.resetToken = '';
                     flow.step = 'request';
                 }
@@ -645,7 +645,7 @@ ZaliMixin(ZaliInterface, class {
                 pending = !!account.pending;
                 if (account.state) passphrase = await this.accountVaultSecret(account.state);
             } catch (e) {
-                this.addLogEntry({ type: 'WARN', msg: `Ключ аккаунта после сброса не поднят: ${e?.message || e}`, ts: new Date().toLocaleTimeString() });
+                this.addLogEntry({ type: 'WARN', msg: zt`Ключ аккаунта после сброса не поднят: ${e?.message || e}`, ts: new Date().toLocaleTimeString() });
             }
             flow.prepared = null;
             this.S.auth.vaultPassphrase = passphrase;
@@ -656,19 +656,19 @@ ZaliMixin(ZaliInterface, class {
                 saveUnlockSecret: true,
                 resetVault: true,
             });
-            this.addLogEntry({ type: 'SUCCESS', msg: `Пароль сброшен по почте, вход выполнен как ${username}`, ts: new Date().toLocaleTimeString() });
+            this.addLogEntry({ type: 'SUCCESS', msg: zt`Пароль сброшен по почте, вход выполнен как ${username}`, ts: new Date().toLocaleTimeString() });
             this.showToast({
-                title: 'Пароль изменён',
+                title: zt('Пароль изменён'),
                 text: restored
-                    ? 'Остальные устройства вышли из аккаунта. Ключ восстановления подошёл — ключи аккаунта сохранены.'
+                    ? zt('Остальные устройства вышли из аккаунта. Ключ восстановления подошёл — ключи аккаунта сохранены.')
                     : pending
-                        ? 'Остальные устройства вышли из аккаунта. Осталось решить, что делать с ключами аккаунта.'
-                        : 'Остальные устройства вышли из аккаунта. Если какая-то переписка не читается — правой кнопкой по собеседнику → «Восстановить переписку».',
+                        ? zt('Остальные устройства вышли из аккаунта. Осталось решить, что делать с ключами аккаунта.')
+                        : zt('Остальные устройства вышли из аккаунта. Если какая-то переписка не читается — правой кнопкой по собеседнику → «Восстановить переписку».'),
                 tone: 'success',
                 timeoutMs: 9000,
             });
         } catch (e) {
-            if (this.S.auth.flow === flow) flow.error = this.networkErrorText(e, 'Не удалось сменить пароль');
+            if (this.S.auth.flow === flow) flow.error = this.networkErrorText(e, zt('Не удалось сменить пароль'));
         } finally {
             if (this.S.auth.flow === flow) flow.busy = false;
             this.updateAuthView();
@@ -689,60 +689,60 @@ ZaliMixin(ZaliInterface, class {
                 const needPassword = !flow.password;
                 return `
                     <div class="auth-flow-step">
-                        <span class="auth-flow-kicker">Шаг 2 из 2 · почта</span>
-                        <h1>Привяжите почту</h1>
-                        <p>Пришлём на неё код из 6 цифр. По почте можно будет сбросить пароль, если вы его забудете.</p>
+                        <span class="auth-flow-kicker">${zt`Шаг 2 из 2 · почта`}</span>
+                        <h1>${zt`Привяжите почту`}</h1>
+                        <p>${zt`Пришлём на неё код из 6 цифр. По почте можно будет сбросить пароль, если вы его забудете.`}</p>
                     </div>
                     <form class="auth-flow-form" data-flow-form="email-send" novalidate>
                         <input id="authFlowEmail" class="auth-input" type="email" inputmode="email" autocomplete="email"
-                               placeholder="Почта" aria-label="Почта" autocapitalize="none" spellcheck="false" maxlength="254" value="${esc(flow.email)}">
+                               placeholder="${zt`Почта`}" aria-label="${zt`Почта`}" autocapitalize="none" spellcheck="false" maxlength="254" value="${esc(flow.email)}">
                         ${needPassword ? `<input id="authFlowPassword" class="auth-input" type="password" autocomplete="current-password"
-                               placeholder="Пароль аккаунта" aria-label="Пароль аккаунта" maxlength="72">` : ''}
+                               placeholder="${zt`Пароль аккаунта`}" aria-label="${zt`Пароль аккаунта`}" maxlength="72">` : ''}
                         ${errorBox}
-                        <div class="auth-actions"><button class="auth-btn primary" type="submit" data-flow-primary>Отправить код</button></div>
+                        <div class="auth-actions"><button class="auth-btn primary" type="submit" data-flow-primary>${zt`Отправить код`}</button></div>
                     </form>
-                    ${links('<button class="auth-flow-link" type="button" data-flow-action="email-skip">Пропустить</button>')}`;
+                    ${links(`<button class="auth-flow-link" type="button" data-flow-action="email-skip">${zt`Пропустить`}</button>`)}`;
             }
             if (flow.step === 'code') {
                 return `
                     <div class="auth-flow-step">
-                        <span class="auth-flow-kicker">Шаг 2 из 2 · почта</span>
-                        <h1>Введите код</h1>
-                        <p>Отправили код из 6 цифр на <strong class="auth-flow-target" data-flow-email>${esc(flow.email)}</strong>. Он действует ${ttl} минут.</p>
+                        <span class="auth-flow-kicker">${zt`Шаг 2 из 2 · почта`}</span>
+                        <h1>${zt`Введите код`}</h1>
+                        <p>${zt`Отправили код из 6 цифр на`} <strong class="auth-flow-target" data-flow-email>${esc(flow.email)}</strong>${zt`. Он действует ${ttl} минут.`}</p>
                     </div>
                     <form class="auth-flow-form" data-flow-form="email-code" novalidate>
                         ${this.otpHTML()}
                         ${errorBox}${noticeBox}
-                        <div class="auth-actions"><button class="auth-btn primary" type="submit" data-flow-primary disabled>Подтвердить</button></div>
+                        <div class="auth-actions"><button class="auth-btn primary" type="submit" data-flow-primary disabled>${zt`Подтвердить`}</button></div>
                     </form>
                     <div class="auth-flow-row">
-                        <button class="auth-link" type="button" data-flow-action="email-resend" data-flow-resend>Отправить ещё раз</button>
-                        <button class="auth-link" type="button" data-flow-action="email-change">Другая почта</button>
+                        <button class="auth-link" type="button" data-flow-action="email-resend" data-flow-resend>${zt`Отправить ещё раз`}</button>
+                        <button class="auth-link" type="button" data-flow-action="email-change">${zt`Другая почта`}</button>
                     </div>
-                    <p class="auth-flow-hint">Письма нет пару минут? Загляните в «Спам» и отметьте письмо как «Не спам».</p>
-                    ${links('<button class="auth-flow-link" type="button" data-flow-action="email-skip">Пропустить</button>')}`;
+                    <p class="auth-flow-hint">${zt`Письма нет пару минут? Загляните в «Спам» и отметьте письмо как «Не спам».`}</p>
+                    ${links(`<button class="auth-flow-link" type="button" data-flow-action="email-skip">${zt`Пропустить`}</button>`)}`;
             }
             if (flow.step === 'skip') {
                 return `
                     <div class="auth-flow-step">
-                        <h1>Оставить аккаунт без почты?</h1>
-                        <p>Без почты забытый пароль не восстановить: доступ к аккаунту, контактам и переписке пропадёт навсегда — вернуть его не сможем даже мы.</p>
+                        <h1>${zt`Оставить аккаунт без почты?`}</h1>
+                        <p>${zt`Без почты забытый пароль не восстановить: доступ к аккаунту, контактам и переписке пропадёт навсегда — вернуть его не сможем даже мы.`}</p>
                     </div>
                     <div class="auth-flow-facts">
                         <div class="auth-flow-fact is-warn">
                             <span class="auth-flow-fact-icon">${icon('lock-off')}</span>
-                            <div><strong>Сброс пароля недоступен</strong><span>Код для сброса приходит только на подтверждённую почту.</span></div>
+                            <div><strong>${zt`Сброс пароля недоступен`}</strong><span>${zt`Код для сброса приходит только на подтверждённую почту.`}</span></div>
                         </div>
                         <div class="auth-flow-fact">
                             <span class="auth-flow-fact-icon">${icon('gear')}</span>
-                            <div><strong>Можно привязать позже</strong><span>Настройки → Аккаунт и безопасность → Почта.</span></div>
+                            <div><strong>${zt`Можно привязать позже`}</strong><span>${zt`Настройки → Аккаунт и безопасность → Почта.`}</span></div>
                         </div>
                     </div>
                     <div class="auth-actions auth-flow-actions">
-                        <button class="auth-btn primary" type="button" data-flow-action="email-back">Привязать почту</button>
+                        <button class="auth-btn primary" type="button" data-flow-action="email-back">${zt`Привязать почту`}</button>
                         <button class="auth-btn auth-btn--countdown is-counting" type="button" data-flow-action="email-skip-confirm" disabled aria-disabled="true">
                             <span class="auth-countdown-fill" aria-hidden="true"></span>
-                            <span class="auth-countdown-label">Продолжить без почты</span>
+                            <span class="auth-countdown-label">${zt`Продолжить без почты`}</span>
                             <span class="auth-countdown-num" data-flow-countdown aria-hidden="true">5</span>
                         </button>
                     </div>`;
@@ -751,64 +751,64 @@ ZaliMixin(ZaliInterface, class {
                 return `
                     <div class="auth-flow-success" aria-hidden="true">${icon('check')}</div>
                     <div class="auth-flow-step">
-                        <h1>Почта привязана</h1>
-                        <p>Если забудете пароль, сбросите его кодом из письма на <strong class="auth-flow-target" data-flow-email>${esc(flow.email)}</strong>. Сменить почту можно в настройках.</p>
+                        <h1>${zt`Почта привязана`}</h1>
+                        <p>${zt`Если забудете пароль, сбросите его кодом из письма на`} <strong class="auth-flow-target" data-flow-email>${esc(flow.email)}</strong>${zt`. Сменить почту можно в настройках.`}</p>
                     </div>
-                    <div class="auth-actions"><button class="auth-btn primary" type="button" data-flow-action="email-done">Продолжить</button></div>`;
+                    <div class="auth-actions"><button class="auth-btn primary" type="button" data-flow-action="email-done">${zt`Продолжить`}</button></div>`;
             }
         }
         if (flow.kind === 'reset') {
             if (flow.step === 'request') {
                 return `
                     <div class="auth-flow-step">
-                        <h1>Сброс пароля</h1>
-                        <p>Укажите логин или почту аккаунта — пришлём код на привязанную почту.</p>
+                        <h1>${zt`Сброс пароля`}</h1>
+                        <p>${zt`Укажите логин или почту аккаунта — пришлём код на привязанную почту.`}</p>
                     </div>
                     <form class="auth-flow-form" data-flow-form="reset-request" novalidate>
-                        <input id="authFlowLogin" class="auth-input" type="text" autocomplete="username" placeholder="Логин или почта"
-                               aria-label="Логин или почта" autocapitalize="none" spellcheck="false" maxlength="254" value="${esc(flow.login)}">
+                        <input id="authFlowLogin" class="auth-input" type="text" autocomplete="username" placeholder="${zt`Логин или почта`}"
+                               aria-label="${zt`Логин или почта`}" autocapitalize="none" spellcheck="false" maxlength="254" value="${esc(flow.login)}">
                         ${errorBox}
-                        <div class="auth-actions"><button class="auth-btn primary" type="submit" data-flow-primary>Получить код</button></div>
+                        <div class="auth-actions"><button class="auth-btn primary" type="submit" data-flow-primary>${zt`Получить код`}</button></div>
                     </form>
-                    ${links('<button class="auth-flow-link" type="button" data-flow-action="reset-cancel">Вернуться ко входу</button>')}`;
+                    ${links(`<button class="auth-flow-link" type="button" data-flow-action="reset-cancel">${zt`Вернуться ко входу`}</button>`)}`;
             }
             if (flow.step === 'code') {
                 return `
                     <div class="auth-flow-step">
-                        <h1>Код из письма</h1>
-                        <p>Если к аккаунту <strong class="auth-flow-target" data-flow-login>${esc(flow.login)}</strong> привязана почта, код уже в пути. Он действует ${ttl} минут.</p>
+                        <h1>${zt`Код из письма`}</h1>
+                        <p>${zt`Если к аккаунту`} <strong class="auth-flow-target" data-flow-login>${esc(flow.login)}</strong> ${zt`привязана почта, код уже в пути. Он действует ${ttl} минут.`}</p>
                     </div>
                     <form class="auth-flow-form" data-flow-form="reset-code" novalidate>
                         ${this.otpHTML()}
                         ${errorBox}${noticeBox}
-                        <div class="auth-actions"><button class="auth-btn primary" type="submit" data-flow-primary disabled>Продолжить</button></div>
+                        <div class="auth-actions"><button class="auth-btn primary" type="submit" data-flow-primary disabled>${zt`Продолжить`}</button></div>
                     </form>
                     <div class="auth-flow-row">
-                        <button class="auth-link" type="button" data-flow-action="reset-resend" data-flow-resend>Отправить ещё раз</button>
-                        <button class="auth-link" type="button" data-flow-action="reset-change">Другой аккаунт</button>
+                        <button class="auth-link" type="button" data-flow-action="reset-resend" data-flow-resend>${zt`Отправить ещё раз`}</button>
+                        <button class="auth-link" type="button" data-flow-action="reset-change">${zt`Другой аккаунт`}</button>
                     </div>
-                    <p class="auth-flow-hint">Не приходит — проверьте «Спам». Если к аккаунту не привязана почта, сбросить пароль, к сожалению, нельзя.</p>
-                    ${links('<button class="auth-flow-link" type="button" data-flow-action="reset-cancel">Вернуться ко входу</button>')}`;
+                    <p class="auth-flow-hint">${zt`Не приходит — проверьте «Спам». Если к аккаунту не привязана почта, сбросить пароль, к сожалению, нельзя.`}</p>
+                    ${links(`<button class="auth-flow-link" type="button" data-flow-action="reset-cancel">${zt`Вернуться ко входу`}</button>`)}`;
             }
             if (flow.step === 'password') {
                 return `
                     <div class="auth-flow-step">
-                        <h1>Новый пароль</h1>
-                        <p>Для аккаунта <strong class="auth-flow-target" data-flow-username>${esc(flow.username)}</strong>, не короче 8 символов.</p>
+                        <h1>${zt`Новый пароль`}</h1>
+                        <p>${zt`Для аккаунта`} <strong class="auth-flow-target" data-flow-username>${esc(flow.username)}</strong>${zt`, не короче 8 символов.`}</p>
                     </div>
                     <form class="auth-flow-form" data-flow-form="reset-password" novalidate>
                         <input type="text" autocomplete="username" value="${esc(flow.username)}" tabindex="-1" aria-hidden="true" hidden>
-                        <input id="authFlowNewPassword" class="auth-input" type="password" autocomplete="new-password" placeholder="Новый пароль" aria-label="Новый пароль" maxlength="72">
-                        <input id="authFlowNewPasswordRepeat" class="auth-input" type="password" autocomplete="new-password" placeholder="Повторите пароль" aria-label="Повторите пароль" maxlength="72">
-                        <input id="authFlowRecoveryKey" class="auth-input" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Ключ восстановления, если есть" aria-label="Ключ восстановления" maxlength="48">
+                        <input id="authFlowNewPassword" class="auth-input" type="password" autocomplete="new-password" placeholder="${zt`Новый пароль`}" aria-label="${zt`Новый пароль`}" maxlength="72">
+                        <input id="authFlowNewPasswordRepeat" class="auth-input" type="password" autocomplete="new-password" placeholder="${zt`Повторите пароль`}" aria-label="${zt`Повторите пароль`}" maxlength="72">
+                        <input id="authFlowRecoveryKey" class="auth-input" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${zt`Ключ восстановления, если есть`}" aria-label="${zt`Ключ восстановления`}" maxlength="48">
                         <div class="auth-flow-fact is-note">
                             <span class="auth-flow-fact-icon">${icon('devices')}</span>
-                            <div><strong>Все устройства выйдут из аккаунта</strong><span>Ключи переписок, сохранённые в облаке под старым паролем, удалятся. Переписки вернут ваши другие устройства или собеседники: правой кнопкой по собеседнику → «Восстановить переписку».</span></div>
+                            <div><strong>${zt`Все устройства выйдут из аккаунта`}</strong><span>${zt`Ключи переписок, сохранённые в облаке под старым паролем, удалятся. Переписки вернут ваши другие устройства или собеседники: правой кнопкой по собеседнику → «Восстановить переписку».`}</span></div>
                         </div>
                         ${errorBox}
-                        <div class="auth-actions"><button class="auth-btn primary" type="submit" data-flow-primary>Сохранить и войти</button></div>
+                        <div class="auth-actions"><button class="auth-btn primary" type="submit" data-flow-primary>${zt`Сохранить и войти`}</button></div>
                     </form>
-                    ${links('<button class="auth-flow-link" type="button" data-flow-action="reset-cancel">Отмена</button>')}`;
+                    ${links(`<button class="auth-flow-link" type="button" data-flow-action="reset-cancel">${zt`Отмена`}</button>`)}`;
             }
         }
         return '';
@@ -909,8 +909,8 @@ ZaliMixin(ZaliInterface, class {
             primary.disabled = !!flow.busy || otpIncomplete;
             primary.classList.toggle('is-busy', !!flow.busy);
             const busyLabel = {
-                'email-send': 'Отправляем…', 'email-code': 'Проверяем…', 'reset-request': 'Отправляем…',
-                'reset-code': 'Проверяем…', 'reset-password': 'Сохраняем…',
+                'email-send': zt('Отправляем…'), 'email-code': zt('Проверяем…'), 'reset-request': zt('Отправляем…'),
+                'reset-code': zt('Проверяем…'), 'reset-password': zt('Сохраняем…'),
             }[primary.closest('[data-flow-form]')?.dataset.flowForm || ''] || primary.dataset.label;
             set(primary, flow.busy ? busyLabel : primary.dataset.label);
         }
@@ -929,7 +929,7 @@ ZaliMixin(ZaliInterface, class {
         if (resend) {
             const left = (flow.resendAt || 0) - now;
             const waiting = left > 0;
-            const label = waiting ? `Ещё раз через ${this.formatCountdown(left)}` : 'Отправить ещё раз';
+            const label = waiting ? zt`Ещё раз через ${this.formatCountdown(left)}` : zt('Отправить ещё раз');
             if (resend.textContent !== label) resend.textContent = label;
             resend.disabled = waiting || !!flow.busy || (flow.kind === 'email' && !flow.sent);
         }
@@ -944,7 +944,7 @@ ZaliMixin(ZaliInterface, class {
             countdownBtn.disabled = locked;
             countdownBtn.setAttribute('aria-disabled', locked ? 'true' : 'false');
             countdownBtn.classList.toggle('is-counting', locked);
-            countdownBtn.setAttribute('aria-label', locked ? `Продолжить без почты — станет доступно через ${seconds} с` : 'Продолжить без почты');
+            countdownBtn.setAttribute('aria-label', locked ? zt`Продолжить без почты — станет доступно через ${seconds} с` : zt('Продолжить без почты'));
         }
     }
 
@@ -1091,8 +1091,8 @@ ZaliMixin(ZaliInterface, class {
                 <div class="email-row">
                     <span class="email-row-icon">${this.flowIcon('server')}</span>
                     <div class="email-row-text">
-                        <strong>${cfg.unknown ? 'Сервер не ответил' : 'Сервер не отправляет письма'}</strong>
-                        <span>${cfg.unknown ? 'Статус почты появится, когда будет связь.' : 'Привязать почту и сбросить по ней пароль на этом сервере нельзя.'}</span>
+                        <strong>${cfg.unknown ? zt('Сервер не ответил') : zt('Сервер не отправляет письма')}</strong>
+                        <span>${cfg.unknown ? zt('Статус почты появится, когда будет связь.') : zt('Привязать почту и сбросить по ней пароль на этом сервере нельзя.')}</span>
                     </div>
                 </div>`);
             return;
@@ -1100,8 +1100,8 @@ ZaliMixin(ZaliInterface, class {
         if (!status) { this.setHTMLIfChanged(host, ''); return; }
         const pending = status.pending?.email ? `
             <div class="email-pending">
-                <span>Ждёт подтверждения: <strong>${esc(status.pending.email)}</strong></span>
-                <button class="btn-flat email-btn" type="button" data-email-action="code">Ввести код</button>
+                <span>${zt`Ждёт подтверждения:`} <strong>${esc(status.pending.email)}</strong></span>
+                <button class="btn-flat email-btn" type="button" data-email-action="code">${zt`Ввести код`}</button>
             </div>` : '';
         if (status.email) {
             this.setHTMLIfChanged(host, `
@@ -1109,9 +1109,9 @@ ZaliMixin(ZaliInterface, class {
                     <span class="email-row-icon is-mine">${this.flowIcon('mail')}</span>
                     <div class="email-row-text">
                         <strong class="email-address">${esc(status.email)}</strong>
-                        <span>Подтверждена · по ней можно сбросить пароль</span>
+                        <span>${zt`Подтверждена · по ней можно сбросить пароль`}</span>
                     </div>
-                    <button class="btn-flat email-btn" type="button" data-email-action="change">Сменить</button>
+                    <button class="btn-flat email-btn" type="button" data-email-action="change">${zt`Сменить`}</button>
                 </div>
                 ${pending}`);
             return;
@@ -1120,12 +1120,12 @@ ZaliMixin(ZaliInterface, class {
             <div class="email-row is-missing">
                 <span class="email-row-icon is-warn">${this.flowIcon('mail-warn')}</span>
                 <div class="email-row-text">
-                    <strong>Почта не привязана</strong>
-                    <span>Если забудете пароль, восстановить аккаунт не получится.</span>
+                    <strong>${zt`Почта не привязана`}</strong>
+                    <span>${zt`Если забудете пароль, восстановить аккаунт не получится.`}</span>
                 </div>
             </div>
             ${pending}
-            <button class="auth-btn primary email-link-btn" type="button" data-email-action="link">Привязать почту</button>`);
+            <button class="auth-btn primary email-link-btn" type="button" data-email-action="link">${zt`Привязать почту`}</button>`);
     }
 
     bindEmailSettingsEvents() {
@@ -1152,7 +1152,7 @@ ZaliMixin(ZaliInterface, class {
             <div class="coin-transfer-box email-dialog-box" role="dialog" aria-modal="true" aria-labelledby="emailDialogTitle">
                 <div class="coin-transfer-head">
                     <h2 id="emailDialogTitle"></h2>
-                    <button class="avatar-crop-close" type="button" aria-label="Закрыть" data-email-dialog="close">×</button>
+                    <button class="avatar-crop-close" type="button" aria-label="${zt`Закрыть`}" data-email-dialog="close">×</button>
                 </div>
                 <div class="email-dialog-body" data-email-dialog-body></div>
             </div>`;
@@ -1215,9 +1215,9 @@ ZaliMixin(ZaliInterface, class {
         const esc = (v) => this.esc(String(v ?? ''));
         const ttl = this.emailCodeTtlMinutes();
         const titles = {
-            form: state.change ? 'Сменить почту' : 'Привязать почту',
-            code: 'Код из письма',
-            done: 'Почта привязана',
+            form: state.change ? zt('Сменить почту') : zt('Привязать почту'),
+            code: zt('Код из письма'),
+            done: zt('Почта привязана'),
         };
         title.textContent = titles[state.step] || '';
         const current = this.S.accountEmail?.email;
@@ -1226,34 +1226,34 @@ ZaliMixin(ZaliInterface, class {
             body.innerHTML = `
                 <form class="email-dialog-form" novalidate>
                     <p class="email-dialog-text">${state.change && current
-                        ? `Сейчас: <strong>${esc(current)}</strong>. Пришлём код на новый адрес, а на прежний — уведомление о смене.`
-                        : 'Пришлём на неё код из 6 цифр. По почте можно сбросить пароль, если вы его забудете.'}</p>
-                    <label class="email-dialog-label" for="emailDialogAddress">${state.change ? 'Новая почта' : 'Почта'}</label>
+                        ? `${zt`Сейчас:`} <strong>${esc(current)}</strong>${zt`. Пришлём код на новый адрес, а на прежний — уведомление о смене.`}`
+                        : zt('Пришлём на неё код из 6 цифр. По почте можно сбросить пароль, если вы его забудете.')}</p>
+                    <label class="email-dialog-label" for="emailDialogAddress">${state.change ? zt('Новая почта') : zt('Почта')}</label>
                     <input id="emailDialogAddress" class="settings-input email-dialog-input" type="email" inputmode="email" autocomplete="email"
                            placeholder="name@example.com" autocapitalize="none" spellcheck="false" maxlength="254" value="${esc(state.email)}">
-                    <label class="email-dialog-label" for="emailDialogPassword">Текущий пароль</label>
+                    <label class="email-dialog-label" for="emailDialogPassword">${zt`Текущий пароль`}</label>
                     <input id="emailDialogPassword" class="settings-input email-dialog-input" type="password" autocomplete="current-password" maxlength="72">
                     <div class="email-dialog-error" data-email-error role="alert"></div>
                     <div class="coin-transfer-actions">
-                        <button class="btn-flat" type="button" data-email-dialog="cancel">Отмена</button>
-                        <button class="auth-btn primary" type="submit" data-email-primary>Отправить код</button>
+                        <button class="btn-flat" type="button" data-email-dialog="cancel">${zt`Отмена`}</button>
+                        <button class="auth-btn primary" type="submit" data-email-primary>${zt`Отправить код`}</button>
                     </div>
                 </form>`;
             this.focusIfDesktop(body.querySelector(state.email ? '#emailDialogPassword' : '#emailDialogAddress'));
         } else if (state.step === 'code') {
             body.innerHTML = `
                 <form class="email-dialog-form" novalidate>
-                    <p class="email-dialog-text">Отправили код на <strong>${esc(state.email)}</strong>. Он действует ${ttl} минут.</p>
+                    <p class="email-dialog-text">${zt`Отправили код на`} <strong>${esc(state.email)}</strong>${zt`. Он действует ${ttl} минут.`}</p>
                     ${this.otpHTML()}
                     <div class="email-dialog-error" data-email-error role="alert"></div>
                     <div class="email-dialog-notice" data-email-notice role="status"></div>
                     <div class="email-dialog-row">
-                        <button class="email-dialog-link" type="button" data-email-dialog="resend" data-email-resend>Отправить ещё раз</button>
-                        <button class="email-dialog-link" type="button" data-email-dialog="other">Другая почта</button>
+                        <button class="email-dialog-link" type="button" data-email-dialog="resend" data-email-resend>${zt`Отправить ещё раз`}</button>
+                        <button class="email-dialog-link" type="button" data-email-dialog="other">${zt`Другая почта`}</button>
                     </div>
                     <div class="coin-transfer-actions">
-                        <button class="btn-flat" type="button" data-email-dialog="cancel">Отмена</button>
-                        <button class="auth-btn primary" type="submit" data-email-primary disabled>Подтвердить</button>
+                        <button class="btn-flat" type="button" data-email-dialog="cancel">${zt`Отмена`}</button>
+                        <button class="auth-btn primary" type="submit" data-email-primary disabled>${zt`Подтвердить`}</button>
                     </div>
                 </form>`;
             state.otp = this.bindOtp(body, {
@@ -1266,10 +1266,10 @@ ZaliMixin(ZaliInterface, class {
                 <form class="email-dialog-form" novalidate>
                     <div class="email-dialog-done">
                         <span class="email-dialog-done-mark" aria-hidden="true">${this.flowIcon('check')}</span>
-                        <p class="email-dialog-text">Теперь пароль можно сбросить кодом из письма на <strong>${esc(state.email)}</strong>.</p>
+                        <p class="email-dialog-text">${zt`Теперь пароль можно сбросить кодом из письма на`} <strong>${esc(state.email)}</strong>.</p>
                     </div>
                     <div class="coin-transfer-actions">
-                        <button class="auth-btn primary" type="submit" data-email-primary>Готово</button>
+                        <button class="auth-btn primary" type="submit" data-email-primary>${zt`Готово`}</button>
                     </div>
                 </form>`;
             this.focusIfDesktop(body.querySelector('[data-email-primary]'));
@@ -1293,7 +1293,7 @@ ZaliMixin(ZaliInterface, class {
             if (!primary.dataset.label) primary.dataset.label = primary.textContent;
             const otpIncomplete = !!state.otp && state.otp.value().length < 6;
             primary.disabled = state.busy || otpIncomplete;
-            const busyText = state.step === 'form' ? 'Отправляем…' : 'Проверяем…';
+            const busyText = state.step === 'form' ? zt('Отправляем…') : zt('Проверяем…');
             const text = state.busy ? busyText : primary.dataset.label;
             if (primary.textContent !== text) primary.textContent = text;
         }
@@ -1307,7 +1307,7 @@ ZaliMixin(ZaliInterface, class {
         const resend = state.overlay.querySelector('[data-email-resend]');
         if (!resend) return;
         const left = (state.resendAt || 0) - Date.now();
-        const label = left > 0 ? `Ещё раз через ${this.formatCountdown(left)}` : 'Отправить ещё раз';
+        const label = left > 0 ? zt`Ещё раз через ${this.formatCountdown(left)}` : zt('Отправить ещё раз');
         if (resend.textContent !== label) resend.textContent = label;
         resend.disabled = left > 0 || state.busy || !state.canResend;
     }
@@ -1319,12 +1319,12 @@ ZaliMixin(ZaliInterface, class {
         state.email = String(box.querySelector('#emailDialogAddress')?.value || '').trim();
         state.password = String(box.querySelector('#emailDialogPassword')?.value || '');
         if (!this.looksLikeEmail(state.email)) {
-            state.error = 'Проверьте адрес почты';
+            state.error = zt('Проверьте адрес почты');
             this.syncEmailDialog();
             return;
         }
         if (!state.password) {
-            state.error = 'Введите текущий пароль';
+            state.error = zt('Введите текущий пароль');
             this.syncEmailDialog();
             this.focusIfDesktop(box.querySelector('#emailDialogPassword'));
             return;
@@ -1351,9 +1351,9 @@ ZaliMixin(ZaliInterface, class {
                 this.renderEmailDialog();
                 return;
             }
-            state.error = await this.readApiError(res, 'Не удалось отправить код');
+            state.error = await this.readApiError(res, zt('Не удалось отправить код'));
         } catch (e) {
-            if (this._emailDialog === state) state.error = this.networkErrorText(e, 'Не удалось отправить код');
+            if (this._emailDialog === state) state.error = this.networkErrorText(e, zt('Не удалось отправить код'));
         }
         if (this._emailDialog === state) {
             state.busy = false;
@@ -1373,14 +1373,14 @@ ZaliMixin(ZaliInterface, class {
             if (res.ok) {
                 const data = await res.json().catch(() => ({}));
                 state.resendAt = Date.now() + (Number(data?.pending?.resendIn ?? 60) || 60) * 1000;
-                state.notice = 'Новый код отправлен. Прежний больше не действует.';
+                state.notice = zt('Новый код отправлен. Прежний больше не действует.');
                 state.otp?.clear();
             } else {
-                state.error = await this.readApiError(res, 'Не удалось отправить код');
+                state.error = await this.readApiError(res, zt('Не удалось отправить код'));
                 if (res.status === 404) { state.step = 'form'; state.busy = false; this.renderEmailDialog(); return; }
             }
         } catch (e) {
-            if (this._emailDialog === state) state.error = this.networkErrorText(e, 'Не удалось отправить код');
+            if (this._emailDialog === state) state.error = this.networkErrorText(e, zt('Не удалось отправить код'));
         }
         if (this._emailDialog === state) {
             state.busy = false;
@@ -1410,7 +1410,7 @@ ZaliMixin(ZaliInterface, class {
                 state.email = String(data?.email || state.email);
                 this.S.accountEmail = { enabled: true, email: state.email, verifiedAt: data?.verifiedAt || null, pending: null };
                 state.otp?.success();
-                this.addLogEntry({ type: 'SUCCESS', msg: `Почта ${this.maskEmail(state.email)} привязана к аккаунту`, ts: new Date().toLocaleTimeString() });
+                this.addLogEntry({ type: 'SUCCESS', msg: zt`Почта ${this.maskEmail(state.email)} привязана к аккаунту`, ts: new Date().toLocaleTimeString() });
                 try { localStorage.removeItem(this.emailOnboardingStorageKey()); } catch (e) {}
                 await new Promise(resolve => setTimeout(resolve, 420));
                 if (this._emailDialog !== state) return;
@@ -1420,10 +1420,10 @@ ZaliMixin(ZaliInterface, class {
                 this.renderEmailSettings();
                 return;
             }
-            state.error = await this.readApiError(res, 'Неверный код');
+            state.error = await this.readApiError(res, zt('Неверный код'));
             state.otp?.error();
         } catch (e) {
-            if (this._emailDialog === state) state.error = this.networkErrorText(e, 'Не удалось проверить код');
+            if (this._emailDialog === state) state.error = this.networkErrorText(e, zt('Не удалось проверить код'));
         }
         if (this._emailDialog === state) {
             state.busy = false;
@@ -1470,7 +1470,7 @@ ZaliMixin(ZaliInterface, class {
         const close = document.createElement('button');
         close.type = 'button';
         close.className = 'zali-toast-close';
-        close.setAttribute('aria-label', 'Закрыть');
+        close.setAttribute('aria-label', zt('Закрыть'));
         close.innerHTML = this.uiIcon('close');
         toast.append(mark, body, close);
         const dismiss = () => {
@@ -1518,7 +1518,7 @@ ZaliMixin(ZaliInterface, class {
         const close = document.createElement('button');
         close.type = 'button';
         close.className = 'tb-toast-close';
-        close.setAttribute('aria-label', 'Закрыть');
+        close.setAttribute('aria-label', zt('Закрыть'));
         close.innerHTML = this.uiIcon('close');
         close.addEventListener('click', () => this.hideTitlebarToast());
 

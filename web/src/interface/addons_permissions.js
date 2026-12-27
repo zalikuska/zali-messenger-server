@@ -38,13 +38,13 @@ ZaliMixin(ZaliInterface, class {
 
     addonBytesParam(params) {
         const data = params?.data;
-        if (!(data instanceof ArrayBuffer)) throw this.addonError('bad_params', 'Нужны байты');
-        if (data.byteLength > ZALI_ADDON_WRITE_MAX_BYTES) throw this.addonError('too_large', 'За один раз — не больше 32 МБ');
+        if (!(data instanceof ArrayBuffer)) throw this.addonError('bad_params', zt('Нужны байты'));
+        if (data.byteLength > ZALI_ADDON_WRITE_MAX_BYTES) throw this.addonError('too_large', zt('За один раз — не больше 32 МБ'));
         return new Uint8Array(data);
     }
 
     addonRequireVisible(instance, what) {
-        if (!instance.expanded) throw this.addonError('not_visible', `${what} — только пока аддон открыт`);
+        if (!instance.expanded) throw this.addonError('not_visible', zt`${what} — только пока аддон открыт`);
     }
 
     // ---- zali.cache: файлы аддона под cache/, до 256 МБ на аддон ----
@@ -52,7 +52,7 @@ ZaliMixin(ZaliInterface, class {
     addonCachePath(params) {
         const path = String(params?.path ?? '').replace(/^\/+/, '');
         const problem = window.ZaliAddonFormat.pathError(path);
-        if (problem) throw this.addonError('bad_path', `Путь «${path.slice(0, 80)}»: ${problem}`);
+        if (problem) throw this.addonError('bad_path', zt`Путь «${path.slice(0, 80)}»: ${problem}`);
         return ZALI_ADDON_CACHE_PREFIX + path;
     }
 
@@ -66,7 +66,7 @@ ZaliMixin(ZaliInterface, class {
             const entries = await this.addonDataList(instance.id, ZALI_ADDON_CACHE_PREFIX);
             const used = entries.reduce((sum, e) => sum + (e.path === path ? 0 : Number(e.size || 0)), 0);
             if (used + bytes.length > window.ZaliAddonFormat.LIMITS.cacheBytes) {
-                throw this.addonError('quota', 'Кеш аддона заполнен (256 МБ) — удалите ненужное через zali.cache.remove');
+                throw this.addonError('quota', zt('Кеш аддона заполнен (256 МБ) — удалите ненужное через zali.cache.remove'));
             }
             await this.addonDataWrite(instance.id, path, bytes);
             return true;
@@ -85,7 +85,7 @@ ZaliMixin(ZaliInterface, class {
 
     async addonCacheList(instance, params) {
         const prefix = String(params?.prefix ?? '').replace(/^\/+/, '');
-        if (prefix.length > 255 || /[\u0000-\u001f\\]/.test(prefix)) throw this.addonError('bad_path', 'Недопустимый префикс');
+        if (prefix.length > 255 || /[\u0000-\u001f\\]/.test(prefix)) throw this.addonError('bad_path', zt('Недопустимый префикс'));
         const entries = await this.addonDataList(instance.id, ZALI_ADDON_CACHE_PREFIX + prefix);
         return entries
             .filter(e => String(e.path || '').startsWith(ZALI_ADDON_CACHE_PREFIX))
@@ -108,17 +108,17 @@ ZaliMixin(ZaliInterface, class {
     async addonNotify(instance, params) {
         const now = Date.now();
         if (now - Number(instance.lastNotifyAt || 0) < ZALI_ADDON_NOTIFY_INTERVAL_MS) {
-            throw this.addonError('rate_limited', 'Не чаще одного уведомления в 5 секунд');
+            throw this.addonError('rate_limited', zt('Не чаще одного уведомления в 5 секунд'));
         }
         const clean = (value, max) => Array.from(String(value ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim()).slice(0, max).join('');
         const title = clean(params?.title, 64);
         const body = clean(params?.body, 180);
-        if (!title && !body) throw this.addonError('bad_params', 'Нужен заголовок или текст');
+        if (!title && !body) throw this.addonError('bad_params', zt('Нужен заголовок или текст'));
         instance.lastNotifyAt = now;
         // Имя аддона всегда в заголовке: уведомление не должно выдать себя за
         // сообщение от собеседника. Пробелы и кавычки не дают оболочке принять
         // его за имя пользователя, если она попробует открыть по нему чат.
-        const sender = `Аддон «${instance.manifest.name}»`;
+        const sender = zt`Аддон «${instance.manifest.name}»`;
         const text = [title, body].filter(Boolean).join(' — ');
         if (this.hasNativeBridge()) {
             this.postNativeMessage({
@@ -148,8 +148,8 @@ ZaliMixin(ZaliInterface, class {
 
     async addonClipboardWrite(instance, params) {
         const text = String(params?.text ?? '');
-        if (text.length > 1024 * 1024) throw this.addonError('too_large', 'Текст больше 1 МБ');
-        this.addonRequireVisible(instance, 'Копировать');
+        if (text.length > 1024 * 1024) throw this.addonError('too_large', zt('Текст больше 1 МБ'));
+        this.addonRequireVisible(instance, zt('Копировать'));
         try {
             await navigator.clipboard.writeText(text);
             return true;
@@ -166,7 +166,7 @@ ZaliMixin(ZaliInterface, class {
             try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
             area.remove();
             try { instance.iframe?.focus(); } catch (e) { /* фрейма уже нет */ }
-            if (!ok) throw this.addonError('failed', 'Система не дала скопировать текст');
+            if (!ok) throw this.addonError('failed', zt('Система не дала скопировать текст'));
             return true;
         }
     }
@@ -174,10 +174,10 @@ ZaliMixin(ZaliInterface, class {
     // ---- zali.files.save ----
 
     async addonSaveFile(instance, params) {
-        this.addonRequireVisible(instance, 'Сохранять файлы');
+        this.addonRequireVisible(instance, zt('Сохранять файлы'));
         const now = Date.now();
         if (now - Number(instance.lastSaveAt || 0) < ZALI_ADDON_SAVE_INTERVAL_MS) {
-            throw this.addonError('rate_limited', 'Не чаще одного файла в 2 секунды');
+            throw this.addonError('rate_limited', zt('Не чаще одного файла в 2 секунды'));
         }
         const bytes = this.addonBytesParam(params);
         let name = String(params?.name ?? '').replace(/[\u0000-\u001f\u007f/\\:*?"<>|]/g, '_').replace(/^[.\s]+/, '').trim().slice(0, 128);
@@ -187,29 +187,29 @@ ZaliMixin(ZaliInterface, class {
         instance.lastSaveAt = now;
         const dataUrl = `data:${mime};base64,${this.addonBytesToBase64(bytes)}`;
         const ok = await this.downloadAttachmentFromHref(dataUrl, name);
-        if (ok === false) throw this.addonError('failed', 'Не удалось сохранить файл');
+        if (ok === false) throw this.addonError('failed', zt('Не удалось сохранить файл'));
         return true;
     }
 
     // ---- zali.mic: запись идёт в приложении, аддону отдаются готовые байты ----
 
     async addonMicStart(instance) {
-        if (instance.recorder) throw this.addonError('busy', 'Запись уже идёт');
-        this.addonRequireVisible(instance, 'Начать запись');
+        if (instance.recorder) throw this.addonError('busy', zt('Запись уже идёт'));
+        this.addonRequireVisible(instance, zt('Начать запись'));
         if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
-            throw this.addonError('unsupported', 'Запись звука здесь недоступна');
+            throw this.addonError('unsupported', zt('Запись звука здесь недоступна'));
         }
         let stream;
         try {
             // Как в звонке: на десктопе микрофон из оболочки (без VoiceProcessingIO).
             stream = (await this.tryNativeMicStream?.()) || await navigator.mediaDevices.getUserMedia({ audio: this.micAudioConstraints() });
         } catch (error) {
-            throw this.addonError('denied', 'Нет доступа к микрофону — разрешите его приложению');
+            throw this.addonError('denied', zt('Нет доступа к микрофону — разрешите его приложению'));
         }
         // Пока ждали разрешения, аддон могли остановить.
         if (!this.addonInstances().has(instance.id) || instance.recorder) {
             stream.getTracks().forEach(t => t.stop());
-            throw this.addonError('cancelled', 'Запись отменена');
+            throw this.addonError('cancelled', zt('Запись отменена'));
         }
         const candidates = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus', 'audio/webm'];
         const mimeType = candidates.find(type => window.MediaRecorder.isTypeSupported?.(type)) || '';
@@ -218,7 +218,7 @@ ZaliMixin(ZaliInterface, class {
             recorder = new window.MediaRecorder(stream, mimeType ? { mimeType } : undefined);
         } catch (error) {
             stream.getTracks().forEach(t => t.stop());
-            throw this.addonError('unsupported', 'Запись звука здесь недоступна');
+            throw this.addonError('unsupported', zt('Запись звука здесь недоступна'));
         }
         const rec = { recorder, stream, chunks: [], bytes: 0, startedAt: Date.now(), stoppedAt: 0, mimeType: recorder.mimeType || mimeType, limit: '', done: null, timer: 0 };
         rec.done = new Promise((resolve) => { recorder.addEventListener('stop', resolve, { once: true }); });
@@ -249,12 +249,12 @@ ZaliMixin(ZaliInterface, class {
 
     async addonMicStop(instance) {
         const rec = instance.recorder;
-        if (!rec) throw this.addonError('not_recording', 'Запись не идёт');
+        if (!rec) throw this.addonError('not_recording', zt('Запись не идёт'));
         if (rec.recorder.state !== 'inactive') {
             try { rec.recorder.stop(); } catch (e) { /* уже остановлен */ }
         }
         await rec.done;
-        if (instance.recorder !== rec) throw this.addonError('cancelled', 'Запись отменена');
+        if (instance.recorder !== rec) throw this.addonError('cancelled', zt('Запись отменена'));
         instance.recorder = null;
         this.renderAddonTitlebar();
         this.renderHubAddons?.();

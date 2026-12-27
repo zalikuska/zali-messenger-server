@@ -83,7 +83,7 @@ ZaliMixin(ZaliInterface, class {
                 body: JSON.stringify(next),
                 interactive: true,
             });
-            if (!res.ok) throw new Error(res.status === 400 ? 'Сервер не принял настройки' : `Ошибка ${res.status}`);
+            if (!res.ok) throw new Error(res.status === 400 ? zt('Сервер не принял настройки') : zt`Ошибка ${res.status}`);
             this._gameFocus = this.normalizeGameFocus(await res.json());
         } catch (e) {
             // Не сохранилось — вернуть прежнее, а не показывать то, чего на сервере нет.
@@ -95,11 +95,11 @@ ZaliMixin(ZaliInterface, class {
 
     gameFocusAudienceLabel(value) {
         return ({
-            everyone: 'Всем',
-            friends: 'Только друзьям',
-            only: 'Только выбранным людям',
-            except: 'Всем, кроме выбранных',
-            nobody: 'Никому',
+            everyone: zt('Всем'),
+            friends: zt('Только друзьям'),
+            only: zt('Только выбранным людям'),
+            except: zt('Всем, кроме выбранных'),
+            nobody: zt('Никому'),
         })[value] || value;
     }
 
@@ -114,18 +114,18 @@ ZaliMixin(ZaliInterface, class {
         set('gameFocusScope', el => { el.hidden = s.mode === 'off'; });
         set('gameFocusPeopleBox', el => { el.hidden = !(s.audience === 'only' || s.audience === 'except'); });
         set('gameFocusPeopleTitle', el => {
-            el.textContent = s.audience === 'except' ? 'Не применять к этим людям' : 'Применять только к этим людям';
+            el.textContent = s.audience === 'except' ? zt('Не применять к этим людям') : zt('Применять только к этим людям');
         });
         const chips = (items, attr) => items.length
-            ? items.map(item => `<button type="button" class="btn-flat game-focus-chip" ${attr}="${this.esc(item)}" title="Убрать">${this.esc(item)} ×</button>`).join(' ')
+            ? items.map(item => `<button type="button" class="btn-flat game-focus-chip" ${attr}="${this.esc(item)}" title="${zt`Убрать`}">${this.esc(item)} ×</button>`).join(' ')
             : '';
         set('gameFocusGamesList', el => this.setHTMLIfChanged(el, chips(s.games, 'data-game-focus-game')));
         this.renderGameFocusPicker();
         set('gameFocusPeopleList', el => this.setHTMLIfChanged(el, chips(s.people, 'data-game-focus-person')));
         set('gameFocusGamesHint', el => {
             el.textContent = s.games.length
-                ? 'Режим действует только в этих играх.'
-                : 'Список пуст — режим действует в любой игре.';
+                ? zt('Режим действует только в этих играх.')
+                : zt('Список пуст — режим действует в любой игре.');
         });
         set('gameFocusOptions', el => {
             const html = this.gameCatalog().map(([name]) => `<option value="${this.esc(name)}"></option>`).join('');
@@ -133,29 +133,29 @@ ZaliMixin(ZaliInterface, class {
         });
         set('gameFocusStatusText', el => {
             if (this._gameFocusError) {
-                el.textContent = `Не сохранено: ${this._gameFocusError}`;
+                el.textContent = zt`Не сохранено: ${this._gameFocusError}`;
                 return;
             }
             if (s.mode === 'off') {
-                el.textContent = 'Выключено: уведомления приходят как обычно, даже когда вы в игре.';
+                el.textContent = zt('Выключено: уведомления приходят как обычно, даже когда вы в игре.');
                 return;
             }
             const how = s.mode === 'defer'
-                ? 'уведомления будут отложены до конца игровой сессии'
-                : 'уведомления будут приходить без звука';
+                ? zt('уведомления будут отложены до конца игровой сессии')
+                : zt('уведомления будут приходить без звука');
             const who = ({
-                everyone: 'от всех',
-                friends: 'от друзей',
-                only: `только от выбранных (${s.people.length})`,
-                except: `от всех, кроме выбранных (${s.people.length})`,
+                everyone: zt('от всех'),
+                friends: zt('от друзей'),
+                only: zt`только от выбранных (${s.people.length})`,
+                except: zt`от всех, кроме выбранных (${s.people.length})`,
                 nobody: '',
             })[s.audience];
             const needs = this.gameActivityDetectionSupported?.()
                 ? ''
-                : ' Игру в браузере не определить — режим работает в приложении для macOS и Windows.';
+                : zt(' Игру в браузере не определить — режим работает в приложении для macOS и Windows.');
             el.textContent = s.audience === 'nobody'
-                ? 'Аудитория «Никому» — режим фактически выключен.'
-                : `Когда вы в игре, ${how} ${who}.${needs}`;
+                ? zt('Аудитория «Никому» — режим фактически выключен.')
+                : zt`Когда вы в игре, ${how} ${who}.${needs}`;
         });
     }
 
@@ -189,7 +189,7 @@ ZaliMixin(ZaliInterface, class {
         const filter = String(document.getElementById('inputGameFocusPersonFilter')?.value || '').trim().toLowerCase();
         const candidates = this.gameFocusCandidates().filter(name => !filter || name.toLowerCase().includes(filter));
         if (!candidates.length) {
-            const empty = filter ? 'Никого не найдено' : 'Контактов пока нет — введите логин ниже';
+            const empty = filter ? zt('Никого не найдено') : zt('Контактов пока нет — введите логин ниже');
             this.setHTMLIfChanged(box, `<div class="game-focus-pick-empty">${this.esc(empty)}</div>`);
             return;
         }
@@ -386,7 +386,7 @@ ZaliMixin(ZaliInterface, class {
             const last = notes[notes.length - 1];
             const text = notes.length === 1
                 ? last.text
-                : `${notes.length} ${this.ruPlural(notes.length, 'сообщение', 'сообщения', 'сообщений')}, пока вы играли`;
+                : zt`${notes.length} ${this.ruPlural(notes.length, 'сообщение', 'сообщения', 'сообщений')}, пока вы играли`;
             this.presentMessageNotification({
                 sender,
                 text,
@@ -473,12 +473,12 @@ ZaliMixin(ZaliInterface, class {
         }
         const who = this.esc(peer);
         const text = note.mode === 'defer'
-            ? `<strong>${who}</strong> сейчас в игре и получит уведомление о сообщении по окончании игровой сессии.`
-            : `Отправлено тихо: <strong>${who}</strong> сейчас в игре — уведомление придёт без звука.`;
+            ? `<strong>${who}</strong> ${zt`сейчас в игре и получит уведомление о сообщении по окончании игровой сессии.`}`
+            : `${zt`Отправлено тихо:`} <strong>${who}</strong> ${zt`сейчас в игре — уведомление придёт без звука.`}`;
         this.setHTMLIfChanged(box, `
             <span class="composer-focus-icon">${this.gameActivityIconHTML?.() || ''}</span>
             <span class="composer-focus-text">${text}</span>
-            <button type="button" class="btn-flat composer-focus-btn" data-focus-notify-anyway="${this.esc(note.messageId)}">Всё равно оповестить</button>
+            <button type="button" class="btn-flat composer-focus-btn" data-focus-notify-anyway="${this.esc(note.messageId)}">${zt`Всё равно оповестить`}</button>
         `);
         box.hidden = false;
     }

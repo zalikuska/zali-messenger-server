@@ -356,7 +356,7 @@ ZaliMixin(ZaliInterface, class {
         this.S.users.forEach(contact => this.initChat(contact));
         const others = this.S.users.filter(contact => contact !== this.myName());
         this.trace(`setUsers count=${this.S.users.length} others=${others.join(',')}`);
-        this.addLogEntry({ type: 'INFO', msg: `Загружен список пользователей: ${others.join(', ')}`, ts: new Date().toLocaleTimeString() });
+        this.addLogEntry({ type: 'INFO', msg: zt`Загружен список пользователей: ${others.join(', ')}`, ts: new Date().toLocaleTimeString() });
         this.renderContactSuggestions();
     }
 
@@ -392,7 +392,7 @@ ZaliMixin(ZaliInterface, class {
                 this.S.current = null;
                 this.saveStoredCurrentContact(null);
                 const set = (id, v) => { const e = document.getElementById(id); if(e) e.textContent = v; };
-                set('tbChat', 'Нет контактов');
+                set('tbChat', zt('Нет контактов'));
                 // Render the user's own avatar here (same as renderServerToolbar's empty
                 // state) rather than hard-coding the fallback letter — otherwise this
                 // clobbers the just-loaded avatar image and it flashes then disappears.
@@ -401,7 +401,7 @@ ZaliMixin(ZaliInterface, class {
                     this.clearServerAvatarPaint(avaEl);
                     avaEl.innerHTML = this.renderAvatarHTML(this.myName(), 'avatar-img', this.myName());
                 }
-                set('chatHdrName', 'Добавьте контакт');
+                set('chatHdrName', zt('Добавьте контакт'));
                 // Иначе в боковой колонке остаётся прежняя разметка (в т.ч. «Серверов пока нет»).
                 this.renderContacts();
             }
@@ -799,7 +799,7 @@ ZaliMixin(ZaliInterface, class {
         if (wasOn !== !!connected && this.messageSyncTimer) this.scheduleConversationSyncPolling();
         // Частые обрывы — повод для автоматического отчёта (diagnostic_reports.js).
         if (wasOn && !connected) this.noteRealtimeDrop();
-        this.addLogEntry({ type: connected ? 'SUCCESS' : 'WARN', msg: connected ? 'WebSocket соединение установлено' : 'WebSocket соединение разорвано', ts: new Date().toLocaleTimeString() });
+        this.addLogEntry({ type: connected ? 'SUCCESS' : 'WARN', msg: connected ? zt('WebSocket соединение установлено') : zt('WebSocket соединение разорвано'), ts: new Date().toLocaleTimeString() });
         if (connected) {
             // Connection (re)established — drain the outbox immediately instead of
             // waiting out each message's retry backoff (which grows up to 30s). This
@@ -966,7 +966,7 @@ ZaliMixin(ZaliInterface, class {
             this.markMessageStatus(payload, 'sent');
             this.dropPendingOutbox(payload);
         }
-        this.addLogEntry({ type: 'SUCCESS', msg: 'Сообщение подтверждено сервером', ts: new Date().toLocaleTimeString() });
+        this.addLogEntry({ type: 'SUCCESS', msg: zt('Сообщение подтверждено сервером'), ts: new Date().toLocaleTimeString() });
     }
 
     /**
@@ -987,7 +987,7 @@ ZaliMixin(ZaliInterface, class {
         if (!row) return;
         this.setFileIconProgress(row, ratio);
         const label = row.querySelector('.msg-state.is-pending');
-        if (label) label.firstChild && (label.firstChild.textContent = `Отправляется… ${Math.round(ratio * 100)}%`);
+        if (label) label.firstChild && (label.firstChild.textContent = zt`Отправляется… ${Math.round(ratio * 100)}%`);
     }
 
     onSendError(payload) {
@@ -1015,10 +1015,10 @@ ZaliMixin(ZaliInterface, class {
         this.addLogEntry({
             type: permanentError ? 'ERROR' : 'WARN',
             msg: permanentError
-                ? 'Сообщение отклонено сервером без ретрая'
+                ? zt('Сообщение отклонено сервером без ретрая')
                 : (networkError
-                    ? 'Сбой сети при отправке, повтор автоматически'
-                    : 'Сервер временно недоступен, повтор отправки'),
+                    ? zt('Сбой сети при отправке, повтор автоматически')
+                    : zt('Сервер временно недоступен, повтор отправки')),
             ts: new Date().toLocaleTimeString()
         });
     }

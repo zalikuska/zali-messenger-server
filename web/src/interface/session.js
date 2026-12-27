@@ -151,13 +151,13 @@ ZaliMixin(ZaliInterface, class {
             ? (audio.muted ? 'audio muted' : audio.paused ? 'audio paused' : 'audio ready')
             : remoteTrackCount
                 ? 'stream only'
-                : 'нет трека';
+                : zt('нет трека');
         const playbackValue = audio
             ? (audio.paused ? 'paused' : audio.readyState >= 2 ? 'playing' : 'waiting')
             : 'none';
         const micValue = localStream
             ? `${localStream.getAudioTracks().length} track${localStream.getAudioTracks().length === 1 ? '' : 's'}`
-            : 'нет микрофона';
+            : zt('нет микрофона');
 
         const toneByState = (state, activeTone = 'good') => {
             const s = String(state || '').toLowerCase();
@@ -171,31 +171,31 @@ ZaliMixin(ZaliInterface, class {
             {
                 label: 'ICE',
                 value: iceState,
-                sub: connectionState === 'connected' ? 'канал поднят' : 'ожидаем согласование',
+                sub: connectionState === 'connected' ? zt('канал поднят') : zt('ожидаем согласование'),
                 tone: toneByState(iceState),
             },
             {
                 label: 'RTP out',
                 value: hasOut ? `${this.formatBytes(stats.outBytes || 0)} · ${stats.outPackets || 0} pkts` : '0 B',
-                sub: hasOut ? 'уходит в сеть' : 'пока тишина',
+                sub: hasOut ? zt('уходит в сеть') : zt('пока тишина'),
                 tone: hasOut ? 'good' : toneByState(connectionState, 'warn'),
             },
             {
                 label: 'RTP in',
                 value: hasIn ? `${this.formatBytes(stats.inBytes || 0)} · ${stats.inPackets || 0} pkts` : '0 B',
-                sub: hasIn ? 'приходит с удалённой стороны' : 'не получаем RTP',
+                sub: hasIn ? zt('приходит с удалённой стороны') : zt('не получаем RTP'),
                 tone: hasIn ? 'good' : 'bad',
             },
             {
                 label: 'Candidate pair',
-                value: candidatePair ? `${candidatePair.localLabel || candidatePair.local || 'local'} → ${candidatePair.remoteLabel || candidatePair.remote || 'remote'}` : 'не выбран',
+                value: candidatePair ? `${candidatePair.localLabel || candidatePair.local || 'local'} → ${candidatePair.remoteLabel || candidatePair.remote || 'remote'}` : zt('не выбран'),
                 sub: candidatePair ? `rtt ${candidatePair.currentRoundTripTime ?? 'n/a'} · ${this.formatBytes(candidatePair.bytesSent || 0)} / ${this.formatBytes(candidatePair.bytesReceived || 0)}` : `local ${localCandidates} / remote ${remoteCandidates}`,
                 tone: candidatePair ? 'good' : 'warn',
             },
             {
                 label: 'Audio route',
                 value: routeValue,
-                sub: remoteTrackCount ? `tracks: ${remoteTrackCount}` : 'ждём remote-track',
+                sub: remoteTrackCount ? `tracks: ${remoteTrackCount}` : zt('ждём remote-track'),
                 tone: remoteTrackCount ? 'good' : 'warn',
             },
             {
@@ -363,16 +363,16 @@ ZaliMixin(ZaliInterface, class {
 
     formatRecentAccountTime(ts) {
         const value = Number(ts || 0);
-        if (!value) return 'недавний вход';
+        if (!value) return zt('недавний вход');
         try {
-            return `вход ${new Date(value).toLocaleDateString('ru-RU', {
+            return zt`вход ${new Date(value).toLocaleDateString(ZaliI18n.locale, {
                 day: '2-digit',
                 month: 'short',
                 hour: '2-digit',
                 minute: '2-digit',
             })}`;
         } catch (e) {
-            return 'недавний вход';
+            return zt('недавний вход');
         }
     }
 
@@ -381,7 +381,7 @@ ZaliMixin(ZaliInterface, class {
         if (!box) return;
         const accounts = this.loadRecentAccounts();
         if (!accounts.length) {
-            this.setHTMLIfChanged(box, '<div class="recent-accounts-empty">После входа аккаунты появятся здесь для быстрого переключения на этом устройстве.</div>');
+            this.setHTMLIfChanged(box, `<div class="recent-accounts-empty">${zt`После входа аккаунты появятся здесь для быстрого переключения на этом устройстве.`}</div>`);
             return;
         }
         const current = String(this.S.session?.username || '').trim().toLowerCase();
@@ -397,16 +397,16 @@ ZaliMixin(ZaliInterface, class {
                     <span class="recent-account-ava" aria-hidden="true">${this.esc(letter)}</span>
                     <div class="recent-account-main">
                         <div class="recent-account-name">${this.esc(username)}</div>
-                        <div class="recent-account-meta">${active ? 'Текущий аккаунт' : this.esc(this.formatRecentAccountTime(account.lastUsedAt))}</div>
+                        <div class="recent-account-meta">${active ? zt('Текущий аккаунт') : this.esc(this.formatRecentAccountTime(account.lastUsedAt))}</div>
                     </div>
                     ${active ? '' : `<div class="recent-account-actions">
-                        <button class="btn-flat recent-account-remove" type="button" data-remove-recent-account="${this.esc(username)}" title="Убрать из быстрых аккаунтов" aria-label="Убрать ${this.esc(username)} из быстрых аккаунтов"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button>
-                        <button class="btn-flat recent-account-switch" type="button" data-switch-account="${this.esc(username)}">Войти</button>
+                        <button class="btn-flat recent-account-remove" type="button" data-remove-recent-account="${this.esc(username)}" title="${zt`Убрать из быстрых аккаунтов`}" aria-label="${zt`Убрать ${this.esc(username)} из быстрых аккаунтов`}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button>
+                        <button class="btn-flat recent-account-switch" type="button" data-switch-account="${this.esc(username)}">${zt`Войти`}</button>
                     </div>`}
                 </div>
             `;
         }).join('');
-        this.setHTMLIfChanged(box, `<div class="recent-accounts-title">Недавние аккаунты</div>${rows}`);
+        this.setHTMLIfChanged(box, `<div class="recent-accounts-title">${zt`Недавние аккаунты`}</div>${rows}`);
     }
 
     async switchRecentAccount(username) {
@@ -420,14 +420,14 @@ ZaliMixin(ZaliInterface, class {
         }
         if (this.isTokenExpired(account.token)) {
             this.forgetRecentAccountEntry(account.username, account.token);
-            const expiredMsg = `Сохранённый вход ${account.username} истёк. Войдите заново.`;
+            const expiredMsg = zt`Сохранённый вход ${account.username} истёк. Войдите заново.`;
             this.addLogEntry({ type: 'WARN', msg: expiredMsg, ts: new Date().toLocaleTimeString() });
             this.S.auth.error = expiredMsg;
             this.updateAuthView();
             return;
         }
 
-        this.addLogEntry({ type: 'INFO', msg: `Входим как ${account.username}...`, ts: new Date().toLocaleTimeString() });
+        this.addLogEntry({ type: 'INFO', msg: zt`Входим как ${account.username}...`, ts: new Date().toLocaleTimeString() });
         // Токен проверен локально — применяем сессию напрямую без HTTP round-trip.
         // Если токен окажется невалидным на сервере, первый же API-запрос вернёт 401
         // и handleUnauthorizedApiResponse инвалидирует сессию.
@@ -449,12 +449,12 @@ ZaliMixin(ZaliInterface, class {
         // opening the chat, which caused a ~15s delay. None of the sidebar data is
         // needed to render the active conversation.
         this.openChatView();
-        this.addLogEntry({ type: 'SUCCESS', msg: `Аккаунт переключён: ${this.myName()}`, ts: new Date().toLocaleTimeString() });
+        this.addLogEntry({ type: 'SUCCESS', msg: zt`Аккаунт переключён: ${this.myName()}`, ts: new Date().toLocaleTimeString() });
 
         // refreshAfterKey pulls incoming key envelopes, resolves the conversation key
         // and reloads the active chat history — this is the only thing needed to show
         // the peer's messages, so it runs on its own (non-blocking) path.
-        void this.timeStage('switch→чат готов (refreshAfterKey)', () => this.refreshAfterKey());
+        void this.timeStage(zt('switch→чат готов (refreshAfterKey)'), () => this.refreshAfterKey());
 
         // Sidebar data fills in afterwards in the background.
         void Promise.allSettled([

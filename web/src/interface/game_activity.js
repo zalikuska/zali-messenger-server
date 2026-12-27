@@ -418,18 +418,18 @@ ZaliMixin(ZaliInterface, class {
     }
 
     gameActivityLabel(activity) {
-        return activity?.name ? `Играет в ${activity.name}` : '';
+        return activity?.name ? zt`Играет в ${activity.name}` : '';
     }
 
     gameActivityDuration(activity) {
         const since = Number(activity?.since) || 0;
         if (!since) return '';
         const minutes = Math.floor((Date.now() - since) / 60000);
-        if (minutes < 1) return 'только что';
-        if (minutes < 60) return `${minutes} мин`;
+        if (minutes < 1) return zt('только что');
+        if (minutes < 60) return zt`${minutes} мин`;
         const hours = Math.floor(minutes / 60);
         const rest = minutes % 60;
-        return rest ? `${hours} ч ${rest} мин` : `${hours} ч`;
+        return rest ? zt`${hours} ч ${rest} мин` : zt`${hours} ч`;
     }
 
     // Строка «🎮 Играет в X · 2 ч» для шапки чата и профиля.
@@ -495,15 +495,15 @@ ZaliMixin(ZaliInterface, class {
             const detected = this._detectedGame;
             let text;
             if (!prefs.enabled) {
-                text = 'Выключено: никто не видит, во что вы играете.';
+                text = zt('Выключено: никто не видит, во что вы играете.');
             } else if (!supported) {
-                text = 'В браузере процессы не видны, поэтому игра не определяется. Статус работает в приложении для macOS и Windows.';
+                text = zt('В браузере процессы не видны, поэтому игра не определяется. Статус работает в приложении для macOS и Windows.');
             } else if (detected && this.isGameIgnored(detected.name)) {
-                text = `Найдено «${detected.name}», но оно в списке «это не игра» — не показываем.`;
+                text = zt`Найдено «${detected.name}», но оно в списке «это не игра» — не показываем.`;
             } else if (detected) {
-                text = `Сейчас определено: ${detected.name}.`;
+                text = zt`Сейчас определено: ${detected.name}.`;
             } else {
-                text = 'Игра не найдена. Как только вы запустите известную игру, она появится у друзей, участников ваших серверов и собеседников по личке.';
+                text = zt('Игра не найдена. Как только вы запустите известную игру, она появится у друзей, участников ваших серверов и собеседников по личке.');
             }
             status.textContent = text;
         }
@@ -514,7 +514,7 @@ ZaliMixin(ZaliInterface, class {
         }
         if (ignoredBox) {
             ignoredBox.innerHTML = prefs.ignored.length
-                ? prefs.ignored.map(item => `<button type="button" class="btn-flat" data-game-activity-unignore="${this.esc(item)}" title="Снова показывать">${this.esc(item)} ×</button>`).join(' ')
+                ? prefs.ignored.map(item => `<button type="button" class="btn-flat" data-game-activity-unignore="${this.esc(item)}" title="${zt`Снова показывать`}">${this.esc(item)} ×</button>`).join(' ')
                 : '';
             ignoredBox.hidden = prefs.ignored.length === 0;
         }

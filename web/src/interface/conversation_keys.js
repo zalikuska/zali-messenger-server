@@ -82,7 +82,7 @@ ZaliMixin(ZaliInterface, class {
                 body: JSON.stringify({ cloudVaultSyncEnabled: !!enabled }),
             });
             if (!res.ok) {
-                throw new Error(await res.text().catch(() => 'Не удалось сохранить настройку'));
+                throw new Error(await res.text().catch(() => zt('Не удалось сохранить настройку')));
             }
             const data = await res.json().catch(() => null);
             if (data && typeof data.cloudVaultSyncEnabled !== 'undefined') {
@@ -91,7 +91,7 @@ ZaliMixin(ZaliInterface, class {
             return true;
         } catch (e) {
             this.trace(`saveAccountVaultCloudSyncEnabled failed error=${e?.message || e}`);
-            this.S.auth.error = e?.message || 'Не удалось сохранить настройку облачной синхронизации ключей';
+            this.S.auth.error = e?.message || zt('Не удалось сохранить настройку облачной синхронизации ключей');
             this.updateAuthView();
             return false;
         }
@@ -582,7 +582,7 @@ ZaliMixin(ZaliInterface, class {
             if (localStorage.getItem(this.vaultResetPendingStorageKey()) !== 'true') return false;
             const res = await this.apiFetch(this.apiRoutes.vault.events, { method: 'DELETE' });
             if (!res.ok) {
-                throw new Error(await res.text().catch(() => 'Не удалось очистить server vault'));
+                throw new Error(await res.text().catch(() => zt('Не удалось очистить server vault')));
             }
             localStorage.removeItem(this.vaultResetPendingStorageKey());
             this.trace(`ensureServerVaultReset reason=${reason} cleared=true`);

@@ -67,12 +67,12 @@ ZaliMixin(ZaliInterface, class {
             try {
                 const res = await this.apiFetch('/api/moderation/standing', { interactive: !silent });
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                st.standing = await res.json();
+                st.standing = this.localizeServerLabels(await res.json());
                 st.owner = this.myName();
                 st.error = '';
             } catch (e) {
                 // Старый сервер без модерации или нет связи: тихо, раздел просто пуст.
-                if (!st.standing) st.error = 'Не удалось загрузить состояние аккаунта';
+                if (!st.standing) st.error = zt('Не удалось загрузить состояние аккаунта');
             } finally {
                 st.loading = null;
             }
@@ -97,7 +97,7 @@ ZaliMixin(ZaliInterface, class {
             options.minute = '2-digit';
         }
         try {
-            return new Intl.DateTimeFormat('ru-RU', options).format(date).replace(' г.', '');
+            return new Intl.DateTimeFormat(ZaliI18n.locale, options).format(date).replace(' г.', ''); // i18n-wire
         } catch (e) {
             return date.toLocaleDateString();
         }
@@ -124,13 +124,13 @@ ZaliMixin(ZaliInterface, class {
 
     /** Значение справа на карточке: сколько ещё действует или чем закончилось. */
     supportCardValue(v) {
-        if (v.revoked) return { value: 'Снято', meta: this.supportFormatDate(v.createdAt) };
-        if (!v.expiresAt) return { value: 'Бессрочно', meta: v.referralFarm ? 'Снять может только администрация' : 'п. 6.2 Правил' };
-        if (!v.active) return { value: 'Истекло', meta: this.supportFormatDate(v.expiresAt) };
+        if (v.revoked) return { value: zt('Снято'), meta: this.supportFormatDate(v.createdAt) };
+        if (!v.expiresAt) return { value: zt('Бессрочно'), meta: v.referralFarm ? zt('Снять может только администрация') : zt('п. 6.2 Правил') };
+        if (!v.active) return { value: zt('Истекло'), meta: this.supportFormatDate(v.expiresAt) };
         const days = this.supportDaysLeft(v.expiresAt);
         return {
-            value: days > 0 ? `${days} ${this.supportDaysWord(days)}` : 'Сегодня',
-            meta: `до ${this.supportFormatDate(v.expiresAt)}`,
+            value: days > 0 ? `${days} ${this.supportDaysWord(days)}` : zt('Сегодня'),
+            meta: zt`до ${this.supportFormatDate(v.expiresAt)}`,
         };
     }
 
@@ -143,17 +143,17 @@ ZaliMixin(ZaliInterface, class {
         const until = s?.until ? this.supportFormatDate(s.until, { time: true }) : '';
         let note;
         if (level === 'ok') {
-            note = 'Действующих нарушений нет. Предупреждения на состояние не влияют.';
+            note = zt('Действующих нарушений нет. Предупреждения на состояние не влияют.');
         } else if (level === 'warnings') {
             const left = 3 - counted;
-            note = `Ещё ${left} ${this.ruPlural(left, 'нарушение', 'нарушения', 'нарушений')} — и отправка сообщений будет ограничена. Нарушение сгорает через 2 месяца.`;
+            note = zt`Ещё ${left} ${this.ruPlural(left, 'нарушение', 'нарушения', 'нарушений')} — и отправка сообщений будет ограничена. Нарушение сгорает через 2 месяца.`;
         } else if (level === 'restricted') {
-            note = `До ${until} нельзя писать, ставить реакции, добавлять людей и менять профиль. Читать и звонить можно.`;
+            note = zt`До ${until} нельзя писать, ставить реакции, добавлять людей и менять профиль. Читать и звонить можно.`;
         } else {
-            note = `${until ? `До ${until}` : 'Бессрочно'} можно только читать переписки и удалять своё.${s?.reviewPending ? ' Решение ещё проверит администрация.' : ''}`;
+            note = zt`${until ? zt`До ${until}` : zt('Бессрочно')} можно только читать переписки и удалять своё.${s?.reviewPending ? zt(' Решение ещё проверит администрация.') : ''}`;
         }
         // На узком экране первые две ячейки подписаны цифрами (полные подписи не влезают).
-        const labels = [['1 нарушение', '1'], ['2 нарушения', '2'], ['Ограничения', 'Ограничения'], ['Приостановка', 'Приостановка']];
+        const labels = [[zt('1 нарушение'), '1'], [zt('2 нарушения'), '2'], [zt('Ограничения'), zt('Ограничения')], [zt('Приостановка'), zt('Приостановка')]];
         const cells = labels.map(([full, short], i) => `
             <span class="sup-meter-cell${i < filled ? ' is-on' : ''}${i === 3 ? ' is-last' : ''}">
                 <i></i><span><span class="sup-meter-full">${this.esc(full)}</span><span class="sup-meter-short">${this.esc(short)}</span></span>
@@ -161,10 +161,10 @@ ZaliMixin(ZaliInterface, class {
         return `
             <section class="sup-hero" data-level="${this.esc(level)}" aria-labelledby="supStatusTitle">
                 <div class="sup-hero-copy">
-                    <span class="sup-hero-label">Состояние аккаунта</span>
-                    <h3 class="sup-hero-title" id="supStatusTitle">${this.esc(s?.title || 'С аккаунтом все отлично!')}</h3>
+                    <span class="sup-hero-label">${zt`Состояние аккаунта`}</span>
+                    <h3 class="sup-hero-title" id="supStatusTitle">${this.esc(s?.title || zt('С аккаунтом все отлично!'))}</h3>
                     <p class="sup-hero-meta">${this.esc(note)}</p>
-                    <div class="sup-meter" role="meter" aria-label="Нарушения на шкале" aria-valuemin="0" aria-valuemax="4" aria-valuenow="${this.esc(String(filled))}">${cells}</div>
+                    <div class="sup-meter" role="meter" aria-label="${zt`Нарушения на шкале`}" aria-valuemin="0" aria-valuemax="4" aria-valuenow="${this.esc(String(filled))}">${cells}</div>
                 </div>
                 <span class="sup-hero-art" aria-hidden="true"></span>
             </section>`;
@@ -178,7 +178,7 @@ ZaliMixin(ZaliInterface, class {
             <button class="sup-card" type="button" data-violation-open="${this.esc(v.id)}" data-tier="${this.esc(tier)}"${v.active ? '' : ' data-inactive'}>
                 ${this.supportTile(sign, 'card')}
                 <span class="sup-card-text">
-                    <strong>${this.esc(v.tierTitle || 'Нарушение')}</strong>
+                    <strong>${this.esc(v.tierTitle || zt('Нарушение'))}</strong>
                     <span>${this.esc(v.rule ? `${v.rule} · ${v.title}` : v.title)}</span>
                 </span>
                 <span class="sup-card-value">
@@ -199,7 +199,7 @@ ZaliMixin(ZaliInterface, class {
                 <div class="sup-row">
                     ${this.supportTile('flag', 'row')}
                     <span class="sup-row-text">
-                        <strong>На ${this.esc(r.accused)}</strong>
+                        <strong>${zt`На ${this.esc(r.accused)}`}</strong>
                         <span>${this.esc(r.rule || this.fmtTime(r.createdAt))}</span>
                     </span>
                     <span class="sup-chip" data-status="${this.esc(r.status)}">${this.esc(r.statusLabel)}</span>
@@ -212,20 +212,20 @@ ZaliMixin(ZaliInterface, class {
         const groups = [
             {
                 tier: 'serious',
-                title: 'Сразу серьёзное нарушение',
-                note: 'Приостановка на 3 месяца, за п. 3.1.1 — бессрочно',
+                title: zt('Сразу серьёзное нарушение'),
+                note: zt('Приостановка на 3 месяца, за п. 3.1.1 — бессрочно'),
                 items: policy.filter(p => p.base === 'serious'),
             },
             {
                 tier: 'violation',
-                title: 'Нарушение, грубое — серьёзное',
-                note: '2 месяца на шкале; грубый случай сразу приостанавливает',
+                title: zt('Нарушение, грубое — серьёзное'),
+                note: zt('2 месяца на шкале; грубый случай сразу приостанавливает'),
                 items: policy.filter(p => p.base === 'violation' && !p.lenientFirst && p.gross === 'serious'),
             },
             {
                 tier: 'warning',
-                title: 'Впервые — предупреждение',
-                note: 'При чистой истории; повтор или грубый случай — нарушение',
+                title: zt('Впервые — предупреждение'),
+                note: zt('При чистой истории; повтор или грубый случай — нарушение'),
                 items: policy.filter(p => p.lenientFirst),
             },
         ].filter(g => g.items.length);
@@ -246,8 +246,8 @@ ZaliMixin(ZaliInterface, class {
                 <div class="sup-policy-head">
                     ${this.supportTile('shield-check', 'row')}
                     <span class="sup-policy-head-text">
-                        <strong>Не нарушение — мер нет</strong>
-                        <span>Оскорбления, ругань, ссоры, троллинг, шутки и шутливые «угрозы», надоедливые сообщения, 18+ между взрослыми (п. 1.4 Правил)</span>
+                        <strong>${zt`Не нарушение — мер нет`}</strong>
+                        <span>${zt`Оскорбления, ругань, ссоры, троллинг, шутки и шутливые «угрозы», надоедливые сообщения, 18+ между взрослыми (п. 1.4 Правил)`}</span>
                     </span>
                 </div>
             </div>`;
@@ -275,16 +275,16 @@ ZaliMixin(ZaliInterface, class {
         const hourLeft = Number(quota.hourLeft ?? 3);
         let quotaNote;
         if (quota.cooldownUntil) {
-            quotaNote = `Подача жалоб приостановлена до ${this.supportFormatDate(quota.cooldownUntil, { time: true })}: несколько жалоб подряд оказались необоснованными.`;
+            quotaNote = zt`Подача жалоб приостановлена до ${this.supportFormatDate(quota.cooldownUntil, { time: true })}: несколько жалоб подряд оказались необоснованными.`;
         } else if (hourLeft <= 0) {
-            quotaNote = 'Лимит жалоб на этот час исчерпан — следующую можно будет отправить позже.';
+            quotaNote = zt('Лимит жалоб на этот час исчерпан — следующую можно будет отправить позже.');
         } else {
-            quotaNote = `В этот час можно отправить ещё ${hourLeft} ${this.ruPlural(hourLeft, 'жалобу', 'жалобы', 'жалоб')}.`;
+            quotaNote = zt`В этот час можно отправить ещё ${hourLeft} ${this.ruPlural(hourLeft, 'жалобу', 'жалобы', 'жалоб')}.`;
         }
         const tierShort = {
-            warning: 'не влияет на состояние',
-            violation: 'три действующих — ограничения',
-            serious: 'аккаунт приостановлен',
+            warning: zt('не влияет на состояние'),
+            violation: zt('три действующих — ограничения'),
+            serious: zt('аккаунт приостановлен'),
         };
         const tierFacts = tiers.map((t) => {
             const months = Math.round(Number(t.ttlDays || 0) / 30);
@@ -302,31 +302,31 @@ ZaliMixin(ZaliInterface, class {
             ${this.supportStatusHTML(s)}
             <section class="sup-section" aria-labelledby="supViolationsTitle">
                 <div class="sup-section-head">
-                    <h3 id="supViolationsTitle">Нарушения</h3>
+                    <h3 id="supViolationsTitle">${zt`Нарушения`}</h3>
                     ${active.length ? `<span class="sm-count hub-count">${active.length}</span>` : ''}
                 </div>
                 ${ordered.length
                     ? `<div class="sup-cards">${ordered.map(v => this.supportCardHTML(v)).join('')}</div>`
-                    : '<p class="sup-empty">Нарушений нет.</p>'}
+                    : `<p class="sup-empty">${zt`Нарушений нет.`}</p>`}
             </section>
             <section class="sup-section" aria-labelledby="supReportsTitle">
                 <div class="sup-section-head">
-                    <h3 id="supReportsTitle">Мои жалобы</h3>
+                    <h3 id="supReportsTitle">${zt`Мои жалобы`}</h3>
                     ${reports.length ? `<span class="sm-count hub-count">${reports.length}</span>` : ''}
                 </div>
                 ${reports.length
                     ? `<div class="sup-rows">${this.supportReportsHTML(reports)}</div>`
-                    : `<p class="sup-empty">Жалоб пока не было. ${touch ? 'Удерживайте' : 'Нажмите правой кнопкой на'} чужое сообщение и выберите «Пожаловаться».</p>`}
+                    : `<p class="sup-empty">${zt`Жалоб пока не было. ${touch ? zt('Удерживайте') : zt('Нажмите правой кнопкой на')} чужое сообщение и выберите «Пожаловаться».`}</p>`}
                 <p class="sup-note">${this.esc(quotaNote)}</p>
             </section>
             <section class="sup-section" aria-labelledby="supTiersTitle">
-                <div class="sup-section-head"><h3 id="supTiersTitle">Как устроены меры</h3></div>
+                <div class="sup-section-head"><h3 id="supTiersTitle">${zt`Как устроены меры`}</h3></div>
                 <ul class="sup-facts">${tierFacts}</ul>
                 <details class="sup-policy">
-                    <summary><span>За что какая мера</span><span class="sm-count hub-count">${policy.length}</span><span class="sup-policy-chevron" aria-hidden="true">${this.supportChevron()}</span></summary>
+                    <summary><span>${zt`За что какая мера`}</span><span class="sm-count hub-count">${policy.length}</span><span class="sup-policy-chevron" aria-hidden="true">${this.supportChevron()}</span></summary>
                     <div class="sup-policy-body">
                         ${this.supportPolicyHTML(policy)}
-                        <p class="sup-note">Решение принимает нейросеть по жалобе. Спорные случаи и все приостановки проверяет администрация; с любым решением можно не согласиться на странице нарушения.</p>
+                        <p class="sup-note">${zt`Решение принимает нейросеть по жалобе. Спорные случаи и все приостановки проверяет администрация; с любым решением можно не согласиться на странице нарушения.`}</p>
                     </div>
                 </details>
             </section>`);
@@ -353,13 +353,13 @@ ZaliMixin(ZaliInterface, class {
         try {
             const res = await this.apiFetch(`/api/moderation/violations/${encodeURIComponent(id)}`, { interactive: true });
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            const detail = await res.json();
+            const detail = this.localizeServerLabels(await res.json());
             if (st.detailId !== id) return;
             st.detail = detail;
             st.detailError = '';
         } catch (e) {
             if (st.detailId !== id) return;
-            st.detailError = 'Не удалось открыть нарушение';
+            st.detailError = zt('Не удалось открыть нарушение');
         }
         this.renderHubViolation();
     }
@@ -373,9 +373,9 @@ ZaliMixin(ZaliInterface, class {
             const avatar = server
                 ? this.renderServerAvatarHTML(server, 'sup-place-server')
                 : `<span class="sup-place-hash">${this.uiIcon('hash')}</span>`;
-            return `<span class="sup-place">${avatar}<span>#${this.esc(place.channelName || 'канал')}</span></span>`;
+            return `<span class="sup-place">${avatar}<span>#${this.esc(place.channelName || zt('канал'))}</span></span>`;
         }
-        return '<span class="sup-place"><span>Переписка</span></span>';
+        return `<span class="sup-place"><span>${zt`Переписка`}</span></span>`;
     }
 
     /** Фрагмент переписки: как лента чата, отмеченные сообщения — на рельсе зоны. */
@@ -386,9 +386,9 @@ ZaliMixin(ZaliInterface, class {
         const min = ZaliInterface.APPEAL_MIN_CHARS;
         if (n < min) {
             const left = min - n;
-            return `Ещё ${left} ${this.ruPlural(left, 'символ', 'символа', 'символов')}`;
+            return zt`Ещё ${left} ${this.ruPlural(left, 'символ', 'символа', 'символов')}`;
         }
-        return `${String(draft).length} из 1000 · ${/Mac|iPhone|iPad/.test(navigator.platform || '') ? '⌘' : 'Ctrl'}+Enter — отправить`;
+        return zt`${String(draft).length} из 1000 · ${/Mac|iPhone|iPad/.test(navigator.platform || '') ? '⌘' : 'Ctrl'}+Enter — отправить`;
     }
 
     supportFragmentHTML(detail) {
@@ -410,11 +410,11 @@ ZaliMixin(ZaliInterface, class {
             prevSender = sender;
             const attachments = Array.isArray(m.attachments) ? m.attachments : [];
             const attach = attachments.length
-                ? `<span class="sup-msg-attach">${this.uiIcon('paperclip')}${this.esc(attachments.map(a => a.name || 'Вложение').join(', '))}</span>`
+                ? `<span class="sup-msg-attach">${this.uiIcon('paperclip')}${this.esc(attachments.map(a => a.name || zt('Вложение')).join(', '))}</span>`
                 : '';
             return `
                 <div class="sup-msg${mine ? ' is-mine' : ''}${grouped ? ' is-grouped' : ''}" data-zone="${this.esc(zone)}" data-zone-edge="${this.esc(edge)}">
-                    ${startsZone ? `<span class="sup-msg-zone">${zone === 'red' ? 'Нарушение' : 'Важный контекст'}</span>` : ''}
+                    ${startsZone ? `<span class="sup-msg-zone">${zone === 'red' ? zt('Нарушение') : zt('Важный контекст')}</span>` : ''}
                     <div class="sup-msg-line">
                         ${mine ? '' : `<span class="sup-msg-ava">${grouped ? '' : this.renderAvatarHTML(sender, 'sup-msg-img')}</span>`}
                         <div class="sup-msg-bubble">
@@ -427,20 +427,20 @@ ZaliMixin(ZaliInterface, class {
                 </div>`;
         }).join('');
         const place = detail.place || {};
-        const title = place.kind === 'dm' ? String(place.peer || '') : `#${place.channelName || 'канал'}`;
-        const sub = place.kind === 'dm' ? 'Личная переписка' : String(place.serverName || 'Сервер');
+        const title = place.kind === 'dm' ? String(place.peer || '') : `#${place.channelName || zt('канал')}`;
+        const sub = place.kind === 'dm' ? zt('Личная переписка') : String(place.serverName || zt('Сервер'));
         const headAvatar = place.kind === 'dm'
             ? `<span class="sup-preview-ava">${this.renderAvatarHTML(place.peer, 'sup-preview-img')}</span>`
             : `<span class="sup-preview-ava is-channel">${this.uiIcon('hash')}</span>`;
         return `
-            <section class="sup-preview" aria-label="Место нарушения">
+            <section class="sup-preview" aria-label="${zt`Место нарушения`}">
                 <header class="sup-preview-head">
                     ${headAvatar}
                     <span class="sup-preview-title"><strong>${this.esc(title)}</strong><span>${this.esc(sub)}</span></span>
                     <span class="sup-preview-date">${this.esc(this.fmtDate(fragment[0]?.ts))}</span>
                 </header>
-                <div class="sup-preview-body">${rows || '<p class="sup-preview-empty">Фрагмент не сохранился.</p>'}</div>
-                <p class="sup-preview-foot">Так переписка выглядела, когда рассматривали жалобу</p>
+                <div class="sup-preview-body">${rows || `<p class="sup-preview-empty">${zt`Фрагмент не сохранился.`}</p>`}</div>
+                <p class="sup-preview-foot">${zt`Так переписка выглядела, когда рассматривали жалобу`}</p>
             </section>`;
     }
 
@@ -453,25 +453,25 @@ ZaliMixin(ZaliInterface, class {
         let meta;
         let share = 0;
         if (d.revoked) {
-            label = 'Мера снята';
-            value = 'Не действует';
-            meta = d.revokedReason ? `Причина: ${d.revokedReason}` : 'На аккаунт больше не влияет';
+            label = zt('Мера снята');
+            value = zt('Не действует');
+            meta = d.revokedReason ? zt`Причина: ${d.revokedReason}` : zt('На аккаунт больше не влияет');
         } else if (!d.expiresAt) {
-            label = 'Срок';
-            value = 'Бессрочно';
-            meta = d.referralFarm ? 'Срока у этой меры нет: снять её может только администрация' : 'По п. 6.2 Правил срока у этой меры нет';
+            label = zt('Срок');
+            value = zt('Бессрочно');
+            meta = d.referralFarm ? zt('Срока у этой меры нет: снять её может только администрация') : zt('По п. 6.2 Правил срока у этой меры нет');
             share = 1;
         } else if (!d.active) {
-            label = 'Истекло';
+            label = zt('Истекло');
             value = this.supportFormatDate(d.expiresAt, { year: true });
-            meta = 'На аккаунт больше не влияет';
+            meta = zt('На аккаунт больше не влияет');
             share = 1;
         } else {
             const days = this.supportDaysLeft(d.expiresAt);
-            label = 'Действует ещё';
+            label = zt('Действует ещё');
             value = String(Math.max(days, 0));
             unit = this.supportDaysWord(days);
-            meta = `до ${this.supportFormatDate(d.expiresAt, { year: true })} · срок ${total} ${this.supportDaysWord(total)}`;
+            meta = zt`до ${this.supportFormatDate(d.expiresAt, { year: true })} · срок ${total} ${this.supportDaysWord(total)}`;
             share = total ? Math.min(1, Math.max(0, 1 - days / total)) : 0;
         }
         const numeric = /^\d+$/.test(value);
@@ -492,17 +492,17 @@ ZaliMixin(ZaliInterface, class {
         let body;
         if (d.appealStatus === 'pending') {
             body = `
-                <p class="sup-group-text">Возражение отправлено. Его рассмотрит администрация — решение появится здесь.</p>
+                <p class="sup-group-text">${zt`Возражение отправлено. Его рассмотрит администрация — решение появится здесь.`}</p>
                 ${d.appealText ? `<blockquote class="sup-quote">${this.esc(d.appealText)}</blockquote>` : ''}`;
         } else if (d.appealStatus === 'declined') {
-            body = '<p class="sup-group-text">Возражение рассмотрено: мера оставлена.</p>';
+            body = `<p class="sup-group-text">${zt`Возражение рассмотрено: мера оставлена.`}</p>`;
         } else if (!d.active) {
             return '';
         } else if (!st.appealOpen) {
             body = `
                 <div class="sup-appeal-row">
-                    <p class="sup-group-text">Если решение ошибочно, опишите почему — возражение рассмотрит администрация.</p>
-                    <button class="btn-flat" type="button" data-appeal-open>Оспорить</button>
+                    <p class="sup-group-text">${zt`Если решение ошибочно, опишите почему — возражение рассмотрит администрация.`}</p>
+                    <button class="btn-flat" type="button" data-appeal-open>${zt`Оспорить`}</button>
                 </div>`;
         } else {
             // Черновик живёт в состоянии: перерисовка (ошибка, «Отправляем…», свежие
@@ -512,19 +512,19 @@ ZaliMixin(ZaliInterface, class {
             const ready = draft.trim().length >= ZaliInterface.APPEAL_MIN_CHARS;
             body = `
                 <label class="sup-field">
-                    <span>Почему мера ошибочна</span>
-                    <textarea data-appeal-text maxlength="1000" rows="4" placeholder="Например: это цитата, а не угроза; собеседник сам предложил шутку…"${st.appealSending ? ' readonly' : ''}>${this.esc(draft)}</textarea>
+                    <span>${zt`Почему мера ошибочна`}</span>
+                    <textarea data-appeal-text maxlength="1000" rows="4" placeholder="${zt`Например: это цитата, а не угроза; собеседник сам предложил шутку…`}"${st.appealSending ? ' readonly' : ''}>${this.esc(draft)}</textarea>
                 </label>
                 ${st.appealError ? `<p class="sup-group-text is-error" role="alert">${this.esc(st.appealError)}</p>` : ''}
                 <div class="sup-appeal-actions">
                     <span class="sup-appeal-hint" data-appeal-hint>${this.esc(this.supportAppealHint(draft))}</span>
-                    <button class="btn-flat" type="button" data-appeal-cancel>Отмена</button>
-                    <button class="auth-btn primary" type="button" data-appeal-send${st.appealSending || !ready ? ' disabled' : ''}>${st.appealSending ? 'Отправляем…' : 'Отправить возражение'}</button>
+                    <button class="btn-flat" type="button" data-appeal-cancel>${zt`Отмена`}</button>
+                    <button class="auth-btn primary" type="button" data-appeal-send${st.appealSending || !ready ? ' disabled' : ''}>${st.appealSending ? zt('Отправляем…') : zt('Отправить возражение')}</button>
                 </div>`;
         }
         return `
             <div class="sup-appeal" role="group" aria-labelledby="supAppealTitle">
-                <h4 class="sup-appeal-title" id="supAppealTitle">Не согласны с решением?</h4>
+                <h4 class="sup-appeal-title" id="supAppealTitle">${zt`Не согласны с решением?`}</h4>
                 ${body}
             </div>`;
     }
@@ -542,21 +542,21 @@ ZaliMixin(ZaliInterface, class {
         const tier = String(d.tier || 'violation');
         const sign = ZaliInterface.SUPPORT_TIER_SIGN[tier] || 'tier-violation';
         let state = 'active';
-        let stateLabel = 'Действует';
-        if (d.revoked) { state = 'off'; stateLabel = 'Снято'; }
-        else if (!d.active) { state = 'off'; stateLabel = 'Истекло'; }
-        else if (d.reviewPending) { state = 'review'; stateLabel = 'Ждёт проверки'; }
+        let stateLabel = zt('Действует');
+        if (d.revoked) { state = 'off'; stateLabel = zt('Снято'); }
+        else if (!d.active) { state = 'off'; stateLabel = zt('Истекло'); }
+        else if (d.reviewPending) { state = 'review'; stateLabel = zt('Ждёт проверки'); }
         const counted = Math.min(3, Number(st.standing?.counted || 0));
         // Итоги — короткие значения (18/700 в плитке шириной ~160 px): пояснение — в метке.
-        let impactLabel = 'Влияние';
+        let impactLabel = zt('Влияние');
         let impact;
-        if (!d.active || tier === 'warning') impact = 'Не влияет';
-        else if (tier === 'violation') { impactLabel = 'На шкале'; impact = `${counted} из 3`; }
-        else impact = 'Приостановка';
-        const decided = d.source === 'operator' ? 'Администрация' : 'Нейросеть Jev по жалобе';
+        if (!d.active || tier === 'warning') impact = zt('Не влияет');
+        else if (tier === 'violation') { impactLabel = zt('На шкале'); impact = zt`${counted} из 3`; }
+        else impact = zt('Приостановка');
+        const decided = d.source === 'operator' ? zt('Администрация') : zt('Нейросеть Jev по жалобе');
         const decidedSub = d.source === 'operator'
-            ? 'Решение принято вручную'
-            : (d.reviewPending ? 'Ждёт проверки администрацией' : 'Автоматическое решение');
+            ? zt('Решение принято вручную')
+            : (d.reviewPending ? zt('Ждёт проверки администрацией') : zt('Автоматическое решение'));
         const decidedSign = d.source === 'operator' ? 'person' : (d.reviewPending ? 'hourglass' : 'shield-check');
         // Окно-страница (§4): шапка с знаком тяжести на всю ширину; слева — сводка
         // (срок + факты одной плиткой) и группа «Решение» с возражением; справа —
@@ -566,21 +566,21 @@ ZaliMixin(ZaliInterface, class {
                 <header class="sup-detail-head">
                     ${this.supportTile(sign, 'head')}
                     <div class="sup-detail-title">
-                        <h2>${this.esc(d.gross ? `${d.tierTitle} · грубое` : d.tierTitle)}</h2>
-                        <p>${d.rule ? `<b>п. ${this.esc(d.rule)}</b> · ` : ''}${this.esc(d.title)}</p>
+                        <h2>${this.esc(d.gross ? zt`${d.tierTitle} · грубое` : d.tierTitle)}</h2>
+                        <p>${d.rule ? `<b>${zt`п. ${this.esc(d.rule)}`}</b> · ` : ''}${this.esc(d.title)}</p>
                     </div>
                     <span class="sup-state" data-state="${this.esc(state)}">${this.esc(stateLabel)}</span>
                 </header>
                 <div class="sup-detail-main">
-                    <section class="sup-summary" aria-label="Срок и обстоятельства">
+                    <section class="sup-summary" aria-label="${zt`Срок и обстоятельства`}">
                         ${this.supportTermHTML(d)}
                         <div class="sup-stats">
                             <div class="sup-stat">
-                                <span>${d.place?.kind === 'channel' ? this.esc(d.place.serverName || 'Сервер') : 'Личная переписка'}</span>
+                                <span>${d.place?.kind === 'channel' ? this.esc(d.place.serverName || zt('Сервер')) : zt('Личная переписка')}</span>
                                 <strong>${this.supportPlaceValueHTML(d.place)}</strong>
                             </div>
                             <div class="sup-stat" title="${this.esc(this.supportFormatDate(d.createdAt, { year: true, time: true }))}">
-                                <span>Получено в ${this.esc(this.fmtTime(d.createdAt))}</span>
+                                <span>${zt`Получено в ${this.esc(this.fmtTime(d.createdAt))}`}</span>
                                 <strong>${this.esc(this.supportFormatDate(d.createdAt))}</strong>
                             </div>
                             <div class="sup-stat">
@@ -590,7 +590,7 @@ ZaliMixin(ZaliInterface, class {
                         </div>
                     </section>
                     <section class="sup-group" aria-labelledby="supDecisionTitle">
-                        <h3 class="sup-group-title" id="supDecisionTitle">Решение</h3>
+                        <h3 class="sup-group-title" id="supDecisionTitle">${zt`Решение`}</h3>
                         <div class="sup-line">
                             ${this.supportTile(decidedSign, 'row')}
                             <span class="sup-line-text">
@@ -613,7 +613,7 @@ ZaliMixin(ZaliInterface, class {
         const text = String(st.appealDraft || '').trim();
         if (st.appealSending) return;
         if (text.length < ZaliInterface.APPEAL_MIN_CHARS) {
-            st.appealError = 'Опишите, почему мера ошибочна, — хотя бы пару слов.';
+            st.appealError = zt('Опишите, почему мера ошибочна, — хотя бы пару слов.');
             this.renderHubViolation();
             return;
         }
@@ -633,7 +633,7 @@ ZaliMixin(ZaliInterface, class {
             st.appealDraft = '';
             if (st.detail && st.detailId === id) st.detail = { ...st.detail, appealStatus: 'pending', appealText: text };
         } catch (e) {
-            st.appealError = String(e?.message || 'Не удалось отправить возражение');
+            st.appealError = String(e?.message || zt('Не удалось отправить возражение'));
         } finally {
             st.appealSending = false;
         }
@@ -717,12 +717,12 @@ ZaliMixin(ZaliInterface, class {
             bar.insertBefore(note, bar.firstChild);
         }
         const until = s.until ? this.supportFormatDate(s.until, { time: true }) : '';
-        const title = level === 'suspended' ? 'Аккаунт приостановлен' : 'Отправка сообщений ограничена';
-        const sub = until ? `до ${until}` : 'бессрочно';
+        const title = level === 'suspended' ? zt('Аккаунт приостановлен') : zt('Отправка сообщений ограничена');
+        const sub = until ? zt`до ${until}` : zt('бессрочно');
         this.setHTMLIfChanged(note, `
             ${this.supportTile(level === 'suspended' ? 'lock' : 'hourglass', 'row', level === 'suspended' ? 'is-red' : 'is-orange')}
             <span class="composer-mod-text"><strong>${this.esc(title)}</strong><span>${this.esc(sub)}</span></span>
-            <button class="composer-mod-btn" type="button" data-mod-note-open>Подробнее</button>`);
+            <button class="composer-mod-btn" type="button" data-mod-note-open>${zt`Подробнее`}</button>`);
         note.hidden = false;
     }
 });

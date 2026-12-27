@@ -137,13 +137,14 @@ ZaliMixin(ZaliInterface, class {
 
     // «Отклонить» в уведомлении о звонке при закрытой вкладке service worker отправляет
     // сам (POST /api/voice/call/decline), а адрес API знает только страница: он в её
-    // настройках сети. Сообщаем его при каждом запуске — SW хранит у себя.
+    // настройках сети. Сообщаем его при каждом запуске — SW хранит у себя. Вместе с ним —
+    // язык интерфейса: тексты пушей сервер пишет по-русски, переводит их SW.
     shareApiBaseWithServiceWorker() {
         try {
             const apiBaseUrl = String(this.getApiBaseUrl?.() || '').trim();
             if (!apiBaseUrl || !navigator.serviceWorker?.ready) return;
             navigator.serviceWorker.ready
-                .then(registration => registration.active?.postMessage({ type: 'zali:sw-config', apiBaseUrl }))
+                .then(registration => registration.active?.postMessage({ type: 'zali:sw-config', apiBaseUrl, lang: ZaliI18n.lang }))
                 .catch(() => {});
         } catch (e) {}
     }
